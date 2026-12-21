@@ -19,7 +19,9 @@ function refreshAccessToken(api: ApiService, authState: AuthState): Observable<L
     refreshRequest$ = api.refresh(refreshToken).pipe(
       tap(session => authState.setSession(session)),
       catchError(error => {
-        authState.clearSession();
+        if (error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403)) {
+          authState.clearSession();
+        }
         return throwError(() => error);
       }),
       finalize(() => refreshRequest$ = null),

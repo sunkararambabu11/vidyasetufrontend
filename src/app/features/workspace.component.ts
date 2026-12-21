@@ -234,7 +234,8 @@ interface AdminListItem {
           <header class="workspace-topbar"><span>Workspace / Dashboard</span><div><app-theme-toggle></app-theme-toggle><button class="text-link" (click)="openAccountSettings()">Account settings</button><span class="user-avatar small-avatar">{{ initials(userName) }}</span></div></header>
           <main class="workspace-content">
             <div class="page-heading"><div><span class="eyebrow">{{ isStudent ? 'YOUR LEARNING SPACE' : 'YOUR TEACHING SPACE' }}</span><h1>Welcome, {{ userName.split(' ')[0] }}</h1><p>{{ isStudent ? 'Your learning journey, all in one place.' : 'Manage your teaching profile and stay connected.' }}</p></div>
-              @if (isStudent) { <a routerLink="/teachers" class="button button-primary">Explore teachers <span>→</span></a> } @else { <a routerLink="/profile" class="button button-primary">Update profile <span>→</span></a> }
+              @if (isStudent) { <a routerLink="/teachers" class="button button-primary">Explore teachers <span>→</span></a> }
+              @else if (profile && profile.profileStatus !== 'DRAFT') { <a routerLink="/profile" class="button button-primary">Update profile <span>→</span></a> }
             </div>
             @if (querySubmitted) { <div class="alert alert-success">Your profile was submitted. You can follow its review status below.</div> }
             @if (error) { <div class="alert alert-error">{{ error }}</div> }
@@ -375,9 +376,12 @@ export class WorkspaceComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.isAdmin) {
-      this.loadAdminProfiles();
-      this.loadCatalog();
-      this.loadAnnouncements();
+      const initialSection = this.parseAdminSection(this.route.snapshot.queryParamMap.get('section'));
+      this.activateAdminSection(initialSection);
+      this.route.queryParamMap.subscribe(params => {
+        const section = this.parseAdminSection(params.get('section'));
+        if (section !== this.adminSection) this.activateAdminSection(section);
+      });
       return;
     }
     this.loadMyProfile();
@@ -418,19 +422,34 @@ export class WorkspaceComponent implements OnInit {
   }
 
   openAdminSection(section: AdminSection): void {
+    this.activateAdminSection(section);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { section },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  private activateAdminSection(section: AdminSection): void {
     this.adminSection = section;
     this.error = '';
     this.selectedItem = null;
     this.selectedProfile = null;
     this.editMode = false;
+    this.adminStatus = section === 'pending' ? 'PENDING' : 'APPROVED';
     if (section === 'pending' || section === 'teachers' || section === 'students') {
-      this.adminStatus = section === 'pending' ? 'PENDING' : 'APPROVED';
       this.loadAdminProfiles();
     } else if (section === 'announcements') {
       this.loadAnnouncements();
     } else {
       this.loadCatalog();
     }
+  }
+
+  private parseAdminSection(value: string | null): AdminSection {
+    return value === 'teachers' || value === 'students' || value === 'announcements' || value === 'catalog'
+      ? value
+      : 'pending';
   }
 
   loadAdminProfiles(): void {

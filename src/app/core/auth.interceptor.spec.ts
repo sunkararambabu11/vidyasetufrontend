@@ -89,4 +89,58 @@ describe('authInterceptor', () => {
     retriedRequest.flush({ success: true, message: 'Retrieved.', data: {} });
     expect(authState.accessToken()).toBe('new-access-token');
   });
+
+  it('keeps the session when token refresh fails with a temporary server error', () => {
+    const authState = TestBed.inject(AuthState);
+    authState.setSession({
+      accessToken: 'expired-access-token',
+      refreshToken: 'valid-refresh-token',
+      tokenType: 'Bearer',
+      expiresIn: 3600,
+      user: {
+        id: 'user-id',
+        fullName: 'Test Student',
+        email: 'student@example.com',
+        role: 'STUDENT'
+      }
+    });
+
+    let requestFailed = false;
+    api.getOwnProfile().subscribe({ error: () => requestFailed = true });
+    http.expectOne(`${API_BASE_URL}/profiles/me`).flush({}, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne(`${API_BASE_URL}/auth/refresh`).flush(
+      { message: 'Temporary server error.' },
+      { status: 503, statusText: 'Service Unavailable' }
+    );
+
+    expect(requestFailed).toBeTrue();
+    expect(authState.isAuthenticated()).toBeTrue();
+    expect(localStorage.getItem('vidya-setu.session')).not.toBeNull();
+  });
+
+  it('clears the session when the refresh token is rejected', () => {
+    const authState = TestBed.inject(AuthState);
+    authState.setSession({
+      accessToken: 'expired-access-token',
+      refreshToken: 'invalid-refresh-token',
+      tokenType: 'Bearer',
+      expiresIn: 3600,
+      user: {
+        id: 'user-id',
+        fullName: 'Test Student',
+        email: 'student@example.com',
+        role: 'STUDENT'
+      }
+    });
+
+    api.getOwnProfile().subscribe({ error: () => undefined });
+    http.expectOne(`${API_BASE_URL}/profiles/me`).flush({}, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne(`${API_BASE_URL}/auth/refresh`).flush(
+      { message: 'Invalid refresh token.' },
+      { status: 401, statusText: 'Unauthorized' }
+    );
+
+    expect(authState.isAuthenticated()).toBeFalse();
+    expect(localStorage.getItem('vidya-setu.session')).toBeNull();
+  });
 });
