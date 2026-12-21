@@ -12,12 +12,16 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
   imports: [FormsModule, RouterLink, PasswordVisibilityComponent, ThemeToggleComponent],
   template: `
     <main class="auth-page">
-      <div class="auth-topbar"><a routerLink="/" class="brand auth-brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Tuitionly</a><app-theme-toggle></app-theme-toggle></div>
+      <div class="auth-topbar"><a routerLink="/" class="brand auth-brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt="">Edvanced Academics</a><app-theme-toggle></app-theme-toggle></div>
       <section class="auth-card">
         <div class="auth-intro">
-          <span class="feature-icon auth-icon">{{ isRegister ? '✦' : '↗' }}</span>
+          <span class="feature-icon auth-icon"> <img class="brand-cap" src="/tuitionly-mark.svg" alt=""></span>
           <span class="eyebrow">{{ isRegister ? 'START YOUR JOURNEY' : 'WELCOME BACK' }}</span>
-          <h1>{{ isRegister ? 'Create your account' : 'Sign in to Tuitionly' }}</h1>
+          @if (isRegister) {
+            <h1>Create your account</h1>
+          } @else {
+            <h1><br>Edvanced Academics</h1>
+          }
           <p>{{ isRegister ? 'Join a learning community built around your goals.' : 'Continue your learning journey.' }}</p>
         </div>
         <form #authForm="ngForm" (ngSubmit)="submit()" novalidate>
@@ -42,11 +46,11 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
           </button>
         </form>
         <p class="auth-switch">
-          {{ isRegister ? 'Already have an account?' : 'New to Tuitionly?' }}
+          {{ isRegister ? 'Already have an account?' : 'New toEdvanced Academics?' }}
           <a [routerLink]="isRegister ? '/login' : '/register'">{{ isRegister ? 'Sign in' : 'Create an account' }}</a>
         </p>
       </section>
-      <p class="auth-footnote">By continuing, you agree to use Tuitionly respectfully and keep account details secure.</p>
+      <p class="auth-footnote">By continuing, you agree to useEdvanced Academics respectfully and keep account details secure.</p>
     </main>
   `
 })

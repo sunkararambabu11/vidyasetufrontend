@@ -47,7 +47,7 @@ interface AdminListItem {
             <button [class.active]="adminSection === 'announcements'" (click)="openAdminSection('announcements')"><span>▤</span> Announcements</button>
             <button [class.active]="adminSection === 'catalog'" (click)="openAdminSection('catalog')"><span>▦</span> Learning catalog</button>
           </nav>
-          <div class="sidebar-user"><span class="user-avatar">AD</span><div><strong>{{ userName }}</strong><small>Administrator</small></div><button class="logout-button" (click)="logout()">Logout</button></div>
+          <div class="sidebar-user"><span class="user-avatar">AD</span><div><strong>{{ userName }}</strong><small>Administrator</small></div><button class="logout-button" (click)="requestLogout()">Logout</button></div>
         </aside>
         <div class="workspace-main">
           <header class="workspace-topbar"><span>Workspace / {{ adminTitle }}</span><div><app-theme-toggle></app-theme-toggle><button class="text-link workspace-action" (click)="openAdminSection('announcements')">Announcements</button><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">{{ initials(userName) }}</button>
@@ -72,7 +72,7 @@ interface AdminListItem {
                 }
                 <div class="account-popover-footer">
                   <button type="button" class="account-popover-settings" (click)="openAccountSettings()">Account settings</button>
-                  <button type="button" class="account-popover-logout" (click)="logout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>Logout</button>
+                  <button type="button" class="account-popover-logout" (click)="requestLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>Logout</button>
                 </div>
               </div>
             }
@@ -95,7 +95,7 @@ interface AdminListItem {
                 @if (accountError) { <div class="alert alert-error" role="alert">{{ accountError }}</div> }
                 @if (accountMessage) { <div class="alert alert-success">{{ accountMessage }}</div> }
                 <div class="editor-actions"><button class="button button-outline" (click)="refreshSession()">Refresh session</button><button class="button button-primary" (click)="changePassword()" [disabled]="busy">Change password</button></div>
-                <div class="account-panel-footer"><button class="button button-danger-light" (click)="logout()">Logout</button></div>
+                <div class="account-panel-footer"><button class="button button-danger-light" (click)="requestLogout()">Logout</button></div>
               </section>
             }
             @if (adminSection === 'pending' || adminSection === 'teachers' || adminSection === 'students') {
@@ -263,7 +263,7 @@ interface AdminListItem {
             @if (!isStudent) { <a routerLink="/teachers"><span>♧</span> Teacher directory</a> }
             <a routerLink="/profile"><span>▤</span> My profile</a>
           </nav>
-          <div class="sidebar-user"><span class="user-avatar">{{ initials(userName) }}</span><div><strong>{{ userName }}</strong><small>{{ isStudent ? 'Student' : 'Teacher' }}</small></div><button class="logout-button" (click)="logout()">Logout</button></div>
+          <div class="sidebar-user"><span class="user-avatar">{{ initials(userName) }}</span><div><strong>{{ userName }}</strong><small>{{ isStudent ? 'Student' : 'Teacher' }}</small></div><button class="logout-button" (click)="requestLogout()">Logout</button></div>
         </aside>
         <div class="workspace-main">
           <header class="workspace-topbar"><span>Workspace / Dashboard</span><div><app-theme-toggle></app-theme-toggle><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">{{ initials(userName) }}</button>
@@ -288,7 +288,7 @@ interface AdminListItem {
                 }
                 <div class="account-popover-footer">
                   <button type="button" class="account-popover-settings" (click)="openAccountSettings()">Account settings</button>
-                  <button type="button" class="account-popover-logout" (click)="logout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>Logout</button>
+                  <button type="button" class="account-popover-logout" (click)="requestLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>Logout</button>
                 </div>
               </div>
             }
@@ -343,7 +343,7 @@ interface AdminListItem {
                 @if (accountError) { <div class="alert alert-error" role="alert">{{ accountError }}</div> }
                 @if (accountMessage) { <div class="alert alert-success">{{ accountMessage }}</div> }
                 <div class="editor-actions"><button class="button button-outline" (click)="refreshSession()">Refresh session</button><button class="button button-primary" (click)="changePassword()" [disabled]="busy">Change password</button></div>
-                <div class="account-panel-footer"><button class="button button-danger-light" (click)="logout()">Logout</button></div>
+                <div class="account-panel-footer"><button class="button button-danger-light" (click)="requestLogout()">Logout</button></div>
               </section>
             }
             <section class="panel-card announcements-panel">
@@ -354,6 +354,19 @@ interface AdminListItem {
             </section>
           </main>
         </div>
+      </div>
+    }
+    @if (showLogoutConfirm) {
+      <div class="logout-confirm-overlay">
+        <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-description">
+          <span class="confirm-icon">!</span>
+          <h2 id="logout-confirm-title">Do you really want to log out?</h2>
+          <p id="logout-confirm-description">You will need to log in again to access your workspace.</p>
+          <div class="dialog-actions">
+            <button type="button" class="button button-outline" (click)="cancelLogout()">Cancel</button>
+            <button type="button" class="button button-danger" (click)="confirmLogout()">Yes, log out</button>
+          </div>
+        </section>
       </div>
     }
   `
@@ -382,6 +395,7 @@ export class WorkspaceComponent implements OnInit {
   error = '';
   showAccount = false;
   showProfileCard = false;
+  showLogoutConfirm = false;
   currentPassword = '';
   newPassword = '';
   confirmPassword = '';
@@ -489,6 +503,19 @@ export class WorkspaceComponent implements OnInit {
   logout(): void {
     this.auth.logout();
     void this.router.navigate(['/login']);
+  }
+
+  requestLogout(): void {
+    this.showLogoutConfirm = true;
+  }
+
+  cancelLogout(): void {
+    this.showLogoutConfirm = false;
+  }
+
+  confirmLogout(): void {
+    this.showLogoutConfirm = false;
+    this.logout();
   }
 
   toggleProfileCard(): void {
