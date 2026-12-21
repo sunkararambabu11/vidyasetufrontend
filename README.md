@@ -14,6 +14,10 @@ Because API calls go directly to port `8080`, configure the backend to allow cro
 
 The backend allows local development origins by default. For hosting, set `APP_CORS_ALLOWED_ORIGINS` to the frontend origin(s), separated by commas.
 
+## Cloudflare Workers
+
+`wrangler.jsonc` configures the Angular build output as static assets and enables SPA fallback. Build with `npm run build`, then deploy from this repository with `npx wrangler deploy` (authenticate with `npx wrangler login` first). For a Git-connected Workers build, use `npm run build` as the build command and deploy with `npx wrangler deploy`. The fallback serves `index.html` for client-side routes such as `/workspace` when a visitor refreshes the page.
+
 After login, the HTTP interceptor attaches the saved access token as a `Bearer` authorization header on API requests.
 
 If an API request returns `401`, the interceptor uses the saved refresh token, stores the returned session, and retries the original request once. Concurrent expired-token responses share one refresh request; if refresh fails, the session is cleared.
