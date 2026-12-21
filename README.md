@@ -10,6 +10,10 @@ The supplied logo is used as the browser icon. A light/dark theme toggle is avai
 2. From this directory, install dependencies once with `npm install`.
 3. Run `npm start` and open `http://localhost:4200`.
 
+## Angular component templates
+
+Keep each component's template in a sibling `.component.html` file and reference it with `templateUrl` in the component TypeScript file. Use this convention for new components; avoid inline `template` strings.
+
 Because API calls go directly to port `8080`, configure the backend to allow cross-origin requests from the frontend origin (for local development, `http://localhost:4200`). Before hosting the frontend for other users, replace `localhost` with the publicly reachable backend host and allow the hosted frontend origin in the backend CORS configuration. A browser's `localhost` always refers to the visitor's own device.
 
 The backend allows local development origins by default. For hosting, set `APP_CORS_ALLOWED_ORIGINS` to the frontend origin(s), separated by commas.

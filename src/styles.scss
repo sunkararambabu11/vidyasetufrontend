@@ -55,6 +55,13 @@ p { color: var(--muted); line-height: 1.65; }
 .text-link { padding: 0; border: 0; background: transparent; color: var(--purple); font-weight: 700; }
 .text-link:hover { color: var(--purple-dark); }
 .danger-link { color: var(--red); }
+.action-button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid; border-radius: 9px; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.action-button:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(34, 24, 54, .08); }
+.action-button:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.action-button-edit { border-color: #e2d7ff; background: #f7f3ff; color: #6332c5; }
+.action-button-deactivate { border-color: #f1d8a7; background: #fff8e9; color: #936000; }
+.action-button-activate { border-color: #bfe4d2; background: #effaf4; color: #18794e; }
+.action-button-delete { border-color: #f3c1c8; background: #fff3f4; color: #b93047; }
 .theme-toggle { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .theme-toggle:hover { border-color: var(--purple); }
 .theme-toggle span:first-child { color: var(--purple); font-size: 17px; line-height: 1; }
@@ -171,7 +178,8 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 /* Authenticated workspaces */
 .workspace-shell { display: flex; min-height: 100vh; background: var(--page); }
 .admin-sidebar, .user-sidebar { position: sticky; top: 0; display: flex; width: 248px; height: 100vh; flex: 0 0 248px; flex-direction: column; padding: 20px 16px; border-right: 1px solid var(--line); background: white; }
-.admin-sidebar > .brand, .user-sidebar > .brand { margin: 0 7px 40px; }
+.admin-sidebar > .brand, .user-sidebar > .brand { gap: 7px; margin: 0 7px 40px; font-size: 18px; letter-spacing: -.05em; }
+.admin-sidebar .brand-cap, .user-sidebar .brand-cap { width: 36px; height: 27px; }
 .workspace-tag { align-self: flex-start; margin: 0 10px 20px; padding: 7px 10px; border-radius: 7px; background: var(--purple-soft); color: var(--purple); font-size: 11px; font-weight: 800; letter-spacing: .04em; }
 .side-nav { display: grid; gap: 7px; }
 .side-nav a, .side-nav button { display: flex; min-height: 48px; align-items: center; gap: 13px; padding: 0 13px; border: 0; border-radius: 10px; background: transparent; color: #60617d; text-align: left; font-weight: 600; }
@@ -290,7 +298,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .announcement-admin-row { padding: 16px 0; border-bottom: 1px solid var(--line); }
 .announcement-admin-row p { margin: 0 0 5px; color: var(--ink); }
 .announcement-admin-row small { color: var(--muted); font-size: 12px; }
-.announcement-admin-row > div { display: flex; gap: 16px; margin-top: 10px; }
+.announcement-admin-row > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .catalog-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #efecf5; }
 .catalog-row.selected { color: var(--purple); }
 .catalog-name { min-width: 0; flex: 1; border: 0; background: transparent; text-align: left; }
@@ -411,7 +419,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
   .cta-band { margin: 38px 24px; padding: 26px; }
   .public-footer { flex-wrap: wrap; }
   .admin-sidebar, .user-sidebar { position: sticky; z-index: 20; top: 0; display: flex; width: 100%; height: auto; flex: 0 0 auto; flex-direction: row; align-items: center; padding: 10px 18px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .admin-sidebar > .brand, .user-sidebar > .brand { justify-content: flex-start; margin: 0 16px 0 0; font-size: 20px; }
+  .admin-sidebar > .brand, .user-sidebar > .brand { flex: 0 0 auto; justify-content: flex-start; margin: 0 12px 0 0; font-size: 17px; }
   .workspace-tag { display: none; }
   .side-nav { display: flex; min-width: 0; flex: 1 1 auto; gap: 4px; overflow-x: auto; scrollbar-width: thin; }
   .side-nav a, .side-nav button { min-height: 40px; flex: 0 0 auto; justify-content: center; gap: 7px; padding: 0 9px; font-size: 12px; white-space: nowrap; }
@@ -440,8 +448,8 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
   .public-header .theme-toggle span:last-child { display: none; }
   .public-header .button { min-height: 40px; padding: 0 12px; font-size: 13px; }
   .admin-sidebar, .user-sidebar { padding: 8px 10px; }
-  .admin-sidebar > .brand, .user-sidebar > .brand { gap: 5px; margin-right: 8px; font-size: 16px; }
-  .admin-sidebar .brand-cap, .user-sidebar .brand-cap { width: 34px; height: 25px; }
+  .admin-sidebar > .brand, .user-sidebar > .brand { flex: 0 0 auto; gap: 5px; margin-right: 8px; font-size: 15px; }
+  .admin-sidebar .brand-cap, .user-sidebar .brand-cap { width: 30px; height: 24px; }
   .side-nav { gap: 2px; }
   .side-nav a, .side-nav button { width: 40px; min-height: 38px; flex: 0 0 40px; gap: 0; padding: 0; font-size: 0; }
   .side-nav a > span, .side-nav button > span { font-size: 17px; }
@@ -565,6 +573,10 @@ html[data-theme='dark'] .account-popover-avatar { border-color: #493869; backgro
 html[data-theme='dark'] .account-popover-settings { border-color: #493869; }
 html[data-theme='dark'] .account-popover-logout { border-color: #673943; background: #332128; color: #ff9daa; }
 html[data-theme='dark'] .account-popover-logout:hover { border-color: #8d4a57; background: #3d252d; }
+html[data-theme='dark'] .action-button-edit { border-color: #55416f; background: #302544; color: #d3bdff; }
+html[data-theme='dark'] .action-button-deactivate { border-color: #70572e; background: #3b3020; color: #f2cb78; }
+html[data-theme='dark'] .action-button-activate { border-color: #315f4c; background: #20372d; color: #8cddb2; }
+html[data-theme='dark'] .action-button-delete { border-color: #673943; background: #332128; color: #ff9daa; }
 html[data-theme='dark'] .wizard-aside { border-color: #493869; background: linear-gradient(150deg, #302544, #272036); }
 html[data-theme='dark'] .wizard-aside .aside-security { border-color: var(--line); color: var(--muted); }
 html[data-theme='dark'] .wizard-aside .aside-security span { background: var(--surface); }
