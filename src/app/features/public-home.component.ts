@@ -8,7 +8,7 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
   imports: [RouterLink, ThemeToggleComponent],
   template: `
     <header class="public-header">
-      <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Tuitionly</a>
+      <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt="">Edvanced Academics</a>
       <nav><app-theme-toggle></app-theme-toggle><a routerLink="/login" class="nav-link">Log in</a><a routerLink="/register" class="button button-primary">Get started</a></nav>
     </header>
     <main>
@@ -29,7 +29,7 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
       </section>
       <section class="stats-strip"><div><strong>Learn with confidence</strong><span>Profiles reviewed by our team</span></div><div><strong>Your goals come first</strong><span>Personalized learning needs</span></div><div><strong>Safe and simple</strong><span>Private details stay private</span></div></section>
       <section id="how-it-works" class="how-section">
-        <div class="section-heading"><span class="eyebrow">HOW TUITIONLY WORKS</span><h2>A few simple steps to get started</h2><p>Tell us what you need, and we’ll help connect you with the right learning support.</p></div>
+        <div class="section-heading"><span class="eyebrow">HOW Edvanced Academics WORKS</span><h2>A few simple steps to get started</h2><p>Tell us what you need, and we’ll help connect you with the right learning support.</p></div>
         <div class="how-grid">
           <article class="how-card"><span class="step-number">01</span><div class="feature-icon">✎</div><h3>Create your profile</h3><p>Share your learning goals, subjects, schedule, and location in a guided profile.</p></article>
           <article class="how-card"><span class="step-number">02</span><div class="feature-icon">✓</div><h3>Get verified</h3><p>Our team reviews new profiles so families and tutors can connect with confidence.</p></article>

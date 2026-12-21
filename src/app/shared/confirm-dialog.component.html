@@ -1,0 +1,11 @@
+<div class="logout-confirm-overlay">
+  <section class="confirm-dialog" role="alertdialog" aria-modal="true" [attr.aria-label]="title">
+    <span class="confirm-icon">!</span>
+    <h2>{{ title }}</h2>
+    <p>{{ message }}</p>
+    <div class="dialog-actions">
+      <button type="button" class="button button-outline" (click)="cancelled.emit()">{{ cancelLabel }}</button>
+      <button type="button" class="button button-danger" (click)="confirmed.emit()">{{ confirmLabel }}</button>
+    </div>
+  </section>
+</div>

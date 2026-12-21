@@ -26,7 +26,7 @@ const DAYS = [
   imports: [FormsModule, RouterLink, ThemeToggleComponent],
   template: `
     <header class="wizard-header">
-      <a routerLink="/workspace" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Tuitionly</a>
+      <a routerLink="/workspace" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
       <div class="wizard-header-actions"><app-theme-toggle></app-theme-toggle><a routerLink="/workspace" class="text-link">Save &amp; exit <span aria-hidden="true">×</span></a></div>
     </header>
     <main class="wizard-page">

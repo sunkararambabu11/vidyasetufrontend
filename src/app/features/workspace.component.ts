@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { PasswordVisibilityComponent } from '../shared/password-visibility.component';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
 import {
@@ -33,12 +34,12 @@ interface AdminListItem {
 @Component({
   selector: 'app-workspace',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PasswordVisibilityComponent, ThemeToggleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ConfirmDialogComponent, PasswordVisibilityComponent, ThemeToggleComponent],
   template: `
     @if (isAdmin) {
       <div class="workspace-shell">
         <aside class="admin-sidebar">
-          <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Tuitionly</a>
+          <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
           <span class="workspace-tag">ADMIN WORKSPACE</span>
           <nav class="side-nav">
             <button [class.active]="adminSection === 'pending'" (click)="openAdminSection('pending')"><span>◷</span> Pending review @if (pendingCount > 0) { <b class="nav-count">{{ pendingCount }}</b> }</button>
@@ -255,7 +256,7 @@ interface AdminListItem {
     } @else {
       <div class="workspace-shell">
         <aside class="user-sidebar">
-          <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Tuitionly</a>
+          <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
           <span class="workspace-tag">{{ isStudent ? 'STUDENT SPACE' : 'TEACHER SPACE' }}</span>
           <nav class="side-nav">
             <a routerLink="/workspace" class="active"><span>⌂</span> Dashboard</a>
@@ -357,17 +358,13 @@ interface AdminListItem {
       </div>
     }
     @if (showLogoutConfirm) {
-      <div class="logout-confirm-overlay">
-        <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-description">
-          <span class="confirm-icon">!</span>
-          <h2 id="logout-confirm-title">Do you really want to log out?</h2>
-          <p id="logout-confirm-description">You will need to log in again to access your workspace.</p>
-          <div class="dialog-actions">
-            <button type="button" class="button button-outline" (click)="cancelLogout()">Cancel</button>
-            <button type="button" class="button button-danger" (click)="confirmLogout()">Yes, log out</button>
-          </div>
-        </section>
-      </div>
+      <app-confirm-dialog
+        title="Do you really want to log out?"
+        message="You will need to log in again to access your workspace."
+        confirmLabel="Yes, log out"
+        (confirmed)="confirmLogout()"
+        (cancelled)="cancelLogout()">
+      </app-confirm-dialog>
     }
   `
 })

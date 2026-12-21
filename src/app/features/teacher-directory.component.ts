@@ -16,7 +16,7 @@ import { DirectoryTeacher, DirectoryTeacherDetails, TeacherReview, TeacherReview
   template: `
     <div class="workspace-shell">
       <aside class="user-sidebar">
-        <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Tuitionly</a>
+        <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
         <span class="workspace-tag">{{ role === 'STUDENT' ? 'STUDENT SPACE' : role === 'ADMIN' ? 'ADMIN WORKSPACE' : 'TEACHER SPACE' }}</span>
         <nav class="side-nav">
           <a routerLink="/workspace"><span>⌂</span> Dashboard</a>
