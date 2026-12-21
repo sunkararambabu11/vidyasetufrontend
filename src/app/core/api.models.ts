@@ -12,6 +12,7 @@ export interface UserResponse {
   fullName: string;
   email: string;
   role: UserRole;
+  phoneNumber?: string | null;
 }
 
 export interface LoginResponse {

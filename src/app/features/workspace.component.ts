@@ -18,7 +18,8 @@ import {
   Subcategory,
   TeacherProfile,
   TeacherProfilePayload,
-  UserRole
+  UserRole,
+  UserResponse
 } from '../core/api.models';
 
 type AdminSection = 'pending' | 'teachers' | 'students' | 'announcements' | 'catalog';
@@ -46,21 +47,55 @@ interface AdminListItem {
             <button [class.active]="adminSection === 'announcements'" (click)="openAdminSection('announcements')"><span>▤</span> Announcements</button>
             <button [class.active]="adminSection === 'catalog'" (click)="openAdminSection('catalog')"><span>▦</span> Learning catalog</button>
           </nav>
-          <div class="sidebar-user"><span class="user-avatar">AD</span><div><strong>{{ userName }}</strong><small>Administrator</small></div><button class="logout-button" (click)="logout()" aria-label="Sign out">↗</button></div>
+          <div class="sidebar-user"><span class="user-avatar">AD</span><div><strong>{{ userName }}</strong><small>Administrator</small></div><button class="logout-button" (click)="logout()">Logout</button></div>
         </aside>
         <div class="workspace-main">
-          <header class="workspace-topbar"><span>Workspace / {{ adminTitle }}</span><div><app-theme-toggle></app-theme-toggle><button class="text-link" (click)="openAdminSection('announcements')">Announcements</button><button class="text-link" (click)="openAccountSettings()">Account settings</button><span class="user-avatar small-avatar">AD</span></div></header>
+          <header class="workspace-topbar"><span>Workspace / {{ adminTitle }}</span><div><app-theme-toggle></app-theme-toggle><button class="text-link workspace-action" (click)="openAdminSection('announcements')">Announcements</button><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">{{ initials(userName) }}</button>
+            @if (showProfileCard) {
+              <div id="account-profile-card" class="account-popover" role="dialog" aria-label="Profile details">
+                <div class="account-popover-heading">
+                  <div class="account-popover-identity">
+                    <span class="account-popover-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></span>
+                    <div><strong>Profile</strong><small>Account details</small></div>
+                  </div>
+                  <button type="button" class="icon-button" (click)="showProfileCard = false" aria-label="Close profile details">×</button>
+                </div>
+                @if (accountProfileLoading) { <p class="account-profile-loading">Loading profile…</p> }
+                @else if (accountError) { <div class="alert alert-error account-profile-error" role="alert">{{ accountError }}</div> }
+                @else if (accountProfile) {
+                  <div class="account-popover-details">
+                    <div><small>Name</small><strong>{{ accountProfile.fullName }}</strong></div>
+                    <div><small>Email</small><strong>{{ accountProfile.email }}</strong></div>
+                    @if (accountPhoneNumber !== 'Not provided') { <div><small>Phone number</small><strong>{{ accountPhoneNumber }}</strong></div> }
+                    <div><small>Role</small><span class="account-role-badge">{{ accountProfile.role }}</span></div>
+                  </div>
+                }
+                <div class="account-popover-footer">
+                  <button type="button" class="account-popover-settings" (click)="openAccountSettings()">Account settings</button>
+                  <button type="button" class="account-popover-logout" (click)="logout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>Logout</button>
+                </div>
+              </div>
+            }
+          </span></div></header>
           <main class="workspace-content">
             @if (showAccount) {
-              <section class="panel-card account-panel">
-                <div class="panel-title-row"><div><h2>Account settings</h2><p>{{ accountProfile?.email ?? userName }} · {{ accountProfile?.role ?? role }}</p></div><button class="icon-button" (click)="showAccount = false">×</button></div>
+              <section id="account-settings-panel" class="panel-card account-panel">
+                <div class="panel-title-row"><div><h2>Account settings</h2><p>Manage your account details and password.</p></div><button class="icon-button" (click)="showAccount = false" aria-label="Close account settings">×</button></div>
+                <div class="account-profile-grid">
+                  <div><small>Name</small><strong>{{ accountProfile?.fullName ?? userName }}</strong></div>
+                  <div><small>Email</small><strong>{{ accountProfile?.email ?? userEmail }}</strong></div>
+                  <div><small>Phone number</small><strong>{{ accountPhoneNumber }}</strong></div>
+                  <div><small>Role</small><strong>{{ accountProfile?.role ?? role }}</strong></div>
+                </div>
                 <div class="form-grid compact-grid">
                   <label>Current password<span class="password-field"><input [(ngModel)]="currentPassword" [type]="currentPasswordVisible ? 'text' : 'password'" autocomplete="current-password"><app-password-visibility [visible]="currentPasswordVisible" (visibilityChange)="currentPasswordVisible = $event"></app-password-visibility></span></label>
                   <label>New password<span class="password-field"><input [(ngModel)]="newPassword" [type]="newPasswordVisible ? 'text' : 'password'" minlength="8" autocomplete="new-password"><app-password-visibility [visible]="newPasswordVisible" (visibilityChange)="newPasswordVisible = $event"></app-password-visibility></span></label>
                   <label>Confirm new password<span class="password-field"><input [(ngModel)]="confirmPassword" [type]="confirmPasswordVisible ? 'text' : 'password'" minlength="8" autocomplete="new-password"><app-password-visibility [visible]="confirmPasswordVisible" (visibilityChange)="confirmPasswordVisible = $event"></app-password-visibility></span></label>
                 </div>
+                @if (accountError) { <div class="alert alert-error" role="alert">{{ accountError }}</div> }
                 @if (accountMessage) { <div class="alert alert-success">{{ accountMessage }}</div> }
                 <div class="editor-actions"><button class="button button-outline" (click)="refreshSession()">Refresh session</button><button class="button button-primary" (click)="changePassword()" [disabled]="busy">Change password</button></div>
+                <div class="account-panel-footer"><button class="button button-danger-light" (click)="logout()">Logout</button></div>
               </section>
             }
             @if (adminSection === 'pending' || adminSection === 'teachers' || adminSection === 'students') {
@@ -228,10 +263,36 @@ interface AdminListItem {
             @if (!isStudent) { <a routerLink="/teachers"><span>♧</span> Teacher directory</a> }
             <a routerLink="/profile"><span>▤</span> My profile</a>
           </nav>
-          <div class="sidebar-user"><span class="user-avatar">{{ initials(userName) }}</span><div><strong>{{ userName }}</strong><small>{{ isStudent ? 'Student' : 'Teacher' }}</small></div><button class="logout-button" (click)="logout()" aria-label="Sign out">↗</button></div>
+          <div class="sidebar-user"><span class="user-avatar">{{ initials(userName) }}</span><div><strong>{{ userName }}</strong><small>{{ isStudent ? 'Student' : 'Teacher' }}</small></div><button class="logout-button" (click)="logout()">Logout</button></div>
         </aside>
         <div class="workspace-main">
-          <header class="workspace-topbar"><span>Workspace / Dashboard</span><div><app-theme-toggle></app-theme-toggle><button class="text-link" (click)="openAccountSettings()">Account settings</button><span class="user-avatar small-avatar">{{ initials(userName) }}</span></div></header>
+          <header class="workspace-topbar"><span>Workspace / Dashboard</span><div><app-theme-toggle></app-theme-toggle><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">{{ initials(userName) }}</button>
+            @if (showProfileCard) {
+              <div id="account-profile-card" class="account-popover" role="dialog" aria-label="Profile details">
+                <div class="account-popover-heading">
+                  <div class="account-popover-identity">
+                    <span class="account-popover-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></span>
+                    <div><strong>Profile</strong><small>Account details</small></div>
+                  </div>
+                  <button type="button" class="icon-button" (click)="showProfileCard = false" aria-label="Close profile details">×</button>
+                </div>
+                @if (accountProfileLoading) { <p class="account-profile-loading">Loading profile…</p> }
+                @else if (accountError) { <div class="alert alert-error account-profile-error" role="alert">{{ accountError }}</div> }
+                @else if (accountProfile) {
+                  <div class="account-popover-details">
+                    <div><small>Name</small><strong>{{ accountProfile.fullName }}</strong></div>
+                    <div><small>Email</small><strong>{{ accountProfile.email }}</strong></div>
+                    @if (accountPhoneNumber !== 'Not provided') { <div><small>Phone number</small><strong>{{ accountPhoneNumber }}</strong></div> }
+                    <div><small>Role</small><span class="account-role-badge">{{ accountProfile.role }}</span></div>
+                  </div>
+                }
+                <div class="account-popover-footer">
+                  <button type="button" class="account-popover-settings" (click)="openAccountSettings()">Account settings</button>
+                  <button type="button" class="account-popover-logout" (click)="logout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>Logout</button>
+                </div>
+              </div>
+            }
+          </span></div></header>
           <main class="workspace-content">
             <div class="page-heading"><div><span class="eyebrow">{{ isStudent ? 'YOUR LEARNING SPACE' : 'YOUR TEACHING SPACE' }}</span><h1>Welcome, {{ userName.split(' ')[0] }}</h1><p>{{ isStudent ? 'Your learning journey, all in one place.' : 'Manage your teaching profile and stay connected.' }}</p></div>
               @if (isStudent) { <a routerLink="/teachers" class="button button-primary">Explore teachers <span>→</span></a> }
@@ -266,15 +327,23 @@ interface AdminListItem {
               <article class="panel-card quick-card"><span class="feature-icon">{{ isStudent ? '⌕' : '✦' }}</span><span class="eyebrow">{{ isStudent ? 'DISCOVER' : 'GROW YOUR PROFILE' }}</span><h2>{{ isStudent ? 'Meet your next teacher' : 'Help students find you' }}</h2><p>{{ isStudent ? 'Compare approved tutors, explore their expertise, and read student reviews.' : 'Keep your subjects, teaching approach, and availability up to date.' }}</p><a [routerLink]="isStudent ? '/teachers' : '/profile'" class="text-link">{{ isStudent ? 'Browse teacher profiles →' : 'Review your profile →' }}</a></article>
             </section>
             @if (showAccount) {
-              <section class="panel-card account-panel">
-                <div class="panel-title-row"><div><h2>Account settings</h2><p>{{ accountProfile?.email ?? userName }} · {{ accountProfile?.role ?? role }}</p></div><button class="icon-button" (click)="showAccount = false">×</button></div>
+              <section id="account-settings-panel" class="panel-card account-panel">
+                <div class="panel-title-row"><div><h2>Account settings</h2><p>Manage your account details and password.</p></div><button class="icon-button" (click)="showAccount = false" aria-label="Close account settings">×</button></div>
+                <div class="account-profile-grid">
+                  <div><small>Name</small><strong>{{ accountProfile?.fullName ?? userName }}</strong></div>
+                  <div><small>Email</small><strong>{{ accountProfile?.email ?? userEmail }}</strong></div>
+                  <div><small>Phone number</small><strong>{{ accountPhoneNumber }}</strong></div>
+                  <div><small>Role</small><strong>{{ accountProfile?.role ?? role }}</strong></div>
+                </div>
                 <div class="form-grid compact-grid">
                   <label>Current password<span class="password-field"><input [(ngModel)]="currentPassword" [type]="currentPasswordVisible ? 'text' : 'password'" autocomplete="current-password"><app-password-visibility [visible]="currentPasswordVisible" (visibilityChange)="currentPasswordVisible = $event"></app-password-visibility></span></label>
                   <label>New password<span class="password-field"><input [(ngModel)]="newPassword" [type]="newPasswordVisible ? 'text' : 'password'" minlength="8" autocomplete="new-password"><app-password-visibility [visible]="newPasswordVisible" (visibilityChange)="newPasswordVisible = $event"></app-password-visibility></span></label>
                   <label>Confirm new password<span class="password-field"><input [(ngModel)]="confirmPassword" [type]="confirmPasswordVisible ? 'text' : 'password'" minlength="8" autocomplete="new-password"><app-password-visibility [visible]="confirmPasswordVisible" (visibilityChange)="confirmPasswordVisible = $event"></app-password-visibility></span></label>
                 </div>
+                @if (accountError) { <div class="alert alert-error" role="alert">{{ accountError }}</div> }
                 @if (accountMessage) { <div class="alert alert-success">{{ accountMessage }}</div> }
                 <div class="editor-actions"><button class="button button-outline" (click)="refreshSession()">Refresh session</button><button class="button button-primary" (click)="changePassword()" [disabled]="busy">Change password</button></div>
+                <div class="account-panel-footer"><button class="button button-danger-light" (click)="logout()">Logout</button></div>
               </section>
             }
             <section class="panel-card announcements-panel">
@@ -299,16 +368,20 @@ export class WorkspaceComponent implements OnInit {
   readonly isAdmin = this.role === 'ADMIN';
   readonly isStudent = this.role === 'STUDENT';
   readonly userName = this.auth.user()?.fullName ?? 'Member';
+  readonly userEmail = this.auth.user()?.email ?? '';
   readonly querySubmitted = this.route.snapshot.queryParamMap.get('submitted') === 'true';
 
   profile: StudentProfile | TeacherProfile | null = null;
   announcements: Announcement[] = [];
-  accountProfile: { id: string; fullName: string; email: string; role: UserRole } | null = null;
+  accountProfile: UserResponse | null = null;
+  accountProfileLoading = false;
+  accountError = '';
   accountMessage = '';
   loading = false;
   busy = false;
   error = '';
   showAccount = false;
+  showProfileCard = false;
   currentPassword = '';
   newPassword = '';
   confirmPassword = '';
@@ -374,7 +447,14 @@ export class WorkspaceComponent implements OnInit {
     return this.selectedProfile && 'teachingExpertise' in this.selectedProfile ? this.selectedProfile : null;
   }
 
+  get accountPhoneNumber(): string {
+    return this.accountProfile?.phoneNumber?.trim()
+      || this.profile?.personalDetails.phoneNumber.trim()
+      || 'Not provided';
+  }
+
   ngOnInit(): void {
+    this.loadAccountProfile();
     if (this.isAdmin) {
       const initialSection = this.parseAdminSection(this.route.snapshot.queryParamMap.get('section'));
       this.activateAdminSection(initialSection);
@@ -411,13 +491,32 @@ export class WorkspaceComponent implements OnInit {
     void this.router.navigate(['/login']);
   }
 
+  toggleProfileCard(): void {
+    this.showProfileCard = !this.showProfileCard;
+    if (this.showProfileCard) this.loadAccountProfile();
+  }
+
   openAccountSettings(): void {
+    this.showProfileCard = false;
     this.showAccount = !this.showAccount;
     this.accountMessage = '';
     if (!this.showAccount) return;
+    this.loadAccountProfile();
+  }
+
+  private loadAccountProfile(): void {
+    if (this.accountProfileLoading || this.accountProfile) return;
+    this.accountError = '';
+    this.accountProfileLoading = true;
     this.api.getAuthProfile().subscribe({
-      next: profile => this.accountProfile = profile,
-      error: err => this.error = errorMessage(err)
+      next: profile => {
+        this.accountProfile = profile;
+        this.accountProfileLoading = false;
+      },
+      error: err => {
+        this.accountError = errorMessage(err);
+        this.accountProfileLoading = false;
+      }
     });
   }
 
