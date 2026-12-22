@@ -10,7 +10,6 @@ export class ConfirmDialogComponent {
   @Input() message = '';
   @Input() confirmLabel = 'Yes';
   @Input() cancelLabel = 'Cancel';
-  @Input() actionsDisabled = false;
   @Output() readonly confirmed = new EventEmitter<void>();
   @Output() readonly cancelled = new EventEmitter<void>();
 }
