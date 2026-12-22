@@ -28,4 +28,13 @@ describe('AppComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
+
+  it('should link to the supplied WhatsApp contact', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('.whatsapp-float');
+
+    expect(link?.getAttribute('href')).toBe('https://wa.me/917396894221');
+    expect(link?.getAttribute('target')).toBe('_blank');
+  });
 });

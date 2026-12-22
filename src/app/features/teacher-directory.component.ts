@@ -7,12 +7,13 @@ import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
+import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
 import { DirectoryTeacher, DirectoryTeacherDetails, TeacherReview, TeacherReviewFeed, UserRole } from '../core/api.models';
 
 @Component({
   selector: 'app-teacher-directory',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ThemeToggleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, LoadingSkeletonComponent, ThemeToggleComponent],
   templateUrl: './teacher-directory.component.html'
 })
 export class TeacherDirectoryComponent implements OnInit {
@@ -31,6 +32,7 @@ export class TeacherDirectoryComponent implements OnInit {
   rating = 5;
   reviewText = '';
   loading = false;
+  mobileNavOpen = false;
   savingReview = false;
   error = '';
 

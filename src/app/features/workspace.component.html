@@ -1,10 +1,11 @@
 
     @if (isAdmin) {
       <div class="workspace-shell">
-        <aside class="admin-sidebar">
+        <aside class="admin-sidebar" [class.mobile-nav-open]="mobileNavOpen">
+          <button type="button" class="mobile-nav-toggle" (click)="mobileNavOpen = !mobileNavOpen" [attr.aria-expanded]="mobileNavOpen" aria-controls="admin-side-nav" [attr.aria-label]="mobileNavOpen ? 'Close menu' : 'Open menu'">{{ mobileNavOpen ? '×' : '☰' }}</button>
           <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
           <span class="workspace-tag">ADMIN WORKSPACE</span>
-          <nav class="side-nav">
+          <nav id="admin-side-nav" class="side-nav" aria-label="Admin workspace">
             <button [class.active]="adminSection === 'pending'" (click)="openAdminSection('pending')"><span>◷</span> Pending review @if (pendingCount > 0) { <b class="nav-count">{{ pendingCount }}</b> }</button>
             <button [class.active]="adminSection === 'teachers'" (click)="openAdminSection('teachers')"><span>♙</span> Teachers</button>
             <button [class.active]="adminSection === 'students'" (click)="openAdminSection('students')"><span>♧</span> Students</button>
@@ -13,6 +14,7 @@
           </nav>
           <div class="sidebar-user"><span class="user-avatar">AD</span><div><strong>{{ userName }}</strong><small>Administrator</small></div><button class="logout-button" (click)="requestLogout()">Logout</button></div>
         </aside>
+        @if (mobileNavOpen) { <button type="button" class="mobile-nav-backdrop" (click)="mobileNavOpen = false" aria-label="Close navigation menu"></button> }
         <div class="workspace-main">
           <header class="workspace-topbar"><span>Workspace / {{ adminTitle }}</span><div><app-theme-toggle></app-theme-toggle><button class="text-link workspace-action" (click)="openAdminSection('announcements')">Announcements</button><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">{{ initials(userName) }}</button>
             @if (showProfileCard) {
@@ -66,13 +68,23 @@
               <div class="page-heading"><div><h1>{{ adminTitle }}</h1><p>{{ adminDescription }}</p></div><span class="status-chip" [class.status-pending]="adminStatus === 'PENDING'">{{ adminStatus }}</span></div>
               <div class="toolbar">
                 <label class="search-box"><span>⌕</span><input [(ngModel)]="searchTerm" placeholder="Search by profile or user ID"></label>
-                <select [(ngModel)]="adminStatus" (ngModelChange)="loadAdminProfiles()">
-                  <option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option><option value="DRAFT">Draft</option>
-                </select>
+                <div class="status-filter">
+                  <button type="button" class="status-filter-trigger" aria-haspopup="menu" aria-controls="admin-status-options" [attr.aria-expanded]="statusMenuOpen" (click)="statusMenuOpen = !statusMenuOpen">
+                    <span>{{ adminStatus }}</span><span aria-hidden="true">⌄</span>
+                  </button>
+                  @if (statusMenuOpen) {
+                    <button type="button" class="status-filter-backdrop" (click)="statusMenuOpen = false" aria-label="Close status options"></button>
+                    <div id="admin-status-options" class="status-filter-menu" role="menu" aria-label="Profile status">
+                      @for (status of adminStatuses; track status) {
+                        <button type="button" role="menuitemradio" [attr.aria-checked]="adminStatus === status" (click)="setAdminStatus(status)">{{ status }}</button>
+                      }
+                    </div>
+                  }
+                </div>
                 <button class="button button-outline" (click)="loadAdminProfiles()">↻ Refresh</button>
               </div>
               @if (error) { <div class="alert alert-error">{{ error }}</div> }
-              @if (loading) { <div class="loading-card">Loading profiles…</div> }
+              @if (loading) { <app-loading-skeleton variant="review"></app-loading-skeleton> }
               @else {
                 <div class="admin-review-layout">
                   <section class="profile-list-card">
@@ -160,15 +172,18 @@
               <div class="page-heading"><div><h1>Announcements</h1><p>Share updates with students and teachers.</p></div></div>
               <div class="two-column-panel">
                 <section class="panel-card">
-                  <h2>{{ editingAnnouncementId ? 'Edit announcement' : 'Create announcement' }}</h2>
+                  <div class="editor-heading"><h2>{{ editingAnnouncementId ? 'Edit announcement' : 'Create announcement' }}</h2>@if (editingAnnouncementId) { <button type="button" class="icon-button" (click)="resetAnnouncementForm()" aria-label="Cancel editing announcement">×</button> }</div>
                   <label class="admin-label">Announcement text<textarea [(ngModel)]="announcementDraft" rows="6" maxlength="5000" placeholder="Write an update for all dashboards…"></textarea></label>
                   @if (error) { <div class="alert alert-error">{{ error }}</div> }
-                  <div class="editor-actions"><button class="button button-outline" (click)="resetAnnouncementForm()">Clear</button><button class="button button-primary" [disabled]="busy || !announcementDraft.trim()" (click)="saveAnnouncement()">{{ busy ? 'Saving…' : (editingAnnouncementId ? 'Save changes' : 'Publish announcement') }}</button></div>
+                  <div class="editor-actions"><button class="button button-outline" (click)="resetAnnouncementForm()">{{ editingAnnouncementId ? 'Cancel' : 'Clear' }}</button><button class="button button-primary" [disabled]="busy || !announcementDraft.trim()" (click)="saveAnnouncement()">{{ busy ? 'Saving…' : (editingAnnouncementId ? 'Save changes' : 'Publish announcement') }}</button></div>
                 </section>
                 <section class="panel-card"><div class="list-card-heading"><h2>Recent posts</h2><button class="text-link" (click)="loadAnnouncements()">Refresh</button></div>
-                  @for (announcement of announcementsAdmin; track announcement.announcementId) {
-                    <article class="announcement-admin-row"><p>{{ announcement.description }}</p><small>{{ announcement.createdAt | date:'medium' }}</small><div><button class="action-button action-button-edit" (click)="editAnnouncement(announcement)">Edit</button><button class="action-button action-button-delete" (click)="removeAnnouncement(announcement)">Delete</button></div></article>
-                  } @empty { <div class="empty-state"><p>No announcements have been published.</p></div> }
+                  @if (announcementsLoading) { <app-loading-skeleton variant="announcements"></app-loading-skeleton> }
+                  @else {
+                    @for (announcement of announcementsAdmin; track announcement.announcementId) {
+                      <article class="announcement-admin-row"><p>{{ announcement.description }}</p><small>{{ announcement.createdAt | date:'medium' }}</small><div><button class="action-button action-button-edit" (click)="editAnnouncement(announcement)">Edit</button><button class="action-button action-button-delete" (click)="removeAnnouncement(announcement)">Delete</button></div></article>
+                    } @empty { <div class="empty-state"><p>No announcements have been published.</p></div> }
+                  }
                 </section>
               </div>
             }
@@ -218,17 +233,19 @@
       </div>
     } @else {
       <div class="workspace-shell">
-        <aside class="user-sidebar">
+        <aside class="user-sidebar" [class.mobile-nav-open]="mobileNavOpen">
+          <button type="button" class="mobile-nav-toggle" (click)="mobileNavOpen = !mobileNavOpen" [attr.aria-expanded]="mobileNavOpen" aria-controls="user-side-nav" [attr.aria-label]="mobileNavOpen ? 'Close menu' : 'Open menu'">{{ mobileNavOpen ? '×' : '☰' }}</button>
           <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
           <span class="workspace-tag">{{ isStudent ? 'STUDENT SPACE' : 'TEACHER SPACE' }}</span>
-          <nav class="side-nav">
-            <a routerLink="/workspace" class="active"><span>⌂</span> Dashboard</a>
-            @if (isStudent) { <a routerLink="/teachers"><span>♙</span> Find teachers</a> }
-            @if (!isStudent) { <a routerLink="/teachers"><span>♧</span> Teacher directory</a> }
-            <a routerLink="/profile"><span>▤</span> My profile</a>
+          <nav id="user-side-nav" class="side-nav" aria-label="Workspace">
+            <a routerLink="/workspace" class="active" (click)="mobileNavOpen = false"><span>⌂</span> Dashboard</a>
+            @if (isStudent) { <a routerLink="/teachers" (click)="mobileNavOpen = false"><span>♙</span> Find teachers</a> }
+            @if (!isStudent) { <a routerLink="/teachers" (click)="mobileNavOpen = false"><span>♧</span> Teacher directory</a> }
+            <a routerLink="/profile" (click)="mobileNavOpen = false"><span>▤</span> My profile</a>
           </nav>
           <div class="sidebar-user"><span class="user-avatar">{{ initials(userName) }}</span><div><strong>{{ userName }}</strong><small>{{ isStudent ? 'Student' : 'Teacher' }}</small></div><button class="logout-button" (click)="requestLogout()">Logout</button></div>
         </aside>
+        @if (mobileNavOpen) { <button type="button" class="mobile-nav-backdrop" (click)="mobileNavOpen = false" aria-label="Close navigation menu"></button> }
         <div class="workspace-main">
           <header class="workspace-topbar"><span>Workspace / Dashboard</span><div><app-theme-toggle></app-theme-toggle><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">{{ initials(userName) }}</button>
             @if (showProfileCard) {
@@ -240,7 +257,7 @@
                   </div>
                   <button type="button" class="icon-button" (click)="showProfileCard = false" aria-label="Close profile details">×</button>
                 </div>
-                @if (accountProfileLoading) { <p class="account-profile-loading">Loading profile…</p> }
+                @if (accountProfileLoading) { <app-loading-skeleton variant="inline"></app-loading-skeleton> }
                 @else if (accountError) { <div class="alert alert-error account-profile-error" role="alert">{{ accountError }}</div> }
                 @else if (accountProfile) {
                   <div class="account-popover-details">
@@ -312,9 +329,12 @@
             }
             <section class="panel-card announcements-panel">
               <div class="panel-title-row"><div><span class="eyebrow">STAY IN THE LOOP</span><h2>Announcements</h2></div><button class="text-link" (click)="loadAnnouncements()">Refresh</button></div>
-              @for (announcement of announcements; track announcement.announcementId) {
-                <article class="announcement-row"><span class="announcement-mark">✦</span><div><p>{{ announcement.description }}</p><small>{{ announcement.createdAt | date:'medium' }}</small></div></article>
-              } @empty { <div class="empty-state compact-empty"><p>No announcements right now. Check back for updates.</p></div> }
+              @if (announcementsLoading) { <app-loading-skeleton variant="announcements"></app-loading-skeleton> }
+              @else {
+                @for (announcement of announcements; track announcement.announcementId) {
+                  <article class="announcement-row"><span class="announcement-mark">✦</span><div><p>{{ announcement.description }}</p><small>{{ announcement.createdAt | date:'medium' }}</small></div></article>
+                } @empty { <div class="empty-state compact-empty"><p>No announcements right now. Check back for updates.</p></div> }
+              }
             </section>
           </main>
         </div>
@@ -327,6 +347,15 @@
         confirmLabel="Yes, log out"
         (confirmed)="confirmLogout()"
         (cancelled)="cancelLogout()">
+      </app-confirm-dialog>
+    }
+    @if (announcementToDelete) {
+      <app-confirm-dialog
+        title="Delete this announcement?"
+        message="This announcement will be permanently removed from all dashboards."
+        confirmLabel="Delete announcement"
+        (confirmed)="confirmRemoveAnnouncement()"
+        (cancelled)="cancelRemoveAnnouncement()">
       </app-confirm-dialog>
     }
   

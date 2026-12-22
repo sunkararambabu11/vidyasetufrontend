@@ -1,0 +1,15 @@
+<div class="terms-overlay" (click)="closed.emit()">
+  <section class="terms-dialog" role="dialog" aria-modal="true" aria-labelledby="terms-dialog-title" (click)="$event.stopPropagation()" (keydown.escape)="closed.emit()">
+    <header class="terms-dialog-header">
+      <div><h2 id="terms-dialog-title">{{ title }}</h2><p>{{ subtitle }}</p></div>
+      <button type="button" class="icon-button" (click)="closed.emit()" aria-label="Close terms and privacy policy">×</button>
+    </header>
+    <div class="terms-dialog-content">
+      @for (section of sections; track section.heading) {
+        <section class="terms-section"><h3>{{ section.heading }}</h3><p>{{ section.text }}</p></section>
+      }
+      <p class="terms-consent-copy">{{ consentCopy }}</p>
+    </div>
+    <footer class="terms-dialog-actions"><button type="button" class="button button-outline" (click)="closed.emit()">Close</button></footer>
+  </section>
+</div>

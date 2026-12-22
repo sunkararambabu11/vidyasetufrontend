@@ -6,6 +6,8 @@ import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
+import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
+import { TermsDialogComponent, TermsSection } from '../shared/terms-dialog.component';
 import {
   Category,
   StudentProfile,
@@ -23,7 +25,7 @@ const DAYS = [
 @Component({
   selector: 'app-profile-wizard',
   standalone: true,
-  imports: [FormsModule, RouterLink, ThemeToggleComponent],
+  imports: [FormsModule, RouterLink, LoadingSkeletonComponent, TermsDialogComponent, ThemeToggleComponent],
   templateUrl: './profile-wizard.component.html'
 })
 export class ProfileWizardComponent implements OnInit {
@@ -46,8 +48,110 @@ export class ProfileWizardComponent implements OnInit {
   error = '';
   step = 1;
   confirmed = false;
+  showTermsDialog = false;
   startTime = '18:00';
   endTime = '19:30';
+  readonly privacyContact = '[privacy email]';
+  readonly supportContact = '[support contact details to be provided]';
+  readonly nonCircumventionPeriod = '[non-circumvention period]';
+  readonly studentTermsSections: readonly TermsSection[] = [
+    {
+      heading: '1. Account Eligibility',
+      text: 'Students who are 18 years of age or older may create an account. If the student is below 18 years of age, the account must be created and managed by a parent or lawful guardian, who shall be responsible for all activities carried out through the account.'
+    },
+    {
+      heading: '2. Accuracy of Information',
+      text: 'You agree to provide accurate and complete information, including the student’s class, subjects, board, schedule, preferred mode of tuition, service location, and contact details. You must update such information whenever it changes.'
+    },
+    {
+      heading: '3. Nature of Service',
+      text: 'The platform enables students and parents to discover and book independent teachers for online tuition and home tuition. The platform does not guarantee any marks, rank, admission, selection, or specific academic outcome.'
+    },
+    {
+      heading: '4. Teacher Selection',
+      text: 'Before confirming a booking, you are responsible for reviewing the teacher’s subjects, qualifications, experience, fees, availability, mode of tuition, and verification status displayed on the platform.'
+    },
+    {
+      heading: '5. Student Safety',
+      text: 'For home tuition involving a minor student, classes shall be conducted in an open or common area of the home, and a parent or responsible adult shall remain present in the home during the class. Any safety concern must be reported to the platform immediately and, in case of emergency, to the local police.'
+    },
+    {
+      heading: '6. Online Class Conduct',
+      text: 'You shall not share class links or account access with unauthorised persons. Recording, screenshots, or sharing of class images, recordings, or personal information is prohibited without prior written consent from the platform and the concerned teacher.'
+    },
+    {
+      heading: '7. Fees and Payments',
+      text: 'The total fee, applicable taxes, and platform charges shall be displayed before payment. Payments must be made only through payment methods approved by the platform. Payments made directly to a teacher without written authorisation from the platform shall not be the responsibility of the platform.'
+    },
+    {
+      heading: '8. Cancellation and Refund Policy',
+      text: 'A class cancelled at least 6 hours before the scheduled time may be rescheduled or credited, or refunded where the booking permits a refund. Late cancellation or failure to attend may be treated as a completed class. If a paid class is cancelled by the teacher or the platform, the student shall be offered a replacement class, credit, or refund. Approved refunds shall be processed to the original payment method within 7 to 10 business days.'
+    },
+    {
+      heading: '9. Privacy and Data Protection',
+      text: `We collect and process parent and student information, including contact details, class and subject details, schedule, booking and payment information, and the address required for home tuition, only for account management, teacher matching, class delivery, payments, safety, support, and legal compliance. Only necessary booking information shall be shared with the selected teacher. We do not sell personal data and do not use children’s personal data for targeted advertising. Requests for access, correction, or deletion of personal data may be sent to ${this.privacyContact}, subject to applicable legal and record-retention requirements.`
+    },
+    {
+      heading: '10. Complaints, Suspension, and Legal Action',
+      text: `Complaints may be submitted to ${this.supportContact}. Complaints shall be acknowledged within 48 hours and reasonable efforts shall be made to resolve them within 30 days. The platform may suspend or terminate an account for false information, fraud, abuse, non-payment, safety violations, or breach of these terms, and may report unlawful conduct to the appropriate authorities. These terms shall be governed by the laws of India. Courts in India shall have jurisdiction, subject to applicable consumer-protection laws.`
+    }
+  ];
+  readonly teacherTermsSections: readonly TermsSection[] = [
+    {
+      heading: '1. Eligibility and Accuracy of Information',
+      text: 'You must be at least 18 years of age to register as a teacher. You agree to provide accurate, complete, and current information regarding your identity, qualifications, subjects, experience, address or service area, availability, and fees. You must promptly update such information whenever it changes.'
+    },
+    {
+      heading: '2. Profile Review and Verification',
+      text: 'Your profile shall be displayed to students and made available for booking only after review and approval by the platform. You consent to identity, qualification, reference, police, and background verification, including periodic re-verification, where required for student safety or under applicable law.'
+    },
+    {
+      heading: '3. Child Safety',
+      text: 'Any abusive, sexual, romantic, exploitative, or otherwise inappropriate communication or conduct with a student is strictly prohibited. You shall not privately message, meet, transport, photograph, record, or connect on social media with a minor student outside approved parent and platform channels.'
+    },
+    {
+      heading: '4. Home Tuition Safety',
+      text: 'You shall attend only the confirmed address and scheduled time. For a minor student, classes shall be conducted in an open or common area of the home while a parent or responsible adult is present. You shall not undertake household work, accept unrelated gifts or money, or remain at the premises for non-class purposes.'
+    },
+    {
+      heading: '5. Online Tuition Conduct',
+      text: 'You shall use only the approved class link or tool, attend classes punctually, and maintain professional conduct at all times. You shall not record, screenshot, publish, or share student images, class recordings, chats, or personal information without prior written consent from the platform and the parent or adult student.'
+    },
+    {
+      heading: '6. Teaching Responsibilities',
+      text: 'You shall accept only those subjects, classes, and modes of tuition that you are competent and available to teach. You shall prepare adequately for classes, accurately mark attendance and class completion, and provide timely notice through the platform if you need to cancel or reschedule a class.'
+    },
+    {
+      heading: '7. Academic Integrity',
+      text: 'You shall not assist students in examination malpractice, impersonate a student, complete dishonest assessments, upload pirated or unauthorised material, or make false claims regarding degrees, experience, affiliations, marks, ranks, or student outcomes.'
+    },
+    {
+      heading: '8. Fees, Commission, and Payouts',
+      text: `Your fee, the platform commission or service fee, applicable taxes or tax deduction at source, payout cycle, and permitted deductions shall be communicated through your teacher account or commercial terms before you accept paid bookings. You shall not accept side payments from, or divert, platform-introduced students or parents to private arrangements in order to avoid platform fees during ${this.nonCircumventionPeriod}.`
+    },
+    {
+      heading: '9. Privacy and Data Protection',
+      text: `We collect and process your contact details, profile information, qualification and verification documents, booking and attendance records, and payment, payout, and tax information for verification, teacher matching, class delivery, payments, safety, support, and legal compliance. Your full home address, government identification number, bank details, and verification documents shall not be displayed publicly. Requests for access, correction, or deletion of personal data may be sent to ${this.privacyContact}, subject to applicable legal, safety, payment, tax, and record-retention requirements.`
+    },
+    {
+      heading: '10. Suspension, Termination, and Legal Action',
+      text: 'The platform may suspend or terminate your account for false documents, safety violations, fraud, misuse of personal data, side payments, student diversion, abuse, repeated absence, or breach of these terms. Payouts may be withheld or adjusted for refunds, chargebacks, incomplete classes, disputes, taxes, or legal requirements. Unlawful conduct may be reported to the police or other appropriate authorities.'
+    }
+  ];
+
+  get termsTitle(): string {
+    return this.isStudent ? 'Terms of Use and Privacy Policy' : 'Teacher Terms of Use and Privacy Policy';
+  }
+
+  get termsSections(): readonly TermsSection[] {
+    return this.isStudent ? this.studentTermsSections : this.teacherTermsSections;
+  }
+
+  get termsConsentCopy(): string {
+    return this.isStudent
+      ? 'By checking the consent box, I confirm that I am 18 years of age or older, or that I am the parent or lawful guardian of the student, and I agree to these Terms of Use and Privacy Policy.'
+      : 'By checking the consent box, I confirm that I am at least 18 years of age and agree to the Teacher Terms of Use and Privacy Policy.';
+  }
 
   personal = {
     fullName: this.auth.user()?.fullName ?? '',
@@ -286,6 +390,10 @@ export class ProfileWizardComponent implements OnInit {
 
   splitList(value: string): string[] {
     return value.split(',').map(item => item.trim()).filter(Boolean);
+  }
+
+  closeTermsDialog(): void {
+    this.showTermsDialog = false;
   }
 
   submitProfile(): void {

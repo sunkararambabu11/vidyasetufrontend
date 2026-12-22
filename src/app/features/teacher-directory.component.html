@@ -1,15 +1,17 @@
 
     <div class="workspace-shell">
-      <aside class="user-sidebar">
+      <aside class="user-sidebar" [class.mobile-nav-open]="mobileNavOpen">
+        <button type="button" class="mobile-nav-toggle" (click)="mobileNavOpen = !mobileNavOpen" [attr.aria-expanded]="mobileNavOpen" aria-controls="directory-side-nav" [attr.aria-label]="mobileNavOpen ? 'Close menu' : 'Open menu'">{{ mobileNavOpen ? '×' : '☰' }}</button>
         <a routerLink="/" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
         <span class="workspace-tag">{{ role === 'STUDENT' ? 'STUDENT SPACE' : role === 'ADMIN' ? 'ADMIN WORKSPACE' : 'TEACHER SPACE' }}</span>
-        <nav class="side-nav">
-          <a routerLink="/workspace"><span>⌂</span> Dashboard</a>
-          <a routerLink="/teachers" class="active"><span>♙</span> Teacher directory</a>
-          @if (role !== 'ADMIN') { <a routerLink="/profile"><span>▤</span> My profile</a> }
+        <nav id="directory-side-nav" class="side-nav" aria-label="Workspace">
+          <a routerLink="/workspace" (click)="mobileNavOpen = false"><span>⌂</span> Dashboard</a>
+          <a routerLink="/teachers" class="active" (click)="mobileNavOpen = false"><span>♙</span> Teacher directory</a>
+          @if (role !== 'ADMIN') { <a routerLink="/profile" (click)="mobileNavOpen = false"><span>▤</span> My profile</a> }
         </nav>
         <div class="sidebar-user"><span class="user-avatar">{{ initials(userName) }}</span><div><strong>{{ userName }}</strong><small>{{ role }}</small></div></div>
       </aside>
+      @if (mobileNavOpen) { <button type="button" class="mobile-nav-backdrop" (click)="mobileNavOpen = false" aria-label="Close navigation menu"></button> }
       <div class="workspace-main">
         <header class="workspace-topbar"><span>Workspace / Teacher directory</span><div><app-theme-toggle></app-theme-toggle><a routerLink="/workspace" class="text-link">← Dashboard</a></div></header>
         <main class="workspace-content directory-content">
@@ -17,8 +19,10 @@
           <div class="toolbar"><label class="search-box"><span>⌕</span><input [(ngModel)]="search" placeholder="Search name or specialization"></label><button class="button button-outline" (click)="loadTeachers()">↻ Refresh</button></div>
           @if (error) { <div class="alert alert-error">{{ error }}</div> }
           <div class="directory-layout">
+            @if (loading) {
+              <app-loading-skeleton variant="directory"></app-loading-skeleton>
+            } @else {
             <section class="directory-list">
-              @if (loading) { <div class="loading-card">Loading approved teachers…</div> }
               @for (teacher of filteredTeachers; track teacher.profileId) {
                 <button class="teacher-card" [class.selected]="selected?.profileId === teacher.profileId" (click)="selectTeacher(teacher)">
                   <span class="user-avatar large-avatar">{{ initials(teacher.fullName) }}</span>
@@ -65,6 +69,7 @@
                 <div class="empty-state detail-empty"><span class="feature-icon">♙</span><h3>Choose a teacher</h3><p>Select an approved profile to explore subjects, availability, and student reviews.</p></div>
               }
             </section>
+            }
           </div>
         </main>
       </div>

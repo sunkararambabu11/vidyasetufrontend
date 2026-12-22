@@ -12,7 +12,7 @@
         }
       </div>
       @if (loading) {
-        <div class="loading-card">Loading your profile…</div>
+        <app-loading-skeleton variant="form"></app-loading-skeleton>
       } @else {
         <div class="wizard-layout">
           <section class="wizard-card">
@@ -141,7 +141,14 @@
                 <article><div><h3>{{ isStudent ? 'Learning needs' : 'Teaching expertise' }}</h3><p>{{ isStudent ? student.learningNeeds.description : teachingSummary }}</p></div><button type="button" class="text-link" (click)="step = 3">Edit</button></article>
                 <article><div><h3>Availability</h3><p>{{ selectedDaysLabel }} · {{ startTime }}–{{ endTime }} · {{ isStudent ? student.availability.learningMode : teacher.availability.teachingMode }}</p></div><button type="button" class="text-link" (click)="step = 4">Edit</button></article>
               </div>
-              <label class="confirm-row"><input type="checkbox" name="confirm" [(ngModel)]="confirmed"> I confirm these details are accurate and agree to profile review.</label>
+              <label class="confirm-row"><input type="checkbox" name="confirm" [(ngModel)]="confirmed">
+                @if (isStudent) {
+                  I confirm these details are accurate, that I am 18 years of age or older or the student’s parent or lawful guardian, and that I agree to the Terms of Use and Privacy Policy.
+                } @else {
+                  I confirm I am at least 18 years of age, these details are accurate, and I agree to the Teacher Terms of Use and Privacy Policy.
+                }
+              </label>
+              <button type="button" class="terms-link" (click)="showTermsDialog = true">Read {{ isStudent ? 'Terms of Use and Privacy Policy' : 'Teacher Terms of Use and Privacy Policy' }}</button>
             }
             @if (error) { <div class="alert alert-error" role="alert">{{ error }}</div> }
             <div class="wizard-actions">
@@ -163,4 +170,13 @@
         </div>
       }
     </main>
+    @if (showTermsDialog) {
+      <app-terms-dialog
+        [title]="termsTitle"
+        [subtitle]="isStudent ? 'For Students and Parents' : 'For Teachers'"
+        [sections]="termsSections"
+        [consentCopy]="termsConsentCopy"
+        (closed)="closeTermsDialog()">
+      </app-terms-dialog>
+    }
   

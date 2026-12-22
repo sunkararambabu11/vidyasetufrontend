@@ -7,6 +7,7 @@ import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
+import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
 import { PasswordVisibilityComponent } from '../shared/password-visibility.component';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
 import {
@@ -34,7 +35,7 @@ interface AdminListItem {
 @Component({
   selector: 'app-workspace',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ConfirmDialogComponent, PasswordVisibilityComponent, ThemeToggleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ConfirmDialogComponent, LoadingSkeletonComponent, PasswordVisibilityComponent, ThemeToggleComponent],
   templateUrl: './workspace.component.html'
 })
 export class WorkspaceComponent implements OnInit {
@@ -62,6 +63,9 @@ export class WorkspaceComponent implements OnInit {
   showAccount = false;
   showProfileCard = false;
   showLogoutConfirm = false;
+  mobileNavOpen = false;
+  statusMenuOpen = false;
+  announcementsLoading = false;
   currentPassword = '';
   newPassword = '';
   confirmPassword = '';
@@ -70,7 +74,8 @@ export class WorkspaceComponent implements OnInit {
   confirmPasswordVisible = false;
 
   adminSection: AdminSection = 'pending';
-  adminStatus = 'PENDING';
+  readonly adminStatuses: ProfileStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'DRAFT'];
+  adminStatus: ProfileStatus = 'PENDING';
   adminItems: AdminListItem[] = [];
   selectedItem: AdminListItem | null = null;
   selectedProfile: StudentProfile | TeacherProfile | null = null;
@@ -83,6 +88,7 @@ export class WorkspaceComponent implements OnInit {
   showDeleteConfirm = false;
   editor = { fullName: '', email: '', phoneNumber: '', address: '', qualification: '', specialization: '' };
   announcementsAdmin: Announcement[] = [];
+  announcementToDelete: Announcement | null = null;
   announcementDraft = '';
   editingAnnouncementId: string | null = null;
   categoryDraft = { code: '', name: '', description: '' };
@@ -214,6 +220,8 @@ export class WorkspaceComponent implements OnInit {
   }
 
   openAdminSection(section: AdminSection): void {
+    this.mobileNavOpen = false;
+    this.statusMenuOpen = false;
     this.activateAdminSection(section);
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -242,6 +250,13 @@ export class WorkspaceComponent implements OnInit {
     return value === 'teachers' || value === 'students' || value === 'announcements' || value === 'catalog'
       ? value
       : 'pending';
+  }
+
+  setAdminStatus(status: ProfileStatus): void {
+    this.statusMenuOpen = false;
+    if (this.adminStatus === status) return;
+    this.adminStatus = status;
+    this.loadAdminProfiles();
   }
 
   loadAdminProfiles(): void {
@@ -387,12 +402,17 @@ export class WorkspaceComponent implements OnInit {
   }
 
   loadAnnouncements(): void {
+    this.announcementsLoading = true;
     this.api.getAnnouncements().subscribe({
       next: announcements => {
         if (this.isAdmin) this.announcementsAdmin = announcements;
         else this.announcements = announcements;
+        this.announcementsLoading = false;
       },
-      error: err => this.error = errorMessage(err)
+      error: err => {
+        this.error = errorMessage(err);
+        this.announcementsLoading = false;
+      }
     });
   }
 
@@ -416,7 +436,17 @@ export class WorkspaceComponent implements OnInit {
   }
 
   removeAnnouncement(announcement: Announcement): void {
-    if (!window.confirm('Permanently delete this announcement?')) return;
+    this.announcementToDelete = announcement;
+  }
+
+  cancelRemoveAnnouncement(): void {
+    this.announcementToDelete = null;
+  }
+
+  confirmRemoveAnnouncement(): void {
+    const announcement = this.announcementToDelete;
+    if (!announcement) return;
+    this.announcementToDelete = null;
     this.api.deleteAnnouncement(announcement.announcementId).subscribe({
       next: () => this.loadAnnouncements(),
       error: err => this.error = errorMessage(err)
