@@ -6,9 +6,9 @@
     <main class="wizard-page">
       <div class="wizard-steps">
         @for (label of stepLabels; track label; let i = $index) {
-          <div class="wizard-step" [class.active]="step === i + 1" [class.done]="step > i + 1">
+          <button type="button" class="wizard-step" [class.active]="step === i + 1" [class.done]="step > i + 1" [attr.aria-current]="step === i + 1 ? 'step' : null" [disabled]="loading || busy" (click)="goToStep(i + 1)">
             <span>{{ step > i + 1 ? '✓' : i + 1 }}</span><strong>{{ label }}</strong>
-          </div>
+          </button>
         }
       </div>
       @if (loading) {

@@ -347,6 +347,21 @@ export class ProfileWizardComponent implements OnInit {
     this.step = Math.min(5, this.step + 1);
   }
 
+  goToStep(targetStep: number): void {
+    if (this.loading || this.busy || targetStep < 1 || targetStep > this.stepLabels.length) return;
+    if (targetStep <= this.step) {
+      this.step = targetStep;
+      this.error = '';
+      return;
+    }
+
+    while (this.step < targetStep) {
+      const currentStep = this.step;
+      this.nextStep();
+      if (this.step === currentStep) return;
+    }
+  }
+
   toggleDay(day: string): void {
     if (this.isStudent) {
       this.student.availability.preferredDays = this.toggleValue(this.student.availability.preferredDays, day);

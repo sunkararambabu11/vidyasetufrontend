@@ -309,6 +309,8 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 .confirm-overlay { position: absolute; z-index: 10; inset: 0; display: grid; place-items: center; padding: 18px; border-radius: 16px; background: rgba(26, 19, 44, .42); }
 .logout-confirm-overlay { position: fixed; z-index: 2000; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(26, 19, 44, .5); }
+.logout-error-banner { position: fixed; z-index: 2001; top: 16px; left: 50%; display: flex; width: min(600px, calc(100vw - 32px)); align-items: center; justify-content: space-between; gap: 12px; margin: 0; transform: translateX(-50%); box-shadow: 0 12px 32px rgba(25, 16, 44, .2); }
+.logout-error-banner .icon-button { flex: 0 0 auto; color: inherit; }
 .confirm-dialog { width: min(100%, 400px); padding: 28px; border-radius: 16px; background: var(--surface); box-shadow: 0 20px 55px rgba(25, 16, 44, .2); text-align: center; }
 .confirm-icon { display: grid; width: 48px; height: 48px; place-items: center; margin: 0 auto 15px; border-radius: 50%; background: #fff0f2; color: var(--red); font-size: 22px; font-weight: 800; }
 .confirm-dialog h2 { margin-bottom: 9px; }
@@ -360,7 +362,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .wizard-header .text-link span { margin-left: 8px; color: var(--purple); font-size: 20px; }
 .wizard-page { min-height: calc(100vh - 76px); padding: 30px 24px 50px; }
 .wizard-steps { display: flex; max-width: 1200px; justify-content: space-between; gap: 10px; margin: 0 auto 30px; }
-.wizard-step { position: relative; display: flex; align-items: center; gap: 9px; color: #88869d; font-size: 14px; font-weight: 700; }
+.wizard-step { position: relative; display: flex; align-items: center; gap: 9px; padding: 0; border: 0; background: transparent; color: #88869d; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
+.wizard-step:disabled { cursor: default; }
+.wizard-step:focus-visible { border-radius: 8px; outline: 2px solid var(--purple); outline-offset: 4px; }
 .wizard-step:not(:last-child)::after { width: clamp(20px, 6vw, 90px); height: 1px; margin-left: 6px; background: #ddd7ea; content: ''; }
 .wizard-step > span { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #d5cfe3; border-radius: 50%; background: var(--surface); font-weight: 700; }
 .wizard-step.active, .wizard-step.done { color: var(--purple); }
@@ -476,8 +480,12 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
   .profile-detail-card { min-height: 0; }
   .user-dashboard-grid { grid-template-columns: 1fr; }
   .two-column-panel { grid-template-columns: 1fr; }
-  .wizard-layout { grid-template-columns: 1fr; }
+  .wizard-page, .wizard-layout { width: 100%; min-width: 0; }
+  .wizard-layout { grid-template-columns: minmax(0, 1fr); }
   .wizard-aside { display: none; }
+  .wizard-steps { width: 100%; min-width: 0; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .wizard-steps::-webkit-scrollbar { display: none; }
+  .wizard-step { flex: 0 0 auto; }
   .wizard-step { font-size: 0; }
   .wizard-step strong { font-size: 12px; }
   .wizard-step:not(:last-child)::after { width: clamp(12px, 6vw, 60px); }
@@ -538,19 +546,31 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
   .progress-track { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr; gap: 14px; }
   .span-two { grid-column: auto; }
-  .wizard-page { padding: 20px 12px 35px; }
+  .wizard-header { width: 100%; height: 60px; min-width: 0; gap: 8px; padding: 0 12px; }
+  .wizard-header .brand { min-width: 0; flex: 1 1 auto; gap: 5px; overflow: hidden; font-size: clamp(14px, 4.1vw, 17px); text-overflow: ellipsis; }
+  .wizard-header .brand-cap { width: 28px; height: 22px; }
+  .wizard-header-actions { flex: 0 0 auto; gap: 6px; }
+  .wizard-header-actions .theme-toggle { min-height: 36px; gap: 0; padding: 0 8px; }
+  .wizard-header-actions .theme-toggle span:last-child { display: none; }
+  .wizard-header .text-link { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 9px; font-size: 0; }
+  .wizard-header .text-link span { margin: 0; font-size: 20px; line-height: 1; }
+  .wizard-page { width: 100%; min-width: 0; padding: 20px 12px 35px; }
+  .wizard-layout { width: 100%; min-width: 0; }
   .wizard-steps { gap: 4px; margin-bottom: 18px; }
   .wizard-step { gap: 5px; }
   .wizard-step > span { width: 28px; height: 28px; }
   .wizard-step strong { max-width: 58px; overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
   .wizard-step:not(:last-child)::after { width: 8px; margin-left: 2px; }
-  .wizard-card { padding: 20px 16px; }
+  .wizard-card { width: 100%; min-width: 0; padding: 20px 16px; }
+  .wizard-card h1 { font-size: clamp(25px, 7vw, 34px); overflow-wrap: anywhere; }
+  .wizard-card .lead { overflow-wrap: anywhere; }
   .terms-dialog-header, .terms-dialog-content { padding-right: 17px; padding-left: 17px; }
   .terms-dialog-header h2 { font-size: 19px; }
   .terms-dialog-actions { padding: 12px 17px; }
   .wizard-card > .lead { font-size: 14px; }
   .day-choices { grid-template-columns: repeat(4, 1fr); }
-  .wizard-actions .button { min-width: 0; padding: 0 13px; }
+  .wizard-actions { flex-wrap: wrap; }
+  .wizard-actions > .button { min-width: 0; flex: 1 1 auto; padding: 0 13px; }
   .review-list article { gap: 8px; }
   .review-list p { font-size: 12px; }
   .directory-content .page-heading { margin-bottom: 15px; }
@@ -569,12 +589,11 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
   .public-header .brand-cap { width: 34px; height: 25px; }
   .public-header .button { padding: 0 9px; font-size: 12px; }
   .auth-topbar { margin-bottom: 14px; }
-  .wizard-header { padding: 0 12px; }
-  .wizard-header .brand { gap: 5px; font-size: 18px; }
-  .wizard-header .brand-cap { width: 34px; height: 25px; }
-  .wizard-header-actions { gap: 8px; }
-  .wizard-header-actions .theme-toggle { min-height: 32px; padding: 0 8px; font-size: 12px; }
-  .wizard-header .text-link { font-size: 12px; }
+  .wizard-header { padding: 0 10px; }
+  .wizard-header .brand { gap: 4px; font-size: 14px; }
+  .wizard-header .brand-cap { width: 26px; height: 22px; }
+  .wizard-header-actions { gap: 4px; }
+  .wizard-header-actions .theme-toggle { min-height: 32px; padding: 0 7px; }
   .workspace-content { padding-right: 10px; padding-left: 10px; }
   .page-heading h1 { font-size: 26px; }
 }
