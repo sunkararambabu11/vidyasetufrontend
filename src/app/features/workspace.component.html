@@ -16,7 +16,7 @@
         </aside>
         @if (mobileNavOpen) { <button type="button" class="mobile-nav-backdrop" (click)="mobileNavOpen = false" aria-label="Close navigation menu"></button> }
         <div class="workspace-main">
-          <header class="workspace-topbar"><span>Workspace / {{ adminTitle }}</span><div><app-theme-toggle></app-theme-toggle><button class="text-link workspace-action" (click)="openAdminSection('announcements')">Announcements</button><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">{{ initials(userName) }}</button>
+          <header class="workspace-topbar"><span>Workspace / {{ adminTitle }}</span><div><app-theme-toggle></app-theme-toggle><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">{{ initials(userName) }}</button>
             @if (showProfileCard) {
               <div id="account-profile-card" class="account-popover" role="dialog" aria-label="Profile details">
                 <div class="account-popover-heading">
@@ -67,7 +67,7 @@
             @if (adminSection === 'pending' || adminSection === 'teachers' || adminSection === 'students') {
               <div class="page-heading"><div><h1>{{ adminTitle }}</h1><p>{{ adminDescription }}</p></div><span class="status-chip" [class.status-pending]="adminStatus === 'PENDING'">{{ adminStatus }}</span></div>
               <div class="toolbar">
-                <label class="search-box"><span>⌕</span><input [(ngModel)]="searchTerm" placeholder="Search by profile or user ID"></label>
+                <label class="search-box"><span>⌕</span><input [(ngModel)]="searchTerm" placeholder="Search by name, profile, or user ID"></label>
                 <div class="status-filter">
                   <button type="button" class="status-filter-trigger" aria-haspopup="menu" aria-controls="admin-status-options" [attr.aria-expanded]="statusMenuOpen" (click)="statusMenuOpen = !statusMenuOpen">
                     <span>{{ adminStatus }}</span><span aria-hidden="true">⌄</span>
@@ -87,43 +87,86 @@
               @if (loading) { <app-loading-skeleton variant="review"></app-loading-skeleton> }
               @else {
                 <div class="admin-review-layout">
+                  @if (selectedItem && selectedProfile) {
+                    <button type="button" class="profile-detail-backdrop" (click)="closeAdminDetail()" aria-label="Close profile details"></button>
+                  }
                   <section class="profile-list-card">
-                    <div class="list-card-heading"><strong>{{ filteredAdminItems.length }} profiles</strong><span>Updated recently</span></div>
-                    @for (item of filteredAdminItems; track item.summary.profileId) {
-                      <button class="profile-list-row" [class.selected]="selectedItem?.summary?.profileId === item.summary.profileId" (click)="selectAdminProfile(item)">
-                        <span class="user-avatar">{{ item.type === 'students' ? 'ST' : 'TE' }}</span>
-                        <span class="row-main"><strong>{{ item.summary.profileId.slice(0, 8) }}…</strong><small>{{ item.type === 'students' ? 'Student' : 'Teacher' }} · {{ item.summary.userId.slice(0, 8) }}…</small></span>
-                        <span class="status-chip" [ngClass]="'status-' + item.summary.profileStatus.toLowerCase()">{{ item.summary.profileStatus }}</span><span>›</span>
-                      </button>
-                    } @empty {
-                      <div class="empty-state"><span class="feature-icon">✓</span><h3>No matching profiles</h3><p>Try another status or check back later.</p></div>
-                    }
+                    <div class="list-card-heading"><strong>{{ filteredAdminItems.length }} profiles</strong><span>Select a card to view details</span></div>
+                    <div class="profile-card-grid">
+                      @for (item of filteredAdminItems; track item.summary.profileId) {
+                        <button type="button" class="profile-list-row profile-summary-card" [class.selected]="selectedItem?.summary?.profileId === item.summary.profileId" (click)="selectAdminProfile(item)" [attr.aria-label]="'View ' + (item.displayName || (item.type === 'students' ? 'student' : 'teacher')) + ' profile details'">
+                          <span class="profile-card-avatar" aria-hidden="true">{{ initials(item.displayName ?? (item.type === 'students' ? 'Student' : 'Teacher')) }}</span>
+                          <span class="profile-card-type">{{ item.type === 'students' ? 'Student' : 'Teacher' }} profile</span>
+                          <strong class="profile-card-name">{{ item.displayName || (item.displayNameError ? 'Profile ' + item.summary.profileId.slice(0, 8) : 'Loading name…') }}</strong>
+                          <span class="status-chip" [ngClass]="'status-' + item.summary.profileStatus.toLowerCase()">{{ item.summary.profileStatus }}</span>
+                          <span class="profile-card-id">Profile · {{ item.summary.profileId.slice(0, 8) }}…</span>
+                          @if (item.displayNameError) { <span class="profile-card-error" role="status" [title]="item.displayNameError">Name could not be loaded</span> }
+                          <span class="profile-card-open">View details <span aria-hidden="true">→</span></span>
+                        </button>
+                      } @empty {
+                        <div class="empty-state profile-grid-empty"><span class="feature-icon">✓</span><h3>No matching profiles</h3><p>Try another status or check back later.</p></div>
+                      }
+                    </div>
                     <div class="list-card-footer">Showing {{ filteredAdminItems.length }} result(s)</div>
                   </section>
-                  <section class="profile-detail-card">
+                  <section class="profile-detail-card" [class.profile-detail-drawer]="selectedItem && selectedProfile" role="dialog" [attr.aria-modal]="selectedItem && selectedProfile ? 'true' : null" aria-label="Profile details">
                     @if (selectedItem && selectedProfile) {
                       @if (!editMode) {
                         <div class="detail-profile-head">
                           <span class="user-avatar large-avatar">{{ initials(selectedProfile.personalDetails.fullName) }}</span>
                           <div><h2>{{ selectedProfile.personalDetails.fullName }}</h2><p>{{ selectedItem.type === 'students' ? 'Student' : 'Teacher' }} profile · {{ selectedProfile.profileId }}</p></div>
                           <span class="status-chip" [ngClass]="'status-' + selectedProfile.profileStatus.toLowerCase()">{{ selectedProfile.profileStatus }}</span>
+                          <button type="button" class="icon-button profile-detail-close" (click)="closeAdminDetail()" aria-label="Close profile details">×</button>
                         </div>
                         <div class="detail-section">
                           <h3>Profile information</h3>
                           <div class="detail-grid">
                             <div><small>Email</small><strong>{{ selectedProfile.personalDetails.email }}</strong></div>
                             <div><small>Phone</small><strong>{{ selectedProfile.personalDetails.phoneNumber }}</strong></div>
+                            <div><small>Alternate phone</small><strong>{{ selectedProfile.personalDetails.alternatePhoneNumber || 'Not provided' }}</strong></div>
                             <div><small>Locality / address</small><strong>{{ selectedProfile.personalDetails.address }}</strong></div>
                             @if (selectedStudent; as student) {
+                              <div><small>Profile for</small><strong>{{ student.personalDetails.profileFor }}</strong></div>
+                              @if (student.personalDetails.guardianName) { <div><small>Guardian name</small><strong>{{ student.personalDetails.guardianName }}</strong></div> }
+                              @if (student.personalDetails.guardianPhoneNumber) { <div><small>Guardian phone</small><strong>{{ student.personalDetails.guardianPhoneNumber }}</strong></div> }
+                              <div><small>Education category</small><strong>{{ student.educationDetails.educationCategory }}</strong></div>
                               <div><small>Education</small><strong>{{ student.educationDetails.educationLevel }} · {{ student.educationDetails.classGrade }}</strong></div>
+                              @if (student.educationDetails.degree) { <div><small>Degree</small><strong>{{ student.educationDetails.degree }}</strong></div> }
+                              @if (student.educationDetails.branch) { <div><small>Branch</small><strong>{{ student.educationDetails.branch }}</strong></div> }
+                              @if (student.educationDetails.currentYearSemester) { <div><small>Current year / semester</small><strong>{{ student.educationDetails.currentYearSemester }}</strong></div> }
+                              <div><small>Preferred language</small><strong>{{ student.educationDetails.preferredLanguage }}</strong></div>
+                              <div><small>Learning category</small><strong>{{ student.learningNeeds.categoryId }}</strong></div>
+                              <div><small>Learning subcategory</small><strong>{{ student.learningNeeds.subcategoryId }}</strong></div>
                               <div><small>Learning needs</small><strong>{{ student.learningNeeds.description }}</strong></div>
-                              <div><small>Availability</small><strong>{{ student.availability.preferredDays.join(', ') }} · {{ student.availability.startTime }}–{{ student.availability.endTime }}</strong></div>
+                              <div><small>Preferred learning mode</small><strong>{{ student.learningNeeds.preferredLearningMode }}</strong></div>
+                              <div><small>Job preparation interests</small><strong>{{ student.learningNeeds.jobPreparationInterests.join(', ') || 'None specified' }}</strong></div>
+                              <div><small>Sports and activities</small><strong>{{ student.learningNeeds.sportsAndActivities.join(', ') || 'None specified' }}</strong></div>
+                              <div><small>Preferred days</small><strong>{{ student.availability.preferredDays.join(', ') }}</strong></div>
+                              <div><small>Preferred session</small><strong>{{ student.availability.preferredSession }}</strong></div>
+                              <div><small>Available time</small><strong>{{ student.availability.startTime }}–{{ student.availability.endTime }}</strong></div>
+                              <div><small>Learning mode</small><strong>{{ student.availability.learningMode }}</strong></div>
                             } @else {
                               @if (selectedTeacher; as teacher) {
                               <div><small>Qualification</small><strong>{{ teacher.educationDetails.highestQualification }}</strong></div>
                               <div><small>Specialization</small><strong>{{ teacher.educationDetails.specialization }}</strong></div>
+                              <div><small>Graduation year</small><strong>{{ teacher.educationDetails.graduationYear }}</strong></div>
                               <div><small>Experience</small><strong>{{ teacherExperience(teacher) }}</strong></div>
                               <div><small>Teaching mode</small><strong>{{ teacher.teachingExpertise.teachingMode }}</strong></div>
+                              <div><small>Available days</small><strong>{{ teacher.availability.availableDays.join(', ') }}</strong></div>
+                              <div><small>Available time</small><strong>{{ teacher.availability.startTime }}–{{ teacher.availability.endTime }}</strong></div>
+                              <div><small>Availability teaching mode</small><strong>{{ teacher.availability.teachingMode }}</strong></div>
+                              @for (area of teacher.teachingExpertise.areas; track $index) {
+                                <div class="detail-grid-group">
+                                  <small>Teaching area {{ $index + 1 }}</small>
+                                  <strong>{{ area.description || area.subcategoryId || area.categoryId }}</strong>
+                                  <small>Experience: {{ area.experienceYears }} years · Grades: {{ area.classGrades.join(', ') || 'Not specified' }}</small>
+                                  @if (area.degreeCourses.length) { <small>Degree courses: {{ area.degreeCourses.join(', ') }}</small> }
+                                  @if (area.degreeBranches.length) { <small>Degree branches: {{ area.degreeBranches.join(', ') }}</small> }
+                                </div>
+                              }
+                              @for (slot of teacher.availability.additionalTimeSlots; track $index) {
+                                <div><small>Additional time slot {{ $index + 1 }}</small><strong>{{ slot.startTime }}–{{ slot.endTime }}</strong></div>
+                              }
                               }
                             }
                           </div>

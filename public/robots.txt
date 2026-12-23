@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /workspace
+Disallow: /profile
+Disallow: /teachers
+
+Sitemap: https://edvancedacademics.com/sitemap.xml

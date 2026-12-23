@@ -30,6 +30,9 @@ type ProfileType = 'students' | 'teachers';
 interface AdminListItem {
   type: ProfileType;
   summary: ProfileSummary;
+  displayName?: string;
+  displayNameError?: string;
+  profile?: StudentProfile | TeacherProfile;
 }
 
 @Component({
@@ -120,6 +123,7 @@ export class WorkspaceComponent implements OnInit {
     const query = this.searchTerm.trim().toLowerCase();
     if (!query) return this.adminItems;
     return this.adminItems.filter(item =>
+      item.displayName?.toLowerCase().includes(query) ||
       item.summary.profileId.toLowerCase().includes(query) ||
       item.summary.userId.toLowerCase().includes(query)
     );
@@ -276,6 +280,7 @@ export class WorkspaceComponent implements OnInit {
             ...teacherProfiles.map(summary => ({ type: 'teachers' as const, summary }))
           ];
           this.loading = false;
+          this.hydrateAdminItemNames();
         }
       };
       this.api.getStudentProfiles(status).subscribe({
@@ -298,6 +303,7 @@ export class WorkspaceComponent implements OnInit {
           summary
         }));
         this.loading = false;
+        this.hydrateAdminItemNames();
       },
       error: err => { this.error = errorMessage(err); this.loading = false; }
     });
@@ -306,37 +312,57 @@ export class WorkspaceComponent implements OnInit {
   selectAdminProfile(item: AdminListItem): void {
     this.error = '';
     this.selectedItem = item;
-    this.selectedProfile = null;
     this.editMode = false;
+    if (item.profile) {
+      this.presentAdminProfile(item.profile);
+      return;
+    }
+    this.selectedProfile = null;
     if (item.type === 'students') {
       this.api.getAdminStudentProfile(item.summary.profileId).subscribe({
-        next: profile => this.presentAdminProfile(profile),
+        next: profile => {
+          item.profile = profile;
+          this.presentAdminProfile(profile);
+        },
         error: err => this.error = errorMessage(err)
       });
     } else {
       this.api.getAdminTeacherProfile(item.summary.profileId).subscribe({
-        next: profile => this.presentAdminProfile(profile),
+        next: profile => {
+          item.profile = profile;
+          this.presentAdminProfile(profile);
+        },
         error: err => this.error = errorMessage(err)
       });
     }
   }
 
+  closeAdminDetail(): void {
+    this.selectedItem = null;
+    this.selectedProfile = null;
+    this.editMode = false;
+    this.showDeleteConfirm = false;
+  }
+
   reviewSelected(decision: 'APPROVE' | 'REJECT'): void {
     if (!this.selectedItem || !this.selectedProfile) return;
+    const selectedItem = this.selectedItem;
+    const selectedProfile = this.selectedProfile;
     if (decision === 'REJECT' && !this.rejectionReason.trim()) {
       this.error = 'Add a reason before rejecting this profile.';
       return;
     }
     this.busy = true;
     this.api.reviewAdminProfile(
-      this.selectedItem.type,
-      this.selectedProfile.profileId,
-      this.selectedProfile.version,
+      selectedItem.type,
+      selectedProfile.profileId,
+      selectedProfile.version,
       decision,
       decision === 'REJECT' ? this.rejectionReason.trim() : undefined
     ).subscribe({
       next: profile => {
-        this.selectedProfile = profile;
+        selectedItem.profile = profile;
+        if (this.selectedItem?.summary.profileId === profile.profileId) this.selectedProfile = profile;
         this.busy = false;
         this.loadAdminProfiles();
       },
@@ -351,10 +377,12 @@ export class WorkspaceComponent implements OnInit {
 
   saveAdminProfile(): void {
     if (!this.selectedItem || !this.selectedProfile) return;
+    const selectedItem = this.selectedItem;
+    const selectedProfile = this.selectedProfile;
     this.busy = true;
     this.error = '';
-    if (this.selectedItem.type === 'students' && 'learningNeeds' in this.selectedProfile) {
-      const profile = this.selectedProfile;
+    if (selectedItem.type === 'students' && 'learningNeeds' in selectedProfile) {
+      const profile = selectedProfile;
       const payload: StudentProfilePayload = {
         personalDetails: { ...profile.personalDetails, fullName: this.editor.fullName, email: this.editor.email, phoneNumber: this.editor.phoneNumber, address: this.editor.address },
         educationDetails: profile.educationDetails,
@@ -362,13 +390,21 @@ export class WorkspaceComponent implements OnInit {
         availability: profile.availability
       };
       this.api.updateAdminStudentProfile(profile.profileId, profile.version, payload).subscribe({
-        next: saved => { this.selectedProfile = saved; this.editMode = false; this.busy = false; this.loadAdminProfiles(); },
+        next: saved => {
+          selectedItem.profile = saved;
+          if (this.selectedItem?.summary.profileId === saved.profileId) {
+            this.selectedProfile = saved;
+            this.editMode = false;
+          }
+          this.busy = false;
+          this.loadAdminProfiles();
+        },
         error: err => { this.error = errorMessage(err); this.busy = false; }
       });
       return;
     }
-    if (this.selectedItem.type === 'teachers' && 'teachingExpertise' in this.selectedProfile) {
-      const profile = this.selectedProfile;
+    if (selectedItem.type === 'teachers' && 'teachingExpertise' in selectedProfile) {
+      const profile = selectedProfile;
       const payload: TeacherProfilePayload = {
         personalDetails: { ...profile.personalDetails, fullName: this.editor.fullName, email: this.editor.email, phoneNumber: this.editor.phoneNumber, address: this.editor.address },
         educationDetails: {
@@ -380,7 +416,15 @@ export class WorkspaceComponent implements OnInit {
         availability: profile.availability
       };
       this.api.updateAdminTeacherProfile(profile.profileId, profile.version, payload).subscribe({
-        next: saved => { this.selectedProfile = saved; this.editMode = false; this.busy = false; this.loadAdminProfiles(); },
+        next: saved => {
+          selectedItem.profile = saved;
+          if (this.selectedItem?.summary.profileId === saved.profileId) {
+            this.selectedProfile = saved;
+            this.editMode = false;
+          }
+          this.busy = false;
+          this.loadAdminProfiles();
+        },
         error: err => { this.error = errorMessage(err); this.busy = false; }
       });
     }
@@ -586,6 +630,28 @@ export class WorkspaceComponent implements OnInit {
 
   private handleOwnProfileError(error: unknown): void {
     if (!(error instanceof HttpErrorResponse && error.status === 404)) this.error = errorMessage(error);
+  }
+
+  private hydrateAdminItemNames(): void {
+    for (const item of this.adminItems) {
+      if (item.type === 'students') {
+        this.api.getAdminStudentProfile(item.summary.profileId).subscribe({
+          next: profile => {
+            item.profile = profile;
+            item.displayName = profile.personalDetails.fullName;
+          },
+          error: err => { item.displayNameError = errorMessage(err); }
+        });
+      } else {
+        this.api.getAdminTeacherProfile(item.summary.profileId).subscribe({
+          next: profile => {
+            item.profile = profile;
+            item.displayName = profile.personalDetails.fullName;
+          },
+          error: err => { item.displayNameError = errorMessage(err); }
+        });
+      }
+    }
   }
 
   private presentAdminProfile(profile: StudentProfile | TeacherProfile): void {

@@ -16,10 +16,10 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'Tuitionly' title`, () => {
+  it(`should have the 'Edvanced Academics' title`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('Tuitionly');
+    expect(app.titleText).toEqual('Edvanced Academics');
   });
 
   it('should render the application router outlet', () => {
