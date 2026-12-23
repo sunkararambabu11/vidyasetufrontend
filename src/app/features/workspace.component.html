@@ -330,7 +330,7 @@
             </div>
             @if (querySubmitted) { <div class="alert alert-success">Your profile was submitted. You can follow its review status below.</div> }
             @if (error) { <div class="alert alert-error">{{ error }}</div> }
-            <section class="user-dashboard-grid">
+            <section class="user-dashboard-grid" [class.teacher-dashboard]="!isStudent">
               <article class="panel-card status-card">
                 <div class="panel-title-row"><div><span class="eyebrow">PROFILE STATUS</span><h2>{{ profile ? statusTitle(profile.profileStatus) : 'Complete your profile' }}</h2></div>
                   @if (profile) { <span class="status-chip" [ngClass]="'status-' + profile.profileStatus.toLowerCase()">{{ profile.profileStatus }}</span> }
@@ -348,13 +348,17 @@
                   } @else {
                     <p>Your profile is saved as a draft. Continue where you left off and submit it for review.</p>
                   }
-                  <a routerLink="/profile" class="button button-outline top-gap">{{ profile.profileStatus === 'PENDING' ? 'View / edit profile' : 'Continue profile' }}</a>
+                  @if (profile.profileStatus !== 'APPROVED') {
+                    <a routerLink="/profile" class="button button-outline top-gap">{{ profile.profileStatus === 'PENDING' ? 'View / edit profile' : 'Continue profile' }}</a>
+                  }
                 } @else {
                   <p>Add your details and preferences. You can review everything before submitting for admin approval.</p>
                   <a routerLink="/profile" class="button button-primary top-gap">Create your profile <span>→</span></a>
                 }
               </article>
-              <article class="panel-card quick-card"><span class="feature-icon">{{ isStudent ? '⌕' : '✦' }}</span><span class="eyebrow">{{ isStudent ? 'DISCOVER' : 'GROW YOUR PROFILE' }}</span><h2>{{ isStudent ? 'Meet your next teacher' : 'Help students find you' }}</h2><p>{{ isStudent ? 'Compare approved tutors, explore their expertise, and read student reviews.' : 'Keep your subjects, teaching approach, and availability up to date.' }}</p><a [routerLink]="isStudent ? '/teachers' : '/profile'" class="text-link">{{ isStudent ? 'Browse teacher profiles →' : 'Review your profile →' }}</a></article>
+              @if (isStudent) {
+                <article class="panel-card quick-card"><span class="feature-icon">⌕</span><span class="eyebrow">DISCOVER</span><h2>Meet your next teacher</h2><p>Compare approved tutors, explore their expertise, and read student reviews.</p><a routerLink="/teachers" class="text-link">Browse teacher profiles →</a></article>
+              }
             </section>
             @if (showAccount) {
               <section id="account-settings-panel" class="panel-card account-panel">

@@ -15,5 +15,17 @@ export class TermsDialogComponent {
   @Input() subtitle = '';
   @Input() sections: readonly TermsSection[] = [];
   @Input() consentCopy = '';
+  @Input() alreadyRead = false;
   @Output() readonly closed = new EventEmitter<void>();
+  @Output() readonly allTermsRead = new EventEmitter<void>();
+
+  hasReadAll = false;
+
+  markAsReadWhenScrolled(content: HTMLElement): void {
+    if (this.alreadyRead || this.hasReadAll) return;
+    if (content.scrollTop + content.clientHeight < content.scrollHeight - 1) return;
+
+    this.hasReadAll = true;
+    this.allTermsRead.emit();
+  }
 }

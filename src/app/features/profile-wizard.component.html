@@ -59,7 +59,7 @@
                 <label>Specialization<input name="specialization" [(ngModel)]="teacher.educationDetails.specialization" required maxlength="160" placeholder="Mathematics"></label>
                 <label>Graduation year<input name="graduationYear" [(ngModel)]="teacher.educationDetails.graduationYear" required type="number" min="1900" max="2100"></label>
               </div>
-              <div class="document-note"><span class="feature-icon">✓</span><div><strong>Profile verification</strong><p>Document uploads are not available in this API yet. Your education details will be included in the admin review.</p></div></div>
+              <div class="document-note"><span class="feature-icon">✓</span><div><strong>Profile verification</strong><p>Document uploads are not available in this yet. Your education details will be included in the admin review.</p></div></div>
             }
             @if (step === 3 && isStudent) {
               <h1>What would you like to learn?</h1><p class="lead">Share your tuition preferences so we can find the right teacher.</p>
@@ -92,8 +92,12 @@
                     <label>Subject / skill<select [name]="'teacherSubject' + i" [(ngModel)]="area.subcategoryId" required>
                       <option value="">Choose subject</option>@for (subject of teacherSubcategories.get(i) ?? []; track subject.id) { <option [value]="subject.id">{{ subject.name }}</option> }
                     </select></label>
-                    <label>Years of experience<input [name]="'experience' + i" [(ngModel)]="area.experienceYears" type="number" min="0" max="60" required></label>
-                    <label>Class grades / courses<input [name]="'grades' + i" [ngModel]="area.classGrades.join(', ')" (ngModelChange)="area.classGrades = splitList($event)" placeholder="Class 8, Class 9"></label>
+                    <label>Years of experience<input class="no-number-spinner" [formControl]="experienceYearsControls.at(i)" [class.input-invalid]="isExperienceInvalid(i)" [attr.aria-invalid]="isExperienceInvalid(i)" (input)="clearExperienceError()" type="number" min="0" max="60" step="1" required>
+                      @if (isExperienceInvalid(i)) {
+                        @if (experienceYearsControls.at(i).hasError('required')) { <small class="field-error" role="alert">Enter your years of experience.</small> }
+                        @else { <small class="field-error" role="alert">Enter a whole number from 0 to 60.</small> }
+                      }
+                    </label>
                     <label class="span-two">Teaching approach<textarea [name]="'teachingDescription' + i" [(ngModel)]="area.description" required maxlength="5000" rows="3" placeholder="How do you help students learn?"></textarea></label>
                   </div>
                   @if (teacher.teachingExpertise.areas.length > 1) { <button type="button" class="text-link danger-link" (click)="removeTeachingArea(i)">Remove subject</button> }
@@ -141,7 +145,7 @@
                 <article><div><h3>{{ isStudent ? 'Learning needs' : 'Teaching expertise' }}</h3><p>{{ isStudent ? student.learningNeeds.description : teachingSummary }}</p></div><button type="button" class="text-link" (click)="step = 3">Edit</button></article>
                 <article><div><h3>Availability</h3><p>{{ selectedDaysLabel }} · {{ startTime }}–{{ endTime }} · {{ isStudent ? student.availability.learningMode : teacher.availability.teachingMode }}</p></div><button type="button" class="text-link" (click)="step = 4">Edit</button></article>
               </div>
-              <label class="confirm-row"><input type="checkbox" name="confirm" [(ngModel)]="confirmed">
+              <label class="confirm-row" [class.confirmation-disabled]="!termsRead"><input type="checkbox" name="confirm" [(ngModel)]="confirmed" [disabled]="!termsRead">
                 @if (isStudent) {
                   I confirm these details are accurate, that I am 18 years of age or older or the student’s parent or lawful guardian, and that I agree to the Terms of Use and Privacy Policy.
                 } @else {
@@ -149,6 +153,7 @@
                 }
               </label>
               <button type="button" class="terms-link" (click)="showTermsDialog = true">Read {{ isStudent ? 'Terms of Use and Privacy Policy' : 'Teacher Terms of Use and Privacy Policy' }}</button>
+              @if (!termsRead) { <p class="terms-read-hint">Read all terms to enable the consent checkbox and submit button.</p> }
             }
             @if (error) { <div class="alert alert-error" role="alert">{{ error }}</div> }
             <div class="wizard-actions">
@@ -156,7 +161,7 @@
               @if (step < 5) {
                 <button class="button button-primary" type="button" (click)="nextStep()" [disabled]="busy">Continue <span>→</span></button>
               } @else {
-                <button class="button button-primary" type="button" (click)="submitProfile()" [disabled]="busy || !confirmed">
+                <button class="button button-primary" type="button" (click)="submitProfile()" [disabled]="busy || !confirmed || !termsRead">
                   {{ busy ? 'Submitting…' : (existing?.profileStatus === 'PENDING' ? 'Update and resubmit' : 'Submit profile') }} <span>→</span>
                 </button>
               }
@@ -175,7 +180,9 @@
         [title]="termsTitle"
         [subtitle]="isStudent ? 'For Students and Parents' : 'For Teachers'"
         [sections]="termsSections"
+        [alreadyRead]="termsRead"
         [consentCopy]="termsConsentCopy"
+        (allTermsRead)="termsRead = true"
         (closed)="closeTermsDialog()">
       </app-terms-dialog>
     }

@@ -6,9 +6,11 @@ import { ProfileWizardComponent } from './profile-wizard.component';
 
 describe('ProfileWizardComponent step navigation', () => {
   let router: { navigate: jasmine.Spy };
+  let currentRole: 'STUDENT' | 'TEACHER';
 
   beforeEach(async () => {
     router = { navigate: jasmine.createSpy('navigate') };
+    currentRole = 'STUDENT';
 
     await TestBed.configureTestingModule({
       imports: [ProfileWizardComponent],
@@ -17,7 +19,7 @@ describe('ProfileWizardComponent step navigation', () => {
         {
           provide: AuthService,
           useValue: {
-            user: () => ({ fullName: 'Test Student', email: 'student@example.com', role: 'STUDENT' })
+            user: () => ({ fullName: 'Test Student', email: 'student@example.com', role: currentRole })
           }
         },
         { provide: Router, useValue: router }
@@ -108,5 +110,40 @@ describe('ProfileWizardComponent step navigation', () => {
 
     expect(component.step).toBe(1);
     expect(component.error).toContain('valid guardian phone number');
+  });
+
+  it('does not continue the teacher step without years of experience', () => {
+    currentRole = 'TEACHER';
+    const component = TestBed.createComponent(ProfileWizardComponent).componentInstance;
+    component.loading = false;
+    component.step = 3;
+    const area = component.teacher.teachingExpertise.areas[0];
+    area.categoryId = 'category';
+    area.subcategoryId = 'subject';
+    area.description = 'Student-focused teaching approach';
+
+    component.nextStep();
+
+    expect(component.step).toBe(3);
+    expect(component.error).toBe('Enter years of experience between 0 and 60 for each subject.');
+    expect(component.experienceYearsControls.at(0).hasError('required')).toBeTrue();
+
+    component.experienceYearsControls.at(0).setValue(0);
+    component.nextStep();
+
+    expect(component.step).toBe(4);
+    expect(component.error).toBe('');
+    expect(area.experienceYears).toBe(0);
+  });
+
+  it('blocks submission until all terms have been read', () => {
+    const component = TestBed.createComponent(ProfileWizardComponent).componentInstance;
+    component.confirmed = true;
+    component.termsRead = false;
+
+    component.submitProfile();
+
+    expect(component.busy).toBeFalse();
+    expect(component.error).toBe('Read all terms and conditions before submission.');
   });
 });

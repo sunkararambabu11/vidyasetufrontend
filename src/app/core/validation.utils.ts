@@ -44,6 +44,18 @@ export function isValidPassword(value: string): boolean {
   return value.length >= MIN_PASSWORD_LENGTH;
 }
 
+export function isValidYearsOfExperience(value: number | null): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 60;
+}
+
+export const yearsOfExperienceValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const value = control.value;
+  if (value === null || value === '') return null;
+
+  const years = typeof value === 'number' ? value : Number(value);
+  return isValidYearsOfExperience(years) ? null : { yearsOfExperience: true };
+};
+
 export function passwordsMatch(password: string, confirmPassword: string): boolean {
   return password === confirmPassword;
 }

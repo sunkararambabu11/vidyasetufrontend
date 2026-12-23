@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormArray, FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -8,8 +8,10 @@ import { errorMessage } from '../core/error-message';
 import {
   isValidEmailAddress,
   isValidPhoneNumber,
+  isValidYearsOfExperience,
   toNationalPhoneNumber,
-  withIndiaCountryCode
+  withIndiaCountryCode,
+  yearsOfExperienceValidator
 } from '../core/validation.utils';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
 import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
@@ -31,7 +33,7 @@ const DAYS = [
 @Component({
   selector: 'app-profile-wizard',
   standalone: true,
-  imports: [FormsModule, RouterLink, LoadingSkeletonComponent, TermsDialogComponent, ThemeToggleComponent],
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, LoadingSkeletonComponent, TermsDialogComponent, ThemeToggleComponent],
   templateUrl: './profile-wizard.component.html'
 })
 export class ProfileWizardComponent implements OnInit {
@@ -54,6 +56,7 @@ export class ProfileWizardComponent implements OnInit {
   error = '';
   step = 1;
   confirmed = false;
+  termsRead = false;
   showTermsDialog = false;
   startTime = '18:00';
   endTime = '19:30';
@@ -216,7 +219,7 @@ export class ProfileWizardComponent implements OnInit {
         categoryId: '',
         subcategoryId: '',
         description: '',
-        experienceYears: 0,
+        experienceYears: Number.NaN,
         classGrades: [],
         degreeCourses: [],
         degreeBranches: []
@@ -231,6 +234,10 @@ export class ProfileWizardComponent implements OnInit {
       teachingMode: 'ONLINE'
     }
   };
+  readonly experienceYearsControls = new FormArray<FormControl<number | null>>(
+    this.teacher.teachingExpertise.areas.map(area => this.createExperienceControl(area.experienceYears))
+  );
+  experienceSubmitted = false;
 
   get asideTitle(): string {
     return this.step === 5 ? 'Ready for review' : this.step === 2 ? 'Build trust with learners' : 'Learning that fits your life';
@@ -354,9 +361,26 @@ export class ProfileWizardComponent implements OnInit {
       this.error = 'Choose a subject and describe the learning support you need.';
       return;
     }
-    if (this.step === 3 && !this.isStudent && this.teacher.teachingExpertise.areas.some(area => !area.categoryId || !area.subcategoryId || !area.description.trim())) {
-      this.error = 'Complete the category, subject, and teaching approach for each subject.';
-      return;
+    if (this.step === 3 && !this.isStudent) {
+      this.experienceSubmitted = true;
+      this.experienceYearsControls.markAllAsTouched();
+      const areas = this.teacher.teachingExpertise.areas;
+      if (this.experienceYearsControls.length !== areas.length || this.experienceYearsControls.invalid) {
+        this.error = 'Enter years of experience between 0 and 60 for each subject.';
+        return;
+      }
+      for (let index = 0; index < areas.length; index++) {
+        const years = this.experienceYearsControls.at(index).value;
+        if (!isValidYearsOfExperience(years)) {
+          this.error = 'Enter years of experience between 0 and 60 for each subject.';
+          return;
+        }
+        areas[index].experienceYears = years;
+      }
+      if (this.teacher.teachingExpertise.areas.some(area => !area.categoryId || !area.subcategoryId || !area.description.trim())) {
+        this.error = 'Complete the category, subject, and teaching approach for each subject.';
+        return;
+      }
     }
     if (this.step === 4) {
       const chosenDays = this.isStudent ? this.student.availability.preferredDays : this.teacher.availability.availableDays;
@@ -399,20 +423,33 @@ export class ProfileWizardComponent implements OnInit {
     return (this.isStudent ? this.student.availability.preferredDays : this.teacher.availability.availableDays).includes(day);
   }
 
+  isExperienceInvalid(index: number): boolean {
+    const control = this.experienceYearsControls.at(index);
+    return control.invalid && (control.touched || this.experienceSubmitted);
+  }
+
+  clearExperienceError(): void {
+    if (this.error === 'Enter years of experience between 0 and 60 for each subject.') this.error = '';
+  }
+
   addTeachingArea(): void {
     this.teacher.teachingExpertise.areas.push({
       categoryId: '',
       subcategoryId: '',
       description: '',
-      experienceYears: 0,
+      experienceYears: Number.NaN,
       classGrades: [],
       degreeCourses: [],
       degreeBranches: []
     });
+    this.experienceYearsControls.push(this.createExperienceControl(null));
+    this.experienceSubmitted = false;
   }
 
   removeTeachingArea(index: number): void {
     this.teacher.teachingExpertise.areas.splice(index, 1);
+    this.experienceYearsControls.removeAt(index);
+    this.experienceSubmitted = false;
     this.teacherSubcategories = new Map(
       [...this.teacherSubcategories.entries()]
         .filter(([areaIndex]) => areaIndex !== index)
@@ -438,6 +475,10 @@ export class ProfileWizardComponent implements OnInit {
 
   submitProfile(): void {
     this.error = '';
+    if (!this.termsRead) {
+      this.error = 'Read all terms and conditions before submission.';
+      return;
+    }
     if (!this.confirmed) {
       this.error = 'Confirm your profile details before submission.';
       return;
@@ -514,6 +555,7 @@ export class ProfileWizardComponent implements OnInit {
         teachingExpertise: { ...profile.teachingExpertise, areas: profile.teachingExpertise.areas.map(area => ({ ...area })) },
         availability: { ...profile.availability, availableDays: [...profile.availability.availableDays] }
       };
+      this.resetExperienceYearsControls();
       this.startTime = profile.availability.startTime;
       this.endTime = profile.availability.endTime;
     }
@@ -534,6 +576,20 @@ export class ProfileWizardComponent implements OnInit {
 
   private handleProfileLoadError(error: unknown): void {
     if (!(error instanceof HttpErrorResponse && error.status === 404)) this.error = errorMessage(error);
+  }
+
+  private createExperienceControl(value: number | null): FormControl<number | null> {
+    return new FormControl(value !== null && Number.isFinite(value) ? value : null, {
+      validators: [Validators.required, yearsOfExperienceValidator]
+    });
+  }
+
+  private resetExperienceYearsControls(): void {
+    this.experienceYearsControls.clear();
+    this.teacher.teachingExpertise.areas.forEach(area => {
+      this.experienceYearsControls.push(this.createExperienceControl(area.experienceYears));
+    });
+    this.experienceSubmitted = false;
   }
 
   private syncPersonalDetails(): void {
