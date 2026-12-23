@@ -152,9 +152,21 @@ export class ApiService {
     ));
   }
 
+  submitAdminStudentProfile(profileId: string, expectedVersion: number): Observable<StudentProfile> {
+    return this.unwrap(this.http.post<ApiEnvelope<StudentProfile>>(
+      `${this.root}/admin/profiles/students/${encodeURIComponent(profileId)}/submit`, { expectedVersion }
+    ));
+  }
+
   updateAdminTeacherProfile(profileId: string, expectedVersion: number, profile: TeacherProfilePayload): Observable<TeacherProfile> {
     return this.unwrap(this.http.put<ApiEnvelope<TeacherProfile>>(
       `${this.root}/admin/profiles/teachers/${encodeURIComponent(profileId)}`, { expectedVersion, profile }
+    ));
+  }
+
+  submitAdminTeacherProfile(profileId: string, expectedVersion: number): Observable<TeacherProfile> {
+    return this.unwrap(this.http.post<ApiEnvelope<TeacherProfile>>(
+      `${this.root}/admin/profiles/teachers/${encodeURIComponent(profileId)}/submit`, { expectedVersion }
     ));
   }
 
@@ -165,9 +177,12 @@ export class ApiService {
     decision: 'APPROVE' | 'REJECT',
     rejectionReason?: string
   ): Observable<StudentProfile | TeacherProfile> {
+    const body = rejectionReason
+      ? { expectedVersion, decision, rejectionReason }
+      : { expectedVersion, decision };
     return this.unwrap(this.http.post<ApiEnvelope<StudentProfile | TeacherProfile>>(
       `${this.root}/admin/profiles/${type}/${encodeURIComponent(profileId)}/review`,
-      { expectedVersion, decision, rejectionReason: rejectionReason || null }
+      body
     ));
   }
 

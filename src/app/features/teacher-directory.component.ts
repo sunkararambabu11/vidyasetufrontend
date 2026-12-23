@@ -32,6 +32,7 @@ export class TeacherDirectoryComponent implements OnInit {
   rating = 5;
   reviewText = '';
   loading = false;
+  detailsLoading = false;
   mobileNavOpen = false;
   savingReview = false;
   error = '';
@@ -66,6 +67,7 @@ export class TeacherDirectoryComponent implements OnInit {
   selectTeacher(teacher: DirectoryTeacher): void {
     this.selected = teacher;
     this.details = null;
+    this.detailsLoading = true;
     this.reviews = null;
     this.myReview = null;
     this.reviewText = '';
@@ -74,9 +76,13 @@ export class TeacherDirectoryComponent implements OnInit {
     this.api.getTeacherDetails(teacher.profileId).subscribe({
       next: details => {
         this.details = details;
+        this.detailsLoading = false;
         details.teachingExpertise.areas.forEach(area => this.loadSubjectName(area.categoryId, area.subcategoryId));
       },
-      error: err => this.error = errorMessage(err)
+      error: err => {
+        this.detailsLoading = false;
+        this.error = errorMessage(err);
+      }
     });
     this.api.getTeacherReviews(teacher.profileId).subscribe({
       next: reviews => this.reviews = reviews,
@@ -94,6 +100,15 @@ export class TeacherDirectoryComponent implements OnInit {
         }
       });
     }
+  }
+
+  closeTeacherDetails(): void {
+    this.selected = null;
+    this.details = null;
+    this.detailsLoading = false;
+    this.reviews = null;
+    this.myReview = null;
+    this.reviewText = '';
   }
 
   subjectName(subcategoryId: string): string {

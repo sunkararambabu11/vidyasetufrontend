@@ -1,5 +1,5 @@
 export type UserRole = 'ADMIN' | 'STUDENT' | 'TEACHER';
-export type ProfileStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED';
+export type ProfileStatus = 'DRAFT' | 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED';
 
 export interface ApiEnvelope<T> {
   success: boolean;

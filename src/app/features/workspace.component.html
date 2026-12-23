@@ -65,7 +65,7 @@
               </section>
             }
             @if (adminSection === 'pending' || adminSection === 'teachers' || adminSection === 'students') {
-              <div class="page-heading"><div><h1>{{ adminTitle }}</h1><p>{{ adminDescription }}</p></div><span class="status-chip" [class.status-pending]="adminStatus === 'PENDING'">{{ adminStatus }}</span></div>
+              <div class="page-heading"><div><h1>{{ adminTitle }}</h1><p>{{ adminDescription }}</p></div><span class="status-chip" [class.status-pending]="adminStatus === 'PENDING' || adminStatus === 'UNDER_REVIEW'">{{ adminStatus }}</span></div>
               <div class="toolbar">
                 <label class="search-box"><span>⌕</span><input [(ngModel)]="searchTerm" placeholder="Search by name, profile, or user ID"></label>
                 <div class="status-filter">
@@ -94,13 +94,12 @@
                     <div class="list-card-heading"><strong>{{ filteredAdminItems.length }} profiles</strong></div>
                     <div class="profile-card-grid">
                       @for (item of filteredAdminItems; track item.summary.profileId) {
-                        <button type="button" class="profile-list-row profile-summary-card" [class.selected]="selectedItem?.summary?.profileId === item.summary.profileId" (click)="selectAdminProfile(item)" [attr.aria-label]="'View ' + (item.displayName || (item.type === 'students' ? 'student' : 'teacher')) + ' profile details'">
+                        <button type="button" class="profile-list-row profile-summary-card" [class.selected]="selectedItem?.summary?.profileId === item.summary.profileId" (click)="selectAdminProfile(item)" [disabled]="busy" [attr.aria-label]="'View ' + (item.displayName || (item.type === 'students' ? 'student' : 'teacher')) + ' profile details'">
                           <span class="profile-card-avatar" aria-hidden="true">{{ initials(item.displayName ?? (item.type === 'students' ? 'Student' : 'Teacher')) }}</span>
                           <span class="profile-card-type">{{ item.type === 'students' ? 'Student' : 'Teacher' }} profile</span>
-                          <strong class="profile-card-name">{{ item.displayName || (item.displayNameError ? 'Profile ' + item.summary.profileId.slice(0, 8) : 'Loading name…') }}</strong>
+                          <strong class="profile-card-name">{{ item.displayName || 'Profile ' + item.summary.profileId.slice(0, 8) }}</strong>
                           <span class="status-chip" [ngClass]="'status-' + item.summary.profileStatus.toLowerCase()">{{ item.summary.profileStatus }}</span>
                           <span class="profile-card-id">Profile · {{ item.summary.profileId.slice(0, 8) }}…</span>
-                          @if (item.displayNameError) { <span class="profile-card-error" role="status" [title]="item.displayNameError">Name could not be loaded</span> }
                           <span class="profile-card-open">View details <span aria-hidden="true">→</span></span>
                         </button>
                       } @empty {
@@ -172,14 +171,21 @@
                           </div>
                         </div>
                         @if (selectedProfile.rejectionReason) { <div class="notice notice-danger"><strong>Review note</strong><p>{{ selectedProfile.rejectionReason }}</p></div> }
-                        @if (selectedProfile.profileStatus === 'PENDING') {
+                        @if (selectedProfile.profileStatus === 'PENDING' || selectedProfile.profileStatus === 'UNDER_REVIEW' || selectedProfile.profileStatus === 'DRAFT') {
                           <label class="admin-label">Rejection reason (required to reject)<textarea [(ngModel)]="rejectionReason" maxlength="1000" rows="2" placeholder="Describe what needs to be corrected"></textarea></label>
                         }
                         <div class="detail-actions">
                           <button class="button button-outline" (click)="startEditing()">Edit profile</button>
-                          @if (selectedProfile.profileStatus === 'PENDING') {
-                            <button class="button button-primary" (click)="reviewSelected('APPROVE')">Approve</button>
-                            <button class="button button-danger" (click)="reviewSelected('REJECT')" [disabled]="!rejectionReason.trim()">Reject</button>
+                          @if (selectedProfile.profileStatus === 'DRAFT') {
+                            @if (selectedItem.type === 'students') {
+                              <button class="button button-outline" (click)="submitStudentForReview()" [disabled]="busy">{{ busy ? 'Submitting…' : 'Submit for review' }}</button>
+                            } @else {
+                              <button class="button button-outline" (click)="submitTeacherForReview()" [disabled]="busy">{{ busy ? 'Submitting…' : 'Submit for review' }}</button>
+                            }
+                          }
+                          @if (selectedProfile.profileStatus === 'PENDING' || selectedProfile.profileStatus === 'UNDER_REVIEW' || selectedProfile.profileStatus === 'DRAFT') {
+                            <button class="button button-primary" (click)="reviewSelected('APPROVE')" [disabled]="busy || adminReviewNeedsRefresh">Approve</button>
+                            <button class="button button-danger" (click)="reviewSelected('REJECT')" [disabled]="busy || adminReviewNeedsRefresh || !rejectionReason.trim()">Reject</button>
                           }
                           <button class="button button-danger-light" (click)="showDeleteConfirm = true">Delete profile</button>
                         </div>

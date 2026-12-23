@@ -283,6 +283,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .list-card-footer { border-top: 0; }
 .status-chip { display: inline-flex; min-height: 28px; align-items: center; padding: 4px 10px; border-radius: 8px; background: #e6f7ed; color: #087544; font-size: 11px; font-weight: 800; white-space: nowrap; }
 .status-pending { background: #fff3d8; color: #a66800; }
+.status-under_review { background: #fff3d8; color: #a66800; }
 .status-rejected { background: #fde9ec; color: #b93047; }
 .status-draft { background: #efedf4; color: #6d6b7b; }
 .profile-detail-card { position: relative; min-height: 450px; padding: 24px; }
@@ -300,7 +301,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .detail-section h3 { margin-bottom: 13px; }
 .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 20px; }
 .detail-grid > div { min-width: 0; }
-.detail-grid .detail-grid-group { grid-column: 1 / -1; display: grid; gap: 5px; padding: 11px; border-radius: 9px; background: #f7f4fc; }
+.detail-grid .detail-grid-group { grid-column: 1 / -1; display: grid; gap: 5px; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--purple-soft); }
 .detail-grid small, .detail-grid strong { display: block; }
 .detail-grid small { margin-bottom: 5px; color: #85839a; font-size: 12px; }
 .detail-grid strong { overflow-wrap: anywhere; font-size: 14px; }
@@ -427,19 +428,16 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 
 /* Teacher directory */
 .directory-content { max-width: 1450px; }
-.directory-layout { display: grid; grid-template-columns: minmax(310px, .78fr) minmax(0, 1.22fr); gap: 18px; align-items: start; }
+.directory-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
 .directory-list, .directory-detail { min-width: 0; }
-.directory-list { display: grid; gap: 11px; }
-.teacher-card { display: flex; width: 100%; align-items: center; gap: 13px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: white; text-align: left; box-shadow: var(--shadow); }
-.teacher-card.selected, .teacher-card:hover { border-color: #b99aff; background: #fbf9ff; }
-.teacher-card-copy { min-width: 0; flex: 1; }
-.teacher-card-copy > strong, .teacher-card-copy > small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.teacher-card-copy > strong { margin-bottom: 5px; }
-.teacher-card-copy > small { color: var(--muted); font-size: 12px; }
-.rating-line { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.rating-line b, .rating-badge { color: #a66b00; }
-.rating-line small { color: var(--muted); font-size: 11px; }
-.teacher-arrow { color: var(--purple); font-size: 20px; }
+.directory-list { display: block; }
+.directory-content .skeleton-directory-grid { grid-template-columns: minmax(0, 1fr); }
+.directory-content .skeleton-directory-grid > .skeleton-detail { display: none; }
+.directory-detail:not(.profile-detail-drawer) { display: none; }
+.teacher-directory-card { cursor: pointer; }
+.profile-card-specialization { display: -webkit-box; max-width: 100%; overflow: hidden; color: var(--muted); font-size: 13px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.teacher-directory-card .rating-badge { margin-top: 2px; }
+.rating-badge { color: #a66b00; }
 .directory-detail { min-height: 500px; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: white; box-shadow: var(--shadow); }
 .rating-badge { padding: 8px 10px; border-radius: 8px; background: #fff7e8; font-weight: 800; white-space: nowrap; }
 .rating-badge small { color: #897454; font-size: 11px; }
@@ -670,8 +668,11 @@ html[data-theme='dark'] .wizard-aside .aside-security span { background: var(--s
 }
 html[data-theme='dark'] .teacher-card.selected,
 html[data-theme='dark'] .teacher-card:hover,
+html[data-theme='dark'] .profile-summary-card.selected,
 html[data-theme='dark'] .profile-list-row:hover,
 html[data-theme='dark'] .profile-list-row.selected { background: #2b2538; }
+html[data-theme='dark'] .rating-badge { background: #45371f; color: #ffd27b; }
+html[data-theme='dark'] .rating-badge small { color: #e0c58e; }
 html[data-theme='dark'] .role-option.selected,
 html[data-theme='dark'] .day-choice.selected,
 html[data-theme='dark'] .progress-track .current { background: #302544; }
@@ -691,5 +692,6 @@ html[data-theme='dark'] input::placeholder,
 html[data-theme='dark'] textarea::placeholder { color: #85849a; }
 html[data-theme='dark'] .button-outline { border-color: #7053a8; }
 html[data-theme='dark'] .status-pending { background: #45371f; color: #ffd27b; }
+html[data-theme='dark'] .status-under_review { background: #45371f; color: #ffd27b; }
 html[data-theme='dark'] .status-rejected { background: #482830; color: #ff9aa7; }
 html[data-theme='dark'] .status-draft { background: #33323d; color: #c2c0cf; }

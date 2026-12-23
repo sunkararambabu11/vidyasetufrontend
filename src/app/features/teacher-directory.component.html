@@ -17,28 +17,39 @@
         <main class="workspace-content directory-content">
           <div class="page-heading"><div><span class="eyebrow">APPROVED TEACHERS</span><h1>Find your learning match</h1><p>Explore approved teacher profiles. Contact details remain private.</p></div></div>
           <div class="toolbar"><label class="search-box"><span>⌕</span><input [(ngModel)]="search" placeholder="Search name or specialization"></label><button class="button button-outline" (click)="loadTeachers()">↻ Refresh</button></div>
-          @if (error) { <div class="alert alert-error">{{ error }}</div> }
+          @if (error && !selected) { <div class="alert alert-error">{{ error }}</div> }
           <div class="directory-layout">
             @if (loading) {
               <app-loading-skeleton variant="directory"></app-loading-skeleton>
             } @else {
-            <section class="directory-list">
-              @for (teacher of filteredTeachers; track teacher.profileId) {
-                <button class="teacher-card" [class.selected]="selected?.profileId === teacher.profileId" (click)="selectTeacher(teacher)">
-                  <span class="user-avatar large-avatar">{{ initials(teacher.fullName) }}</span>
-                  <span class="teacher-card-copy"><strong>{{ teacher.fullName }}</strong><small>{{ teacher.specialization }} · {{ teacher.highestQualification }}</small><span class="rating-line"><b>★ {{ teacher.averageRating | number:'1.1-1' }}</b><small>{{ teacher.reviewCount }} reviews</small></span></span>
-                  <span class="teacher-arrow">›</span>
-                </button>
-              } @empty {
-                @if (!loading) { <div class="empty-state"><span class="feature-icon">⌕</span><h3>No teachers found</h3><p>Try a different search or check back later.</p></div> }
+              @if (selected) {
+                <button type="button" class="profile-detail-backdrop" (click)="closeTeacherDetails()" aria-label="Close teacher details"></button>
               }
-            </section>
-            <section class="directory-detail">
+              <section class="directory-list">
+                <div class="profile-card-grid">
+                  @for (teacher of filteredTeachers; track teacher.profileId) {
+                    <button type="button" class="profile-summary-card teacher-directory-card" [class.selected]="selected?.profileId === teacher.profileId" (click)="selectTeacher(teacher)" [attr.aria-label]="'View ' + teacher.fullName + ' teacher profile'">
+                      <span class="profile-card-avatar" aria-hidden="true">{{ initials(teacher.fullName) }}</span>
+                      <span class="profile-card-type">Approved teacher</span>
+                      <strong class="profile-card-name">{{ teacher.fullName }}</strong>
+                      <span class="profile-card-specialization">{{ teacher.specialization }} · {{ teacher.highestQualification }}</span>
+                      <span class="status-chip">APPROVED</span>
+                      <span class="rating-badge">★ {{ teacher.averageRating | number:'1.1-1' }} <small>({{ teacher.reviewCount }} reviews)</small></span>
+                      <span class="profile-card-open">View details <span aria-hidden="true">→</span></span>
+                    </button>
+                  } @empty {
+                    <div class="empty-state profile-grid-empty"><span class="feature-icon">⌕</span><h3>No teachers found</h3><p>Try a different search or check back later.</p></div>
+                  }
+                </div>
+              </section>
+              <section class="directory-detail profile-detail-card" [class.profile-detail-drawer]="!!selected" role="dialog" [attr.aria-modal]="selected ? 'true' : null" aria-label="Teacher details">
+              @if (selected && error) { <div class="alert alert-error" role="alert">{{ error }}</div> }
               @if (details) {
                 <div class="detail-profile-head">
                   <span class="user-avatar large-avatar">{{ initials(details.fullName) }}</span>
                   <div><h2>{{ details.fullName }}</h2><p>{{ details.educationDetails.highestQualification }} · {{ details.educationDetails.specialization }}</p></div>
                   <span class="rating-badge">★ {{ details.averageRating | number:'1.1-1' }} <small>({{ details.reviewCount }})</small></span>
+                  <button type="button" class="icon-button profile-detail-close" (click)="closeTeacherDetails()" aria-label="Close teacher details">×</button>
                 </div>
                 <div class="privacy-note"><span>◉</span> Teacher contact details are private. Reviews are shared without personal contact information.</div>
                 <div class="detail-section"><h3>Subjects and experience</h3>
@@ -65,10 +76,14 @@
                     <article class="review-row"><div class="review-stars" [attr.aria-label]="review.rating + ' out of 5 stars'">{{ stars(review.rating) }}</div><p>{{ review.reviewText }}</p><small>{{ review.createdAt | date:'mediumDate' }}</small></article>
                   } @empty { <div class="empty-state compact-empty"><p>No reviews yet. Be the first to share feedback.</p></div> }
                 </div>
-              } @else {
+              } @else if (selected && detailsLoading) {
+                <div class="empty-state detail-empty"><span class="feature-icon">♙</span><h3>Loading teacher details</h3><p>Fetching subjects, availability, and reviews…</p></div>
+              } @else if (!selected) {
                 <div class="empty-state detail-empty"><span class="feature-icon">♙</span><h3>Choose a teacher</h3><p>Select an approved profile to explore subjects, availability, and student reviews.</p></div>
+              } @else if (!error) {
+                <div class="empty-state detail-empty"><h3>Teacher details unavailable</h3><p>Try selecting this teacher again.</p></div>
               }
-            </section>
+              </section>
             }
           </div>
         </main>

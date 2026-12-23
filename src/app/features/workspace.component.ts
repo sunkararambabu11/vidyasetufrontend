@@ -31,7 +31,6 @@ interface AdminListItem {
   type: ProfileType;
   summary: ProfileSummary;
   displayName?: string;
-  displayNameError?: string;
   profile?: StudentProfile | TeacherProfile;
 }
 
@@ -77,11 +76,12 @@ export class WorkspaceComponent implements OnInit {
   confirmPasswordVisible = false;
 
   adminSection: AdminSection = 'pending';
-  readonly adminStatuses: ProfileStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'DRAFT'];
+  readonly adminStatuses: ProfileStatus[] = ['PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'DRAFT'];
   adminStatus: ProfileStatus = 'PENDING';
   adminItems: AdminListItem[] = [];
   selectedItem: AdminListItem | null = null;
   selectedProfile: StudentProfile | TeacherProfile | null = null;
+  adminReviewNeedsRefresh = false;
   selectedCategory: Category | null = null;
   categories: Category[] = [];
   subcategories: Subcategory[] = [];
@@ -100,7 +100,9 @@ export class WorkspaceComponent implements OnInit {
   editingSubcategoryId: string | null = null;
 
   get pendingCount(): number {
-    return this.adminItems.filter(item => item.summary.profileStatus === 'PENDING').length;
+    return this.adminItems.filter(item =>
+      item.summary.profileStatus === 'PENDING' || item.summary.profileStatus === 'UNDER_REVIEW'
+    ).length;
   }
 
   get adminTitle(): string {
@@ -162,6 +164,7 @@ export class WorkspaceComponent implements OnInit {
     const labels: Record<ProfileStatus, string> = {
       DRAFT: 'Profile draft',
       PENDING: 'Your profile is under review',
+      UNDER_REVIEW: 'Your profile is under review',
       APPROVED: 'Your profile is approved',
       REJECTED: 'Profile needs an update'
     };
@@ -280,7 +283,6 @@ export class WorkspaceComponent implements OnInit {
             ...teacherProfiles.map(summary => ({ type: 'teachers' as const, summary }))
           ];
           this.loading = false;
-          this.hydrateAdminItemNames();
         }
       };
       this.api.getStudentProfiles(status).subscribe({
@@ -303,14 +305,15 @@ export class WorkspaceComponent implements OnInit {
           summary
         }));
         this.loading = false;
-        this.hydrateAdminItemNames();
       },
       error: err => { this.error = errorMessage(err); this.loading = false; }
     });
   }
 
   selectAdminProfile(item: AdminListItem): void {
+    if (this.busy) return;
     this.error = '';
+    this.adminReviewNeedsRefresh = false;
     this.selectedItem = item;
     this.editMode = false;
     if (item.profile) {
@@ -345,28 +348,197 @@ export class WorkspaceComponent implements OnInit {
   }
 
   reviewSelected(decision: 'APPROVE' | 'REJECT'): void {
-    if (!this.selectedItem || !this.selectedProfile) return;
+    if (!this.selectedItem || !this.selectedProfile || this.busy || this.adminReviewNeedsRefresh) return;
     const selectedItem = this.selectedItem;
-    const selectedProfile = this.selectedProfile;
     if (decision === 'REJECT' && !this.rejectionReason.trim()) {
       this.error = 'Add a reason before rejecting this profile.';
       return;
     }
     this.busy = true;
-    this.api.reviewAdminProfile(
-      selectedItem.type,
-      selectedProfile.profileId,
-      selectedProfile.version,
-      decision,
-      decision === 'REJECT' ? this.rejectionReason.trim() : undefined
-    ).subscribe({
-      next: profile => {
-        selectedItem.profile = profile;
-        if (this.selectedItem?.summary.profileId === profile.profileId) this.selectedProfile = profile;
+    this.error = '';
+    const rejectionReason = decision === 'REJECT' ? this.rejectionReason.trim() : undefined;
+
+    if (selectedItem.type === 'students') {
+      this.api.getAdminStudentProfile(selectedItem.summary.profileId).subscribe({
+        next: profile => this.submitDraftOrReviewLatest(selectedItem, profile, decision, rejectionReason),
+        error: err => { this.error = errorMessage(err); this.busy = false; }
+      });
+    } else {
+      this.api.getAdminTeacherProfile(selectedItem.summary.profileId).subscribe({
+        next: profile => this.submitDraftOrReviewLatest(selectedItem, profile, decision, rejectionReason),
+        error: err => { this.error = errorMessage(err); this.busy = false; }
+      });
+    }
+  }
+
+  private submitDraftOrReviewLatest(
+    item: AdminListItem,
+    profile: StudentProfile | TeacherProfile,
+    decision: 'APPROVE' | 'REJECT',
+    rejectionReason?: string
+  ): void {
+    item.profile = profile;
+    item.displayName = profile.personalDetails.fullName;
+    if (this.selectedItem?.summary.profileId === profile.profileId) this.selectedProfile = profile;
+
+    if (profile.profileStatus === 'DRAFT') {
+      if (item.type === 'students') {
+        this.api.submitAdminStudentProfile(profile.profileId, profile.version).subscribe({
+          next: submitted => this.reviewSubmittedProfile(item, submitted, decision, rejectionReason),
+          error: err => { this.error = errorMessage(err); this.busy = false; }
+        });
+      } else {
+        this.api.submitAdminTeacherProfile(profile.profileId, profile.version).subscribe({
+          next: submitted => this.reviewSubmittedProfile(item, submitted, decision, rejectionReason),
+          error: err => { this.error = errorMessage(err); this.busy = false; }
+        });
+      }
+      return;
+    }
+
+    if (profile.profileStatus === 'PENDING' || profile.profileStatus === 'UNDER_REVIEW') {
+      this.sendAdminReview(item, profile, decision, rejectionReason);
+      return;
+    }
+
+    this.busy = false;
+    this.error = `This profile cannot be reviewed while its status is ${profile.profileStatus}.`;
+  }
+
+  private reviewSubmittedProfile(
+    item: AdminListItem,
+    profile: StudentProfile | TeacherProfile,
+    decision: 'APPROVE' | 'REJECT',
+    rejectionReason?: string
+  ): void {
+    item.profile = profile;
+    item.displayName = profile.personalDetails.fullName;
+    if (this.selectedItem?.summary.profileId === profile.profileId) this.selectedProfile = profile;
+
+    if (profile.profileStatus !== 'PENDING' && profile.profileStatus !== 'UNDER_REVIEW') {
+      this.busy = false;
+      this.error = `The profile was submitted, but its new status is ${profile.profileStatus}; it was not reviewed.`;
+      return;
+    }
+
+    this.sendAdminReview(item, profile, decision, rejectionReason);
+  }
+
+  private sendAdminReview(
+    item: AdminListItem,
+    profile: StudentProfile | TeacherProfile,
+    decision: 'APPROVE' | 'REJECT',
+    rejectionReason?: string
+  ): void {
+    this.api.reviewAdminProfile(item.type, profile.profileId, profile.version, decision, rejectionReason).subscribe({
+      next: reviewedProfile => {
+        item.profile = reviewedProfile;
+        item.displayName = reviewedProfile.personalDetails.fullName;
+        if (this.selectedItem?.summary.profileId === reviewedProfile.profileId) {
+          this.selectedProfile = reviewedProfile;
+        }
         this.busy = false;
         this.loadAdminProfiles();
       },
-      error: err => { this.error = errorMessage(err); this.busy = false; }
+      error: err => {
+        this.busy = false;
+        if (err instanceof HttpErrorResponse && err.status === 409) {
+          this.refreshAdminProfileAfterConflict(item);
+          return;
+        }
+        this.error = errorMessage(err);
+      }
+    });
+  }
+
+  private refreshAdminProfileAfterConflict(item: AdminListItem): void {
+    this.adminReviewNeedsRefresh = true;
+    this.busy = true;
+    item.profile = undefined;
+    if (this.selectedItem?.summary.profileId === item.summary.profileId) this.selectedProfile = null;
+
+    const handleRefreshedProfile = (profile: StudentProfile | TeacherProfile): void => {
+      item.profile = profile;
+      item.displayName = profile.personalDetails.fullName;
+      item.summary.profileStatus = profile.profileStatus;
+      item.summary.version = profile.version;
+      const currentItem = this.adminItems.find(candidate => candidate.summary.profileId === profile.profileId);
+      if (currentItem) {
+        currentItem.profile = profile;
+        currentItem.displayName = profile.personalDetails.fullName;
+        currentItem.summary.profileStatus = profile.profileStatus;
+        currentItem.summary.version = profile.version;
+      }
+      if (this.selectedItem?.summary.profileId === profile.profileId) this.selectedProfile = profile;
+      this.busy = false;
+      this.adminReviewNeedsRefresh = false;
+      this.error = 'This profile changed before the review was saved. Latest details are loaded; review it again.';
+    };
+    const handleRefreshError = (error: unknown): void => {
+      this.busy = false;
+      this.error = errorMessage(error);
+    };
+
+    if (item.type === 'students') {
+      this.api.getAdminStudentProfile(item.summary.profileId).subscribe({
+        next: handleRefreshedProfile,
+        error: handleRefreshError
+      });
+    } else {
+      this.api.getAdminTeacherProfile(item.summary.profileId).subscribe({
+        next: handleRefreshedProfile,
+        error: handleRefreshError
+      });
+    }
+  }
+
+  submitStudentForReview(): void {
+    if (!this.selectedItem || this.selectedItem.type !== 'students' || !this.selectedStudent) return;
+    const item = this.selectedItem;
+    const profile = this.selectedStudent;
+    if (profile.profileStatus !== 'DRAFT') return;
+
+    this.busy = true;
+    this.error = '';
+    this.api.submitAdminStudentProfile(profile.profileId, profile.version).subscribe({
+      next: submittedProfile => {
+        item.profile = submittedProfile;
+        item.displayName = submittedProfile.personalDetails.fullName;
+        if (this.selectedItem?.summary.profileId === submittedProfile.profileId) {
+          this.selectedProfile = submittedProfile;
+        }
+        this.busy = false;
+        this.loadAdminProfiles();
+      },
+      error: err => {
+        this.error = errorMessage(err);
+        this.busy = false;
+      }
+    });
+  }
+
+  submitTeacherForReview(): void {
+    if (!this.selectedItem || this.selectedItem.type !== 'teachers' || !this.selectedTeacher) return;
+    const item = this.selectedItem;
+    const profile = this.selectedTeacher;
+    if (profile.profileStatus !== 'DRAFT') return;
+
+    this.busy = true;
+    this.error = '';
+    this.api.submitAdminTeacherProfile(profile.profileId, profile.version).subscribe({
+      next: submittedProfile => {
+        item.profile = submittedProfile;
+        item.displayName = submittedProfile.personalDetails.fullName;
+        if (this.selectedItem?.summary.profileId === submittedProfile.profileId) {
+          this.selectedProfile = submittedProfile;
+        }
+        this.busy = false;
+        this.loadAdminProfiles();
+      },
+      error: err => {
+        this.error = errorMessage(err);
+        this.busy = false;
+      }
     });
   }
 
@@ -632,30 +804,9 @@ export class WorkspaceComponent implements OnInit {
     if (!(error instanceof HttpErrorResponse && error.status === 404)) this.error = errorMessage(error);
   }
 
-  private hydrateAdminItemNames(): void {
-    for (const item of this.adminItems) {
-      if (item.type === 'students') {
-        this.api.getAdminStudentProfile(item.summary.profileId).subscribe({
-          next: profile => {
-            item.profile = profile;
-            item.displayName = profile.personalDetails.fullName;
-          },
-          error: err => { item.displayNameError = errorMessage(err); }
-        });
-      } else {
-        this.api.getAdminTeacherProfile(item.summary.profileId).subscribe({
-          next: profile => {
-            item.profile = profile;
-            item.displayName = profile.personalDetails.fullName;
-          },
-          error: err => { item.displayNameError = errorMessage(err); }
-        });
-      }
-    }
-  }
-
   private presentAdminProfile(profile: StudentProfile | TeacherProfile): void {
     this.selectedProfile = profile;
+    if (this.selectedItem) this.selectedItem.displayName = profile.personalDetails.fullName;
     this.editor = {
       fullName: profile.personalDetails.fullName,
       email: profile.personalDetails.email,

@@ -144,5 +144,55 @@ describe('ApiService', () => {
       message: 'Student profile saved as a draft.',
       data: { ...profile, profileId: 'profile-1', profileStatus: 'DRAFT', version: 4, rejectionReason: null }
     });
+
+    api.updateAdminStudentProfile('student-1', 6, profile).subscribe();
+    const adminRequest = http.expectOne(`${API_BASE_URL}/admin/profiles/students/student-1`);
+    expect(adminRequest.request.method).toBe('PUT');
+    expect(adminRequest.request.body).toEqual({ expectedVersion: 6, profile });
+    adminRequest.flush({
+      success: true,
+      message: 'Student profile saved as a draft.',
+      data: { ...profile, profileId: 'student-1', profileStatus: 'DRAFT', version: 7, rejectionReason: null }
+    });
+  });
+
+  it('submits admin-edited student profiles using the latest version', () => {
+    api.submitAdminStudentProfile('student-1', 7).subscribe();
+
+    const request = http.expectOne(`${API_BASE_URL}/admin/profiles/students/student-1/submit`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ expectedVersion: 7 });
+    request.flush({ success: true, message: 'Student profile submitted.', data: {} });
+  });
+
+  it('submits admin-edited teacher profiles using the latest version', () => {
+    api.submitAdminTeacherProfile('teacher-1', 7).subscribe();
+
+    const request = http.expectOne(`${API_BASE_URL}/admin/profiles/teachers/teacher-1/submit`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ expectedVersion: 7 });
+    request.flush({ success: true, message: 'Teacher profile submitted.', data: {} });
+  });
+
+  it('sends an approval decision without a rejection reason', () => {
+    api.reviewAdminProfile('students', 'student-1', 8, 'APPROVE').subscribe();
+
+    const request = http.expectOne(`${API_BASE_URL}/admin/profiles/students/student-1/review`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ expectedVersion: 8, decision: 'APPROVE' });
+    request.flush({ success: true, message: 'Student profile approved.', data: {} });
+  });
+
+  it('includes a rejection reason when rejecting a profile', () => {
+    api.reviewAdminProfile('teachers', 'teacher-1', 8, 'REJECT', 'Please update your subjects.').subscribe();
+
+    const request = http.expectOne(`${API_BASE_URL}/admin/profiles/teachers/teacher-1/review`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      expectedVersion: 8,
+      decision: 'REJECT',
+      rejectionReason: 'Please update your subjects.'
+    });
+    request.flush({ success: true, message: 'Teacher profile rejected.', data: {} });
   });
 });
