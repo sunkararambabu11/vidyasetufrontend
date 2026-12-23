@@ -91,7 +91,7 @@
                     <button type="button" class="profile-detail-backdrop" (click)="closeAdminDetail()" aria-label="Close profile details"></button>
                   }
                   <section class="profile-list-card">
-                    <div class="list-card-heading"><strong>{{ filteredAdminItems.length }} profiles</strong><span>Select a card to view details</span></div>
+                    <div class="list-card-heading"><strong>{{ filteredAdminItems.length }} profiles</strong></div>
                     <div class="profile-card-grid">
                       @for (item of filteredAdminItems; track item.summary.profileId) {
                         <button type="button" class="profile-list-row profile-summary-card" [class.selected]="selectedItem?.summary?.profileId === item.summary.profileId" (click)="selectAdminProfile(item)" [attr.aria-label]="'View ' + (item.displayName || (item.type === 'students' ? 'student' : 'teacher')) + ' profile details'">
