@@ -279,8 +279,8 @@ export class WorkspaceComponent implements OnInit {
         finished += 1;
         if (finished === 2) {
           this.adminItems = [
-            ...studentProfiles.map(summary => ({ type: 'students' as const, summary })),
-            ...teacherProfiles.map(summary => ({ type: 'teachers' as const, summary }))
+            ...studentProfiles.map(summary => ({ type: 'students' as const, summary, displayName: summary.fullName })),
+            ...teacherProfiles.map(summary => ({ type: 'teachers' as const, summary, displayName: summary.fullName }))
           ];
           this.loading = false;
         }
@@ -302,7 +302,8 @@ export class WorkspaceComponent implements OnInit {
       next: summaries => {
         this.adminItems = summaries.map(summary => ({
           type: this.adminSection === 'students' ? 'students' : 'teachers',
-          summary
+          summary,
+          displayName: summary.fullName
         }));
         this.loading = false;
       },

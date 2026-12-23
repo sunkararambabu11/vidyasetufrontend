@@ -124,6 +124,7 @@ export interface TeacherProfile extends TeacherProfilePayload {
 
 export interface ProfileSummary {
   profileId: string;
+  fullName?: string;
   userId: string;
   profileStatus: ProfileStatus;
   version: number;

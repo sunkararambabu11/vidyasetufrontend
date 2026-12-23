@@ -270,7 +270,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .list-card-heading span, .list-card-footer { color: var(--muted); font-size: 13px; }
 .profile-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 18px 2px 6px; }
 .profile-list-row { color: var(--ink); }
-.profile-summary-card { display: flex; min-width: 0; min-height: 250px; flex-direction: column; align-items: center; gap: 10px; padding: 22px 18px 16px; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: 0 7px 20px rgba(39, 28, 71, .08); text-align: center; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.profile-summary-card { display: flex; min-width: 0; min-height: 250px; flex-direction: column; align-items: center; gap: 10px; padding: 22px 18px 16px; border: 1px solid var(--line); border-radius: 15px; background: white; color: var(--ink); box-shadow: 0 7px 20px rgba(39, 28, 71, .08); text-align: center; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
 .profile-summary-card:hover { transform: translateY(-3px); border-color: #cbb8ff; box-shadow: 0 12px 26px rgba(39, 28, 71, .14); }
 .profile-summary-card.selected { border-color: var(--purple); background: #f5f0ff; box-shadow: 0 0 0 2px rgba(111, 50, 233, .18), 0 12px 26px rgba(39, 28, 71, .12); }
 .profile-card-avatar { display: grid; width: 68px; height: 68px; place-items: center; border-radius: 18px; background: var(--purple-soft); color: var(--purple); font-size: 23px; font-weight: 800; }
@@ -671,6 +671,8 @@ html[data-theme='dark'] .teacher-card:hover,
 html[data-theme='dark'] .profile-summary-card.selected,
 html[data-theme='dark'] .profile-list-row:hover,
 html[data-theme='dark'] .profile-list-row.selected { background: #2b2538; }
+html[data-theme='dark'] .teacher-directory-card { border-color: var(--line); background: var(--surface); color: var(--ink); }
+html[data-theme='dark'] .teacher-directory-card.selected { border-color: var(--purple); background: #2b2538; }
 html[data-theme='dark'] .rating-badge { background: #45371f; color: #ffd27b; }
 html[data-theme='dark'] .rating-badge small { color: #e0c58e; }
 html[data-theme='dark'] .role-option.selected,
