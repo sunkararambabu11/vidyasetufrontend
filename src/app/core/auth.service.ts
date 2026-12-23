@@ -20,6 +20,7 @@ export class AuthService {
 
   register(request: {
     fullName: string;
+    phoneNumber: string;
     email: string;
     password: string;
     confirmPassword: string;

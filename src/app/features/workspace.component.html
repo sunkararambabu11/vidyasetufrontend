@@ -201,7 +201,7 @@
                         <div class="form-grid compact-grid">
                           <label>Full name<input [(ngModel)]="editor.fullName" maxlength="120"></label>
                           <label>Email<input [(ngModel)]="editor.email" type="email" maxlength="254"></label>
-                          <label>Phone number<input [(ngModel)]="editor.phoneNumber" maxlength="20"></label>
+                          <label>Phone number<input [(ngModel)]="editor.phoneNumber" type="tel" inputmode="tel" maxlength="20" placeholder="10 digits or +91 98765 43210"></label>
                           <label>Address<input [(ngModel)]="editor.address" maxlength="500"></label>
                           @if (selectedItem.type === 'teachers') {
                             <label>Qualification<input [(ngModel)]="editor.qualification" maxlength="120"></label>

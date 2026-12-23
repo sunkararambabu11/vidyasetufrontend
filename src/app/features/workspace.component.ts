@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
+import { isValidPassword, isValidPhoneNumber, passwordsMatch } from '../core/validation.utils';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
 import { PasswordVisibilityComponent } from '../shared/password-visibility.component';
@@ -550,6 +551,10 @@ export class WorkspaceComponent implements OnInit {
 
   saveAdminProfile(): void {
     if (!this.selectedItem || !this.selectedProfile) return;
+    if (!isValidPhoneNumber(this.editor.phoneNumber)) {
+      this.error = 'Enter a valid phone number with exactly 10 digits, optionally prefixed with +91.';
+      return;
+    }
     const selectedItem = this.selectedItem;
     const selectedProfile = this.selectedProfile;
     this.busy = true;
@@ -760,7 +765,7 @@ export class WorkspaceComponent implements OnInit {
 
   changePassword(): void {
     this.error = '';
-    if (!this.currentPassword || this.newPassword.length < 8 || this.newPassword !== this.confirmPassword) {
+    if (!this.currentPassword || !isValidPassword(this.newPassword) || !passwordsMatch(this.newPassword, this.confirmPassword)) {
       this.error = 'Enter your current password and a matching new password of at least 8 characters.';
       return;
     }

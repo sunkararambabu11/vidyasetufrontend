@@ -22,8 +22,8 @@
               <div class="form-grid">
                 <label>Full name<input name="fullName" [(ngModel)]="personal.fullName" required maxlength="120" placeholder="Your full name"></label>
                 <label>Email address<input name="email" [(ngModel)]="personal.email" required type="email" maxlength="254" placeholder="name@example.com"></label>
-                <label>Phone number<input name="phone" [(ngModel)]="personal.phoneNumber" required maxlength="20" placeholder="+91 98765 43210"></label>
-                <label>Alternative phone (optional)<input name="alternate" [(ngModel)]="personal.alternatePhoneNumber" maxlength="20" placeholder="Alternate number"></label>
+                <label>Phone number<input name="phone" [(ngModel)]="personal.phoneNumber" required type="tel" inputmode="tel" maxlength="20" placeholder="10 digits or +91 98765 43210"></label>
+                <label>Alternative phone (optional)<input name="alternate" [(ngModel)]="personal.alternatePhoneNumber" type="tel" inputmode="tel" maxlength="20" placeholder="10 digits or +91 98765 43210"></label>
                 <label class="span-two">Locality / address<input name="address" [(ngModel)]="personal.address" required maxlength="500" placeholder="Area, city"></label>
                 @if (isStudent) {
                   <label class="span-two">Profile for
@@ -31,7 +31,7 @@
                   </label>
                   @if (student.personalDetails.profileFor === 'MY_CHILD') {
                     <label>Parent / guardian name<input name="guardianName" [(ngModel)]="student.personalDetails.guardianName" required maxlength="120"></label>
-                    <label>Guardian phone<input name="guardianPhone" [(ngModel)]="student.personalDetails.guardianPhoneNumber" required maxlength="20"></label>
+                    <label>Guardian phone<input name="guardianPhone" [(ngModel)]="student.personalDetails.guardianPhoneNumber" required type="tel" inputmode="tel" maxlength="20" placeholder="10 digits or +91 98765 43210"></label>
                   }
                 }
               </div>

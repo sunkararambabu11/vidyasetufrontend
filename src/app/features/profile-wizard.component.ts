@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
+import { isValidEmailAddress, isValidPhoneNumber } from '../core/validation.utils';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
 import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
 import { TermsDialogComponent, TermsSection } from '../shared/terms-dialog.component';
@@ -312,9 +313,28 @@ export class ProfileWizardComponent implements OnInit {
         this.error = 'Complete your name, email, phone number, and address before continuing.';
         return;
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.personal.email.trim()) || !/^[+0-9() .-]{7,20}$/.test(this.personal.phoneNumber.trim())) {
-        this.error = 'Enter a valid email address and phone number.';
+      if (!isValidEmailAddress(this.personal.email)) {
+        this.error = 'Enter a valid email address.';
         return;
+      }
+      if (!isValidPhoneNumber(this.personal.phoneNumber)) {
+        this.error = 'Enter a valid phone number with exactly 10 digits, optionally prefixed with +91.';
+        return;
+      }
+      if (this.personal.alternatePhoneNumber?.trim() && !isValidPhoneNumber(this.personal.alternatePhoneNumber)) {
+        this.error = 'Enter a valid alternate phone number with exactly 10 digits, optionally prefixed with +91.';
+        return;
+      }
+      if (this.isStudent && this.student.personalDetails.profileFor === 'MY_CHILD') {
+        const guardianPhoneNumber = this.student.personalDetails.guardianPhoneNumber?.trim() ?? '';
+        if (!guardianPhoneNumber) {
+          this.error = 'Enter the guardian phone number.';
+          return;
+        }
+        if (!isValidPhoneNumber(guardianPhoneNumber)) {
+          this.error = 'Enter a valid guardian phone number with exactly 10 digits, optionally prefixed with +91.';
+          return;
+        }
       }
     }
     if (this.step === 2 && this.isStudent && !this.student.educationDetails.educationLevel.trim()) {

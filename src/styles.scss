@@ -114,6 +114,8 @@ p { color: var(--muted); line-height: 1.65; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
 .form-grid label, .auth-card label, .admin-label, .review-form label { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: var(--ink); font-size: 13px; font-weight: 700; }
 input:not([type='checkbox']):not([type='radio']), select, textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid #dcd7e9; border-radius: 9px; outline: none; background: white; color: #3e405a; font-size: 15px; font-weight: 400; transition: border-color .15s, box-shadow .15s; }
+input.input-invalid { border-color: var(--red) !important; }
+.field-error { color: var(--red); font-size: 12px; font-weight: 500; line-height: 1.4; }
 textarea { min-height: 96px; resize: vertical; }
 input:focus, select:focus, textarea:focus { border-color: #9666ef; box-shadow: 0 0 0 3px rgba(109, 45, 230, .11); }
 input::placeholder, textarea::placeholder { color: #a2a0b5; }
@@ -179,6 +181,10 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .auth-page { display: flex; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 28px 18px; background: radial-gradient(circle at 50% 20%, #f1eaff 0, #f8f6fd 52%); }
 .auth-topbar { display: flex; width: min(100%, 470px); align-items: center; justify-content: space-between; margin-bottom: 20px; }
 .auth-brand { margin: 0; }
+.auth-topbar-actions { display: flex; align-items: center; gap: 8px; }
+.auth-home-link { display: inline-flex; min-height: 36px; align-items: center; gap: 5px; padding: 0 8px; color: var(--purple); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.auth-home-link:hover { color: var(--purple-dark); }
+.auth-home-label-mobile { display: none; }
 .auth-card { width: min(100%, 470px); padding: 34px; border: 1px solid var(--line); border-radius: 20px; background: white; box-shadow: var(--shadow); }
 .auth-intro { margin-bottom: 25px; text-align: center; }
 .auth-icon { display: grid; margin: 0 auto 15px; }
@@ -505,11 +511,14 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
   .whatsapp-float { right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
   .whatsapp-float-icon { width: 52px; height: 52px; }
   .whatsapp-float-label { display: none; }
-  .public-header { height: 68px; padding: 0 18px; }
-  .public-header nav { gap: 12px; }
+  .public-header { height: 68px; gap: 8px; padding: 0 12px; }
+  .public-header .brand { min-width: 0; flex: 1 1 auto; gap: 4px; overflow: hidden; font-size: clamp(13px, 3.8vw, 16px); white-space: nowrap; }
+  .public-header .brand-cap { width: 30px; height: 23px; flex: 0 0 auto; }
+  .public-header nav { flex: 0 0 auto; gap: 6px; }
   .public-header .theme-toggle { min-height: 36px; gap: 0; padding: 0 8px; }
   .public-header .theme-toggle span:last-child { display: none; }
-  .public-header .button { min-height: 40px; padding: 0 12px; font-size: 13px; }
+  .public-header .nav-link { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; padding: 0 8px; border: 1px solid var(--line); border-radius: 9px; font-size: 12px; white-space: nowrap; }
+  .public-header .button { min-height: 38px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
   .admin-sidebar, .user-sidebar { min-height: 52px; padding: 7px 12px; }
   .admin-sidebar > .brand, .user-sidebar > .brand { gap: 5px; font-size: 15px; }
   .mobile-nav-open .side-nav, .mobile-nav-backdrop { top: 52px; }
@@ -532,6 +541,15 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
   .public-footer { align-items: flex-start; padding: 22px 18px; }
   .public-footer > span { order: 2; width: 100%; }
   .auth-card { padding: 24px 20px; }
+  .auth-topbar { gap: 8px; }
+  .auth-brand { min-width: 0; flex: 1 1 auto; gap: 4px; overflow: hidden; font-size: clamp(13px, 4vw, 16px); white-space: nowrap; }
+  .auth-brand .brand-cap { width: 28px; height: 22px; flex: 0 0 auto; }
+  .auth-topbar-actions { flex: 0 0 auto; gap: 6px; }
+  .auth-home-link { min-height: 36px; gap: 4px; padding: 0 7px; font-size: 12px; }
+  .auth-home-label-desktop { display: none; }
+  .auth-home-label-mobile { display: inline; }
+  .auth-topbar .theme-toggle { min-height: 36px; gap: 0; padding: 0 8px; }
+  .auth-topbar .theme-toggle span:last-child { display: none; }
   .auth-intro h1 { font-size: 27px; }
   .workspace-topbar { height: 60px; padding: 0 12px; font-size: 12px; }
   .workspace-topbar > div { gap: 8px; }
@@ -596,11 +614,13 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 }
 
 @media (max-width: 380px) {
-  .public-header { padding: 0 12px; }
-  .public-header nav { gap: 7px; }
-  .public-header .brand { gap: 5px; font-size: 18px; }
-  .public-header .brand-cap { width: 34px; height: 25px; }
-  .public-header .button { padding: 0 9px; font-size: 12px; }
+  .public-header { padding: 0 9px; }
+  .public-header nav { gap: 4px; }
+  .public-header .brand { gap: 3px; font-size: clamp(11px, 3.5vw, 14px); }
+  .public-header .brand-cap { width: 25px; height: 21px; }
+  .public-header .theme-toggle { min-height: 32px; padding: 0 6px; }
+  .public-header .nav-link { min-height: 32px; padding: 0 6px; font-size: 11px; }
+  .public-header .button { min-height: 34px; padding: 0 8px; font-size: 11px; }
   .auth-topbar { margin-bottom: 14px; }
   .wizard-header { padding: 0 10px; }
   .wizard-header .brand { gap: 4px; font-size: 14px; }

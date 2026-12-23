@@ -27,6 +27,7 @@ export class ApiService {
 
   register(request: {
     fullName: string;
+    phoneNumber: string;
     email: string;
     password: string;
     confirmPassword: string;

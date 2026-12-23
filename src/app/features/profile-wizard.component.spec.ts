@@ -51,4 +51,62 @@ describe('ProfileWizardComponent step navigation', () => {
     expect(component.step).toBe(3);
     expect(component.error).toBe('');
   });
+
+  it('uses the shared email rule and rejects non-.com addresses', () => {
+    const component = TestBed.createComponent(ProfileWizardComponent).componentInstance;
+    component.loading = false;
+    component.personal = {
+      fullName: 'Test Student',
+      email: 'student@example.org',
+      phoneNumber: '9876543210',
+      alternatePhoneNumber: null,
+      address: 'Hyderabad'
+    };
+
+    component.nextStep();
+
+    expect(component.step).toBe(1);
+    expect(component.error).toBe('Enter a valid email address.');
+  });
+
+  it('rejects invalid primary and alternate phone numbers before continuing', () => {
+    const component = TestBed.createComponent(ProfileWizardComponent).componentInstance;
+    component.loading = false;
+    component.personal = {
+      fullName: 'Test Student',
+      email: 'student@example.com',
+      phoneNumber: '12345abc90',
+      alternatePhoneNumber: null,
+      address: 'Hyderabad'
+    };
+
+    component.nextStep();
+    expect(component.step).toBe(1);
+    expect(component.error).toContain('valid phone number');
+
+    component.personal.phoneNumber = '9876543210';
+    component.personal.alternatePhoneNumber = '12345';
+    component.nextStep();
+    expect(component.step).toBe(1);
+    expect(component.error).toContain('valid alternate phone number');
+  });
+
+  it('requires a valid guardian phone when a student profile is for a child', () => {
+    const component = TestBed.createComponent(ProfileWizardComponent).componentInstance;
+    component.loading = false;
+    component.personal = {
+      fullName: 'Test Student',
+      email: 'student@example.com',
+      phoneNumber: '9876543210',
+      alternatePhoneNumber: null,
+      address: 'Hyderabad'
+    };
+    component.student.personalDetails.profileFor = 'MY_CHILD';
+    component.student.personalDetails.guardianPhoneNumber = '123';
+
+    component.nextStep();
+
+    expect(component.step).toBe(1);
+    expect(component.error).toContain('valid guardian phone number');
+  });
 });
