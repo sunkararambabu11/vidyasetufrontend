@@ -5,7 +5,12 @@ import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
-import { isValidEmailAddress, isValidPhoneNumber } from '../core/validation.utils';
+import {
+  isValidEmailAddress,
+  isValidPhoneNumber,
+  toNationalPhoneNumber,
+  withIndiaCountryCode
+} from '../core/validation.utils';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
 import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
 import { TermsDialogComponent, TermsSection } from '../shared/terms-dialog.component';
@@ -318,11 +323,11 @@ export class ProfileWizardComponent implements OnInit {
         return;
       }
       if (!isValidPhoneNumber(this.personal.phoneNumber)) {
-        this.error = 'Enter a valid phone number with exactly 10 digits, optionally prefixed with +91.';
+        this.error = 'Enter exactly 10 digits after +91 for your phone number.';
         return;
       }
       if (this.personal.alternatePhoneNumber?.trim() && !isValidPhoneNumber(this.personal.alternatePhoneNumber)) {
-        this.error = 'Enter a valid alternate phone number with exactly 10 digits, optionally prefixed with +91.';
+        this.error = 'Enter exactly 10 digits after +91 for the alternate phone number.';
         return;
       }
       if (this.isStudent && this.student.personalDetails.profileFor === 'MY_CHILD') {
@@ -332,7 +337,7 @@ export class ProfileWizardComponent implements OnInit {
           return;
         }
         if (!isValidPhoneNumber(guardianPhoneNumber)) {
-          this.error = 'Enter a valid guardian phone number with exactly 10 digits, optionally prefixed with +91.';
+          this.error = 'Enter exactly 10 digits after +91 for the guardian phone number.';
           return;
         }
       }
@@ -479,10 +484,19 @@ export class ProfileWizardComponent implements OnInit {
   }
 
   private populate(profile: StudentProfile | TeacherProfile): void {
-    this.personal = { ...profile.personalDetails };
+    this.personal = {
+      ...profile.personalDetails,
+      phoneNumber: toNationalPhoneNumber(profile.personalDetails.phoneNumber),
+      alternatePhoneNumber: toNationalPhoneNumber(profile.personalDetails.alternatePhoneNumber) || null
+    };
     if ('learningNeeds' in profile) {
       this.student = {
-        personalDetails: { ...profile.personalDetails },
+        personalDetails: {
+          ...profile.personalDetails,
+          phoneNumber: this.personal.phoneNumber,
+          alternatePhoneNumber: this.personal.alternatePhoneNumber,
+          guardianPhoneNumber: toNationalPhoneNumber(profile.personalDetails.guardianPhoneNumber) || null
+        },
         educationDetails: { ...profile.educationDetails },
         learningNeeds: { ...profile.learningNeeds },
         availability: { ...profile.availability, preferredDays: [...profile.availability.preferredDays] }
@@ -491,7 +505,11 @@ export class ProfileWizardComponent implements OnInit {
       this.endTime = profile.availability.endTime;
     } else {
       this.teacher = {
-        personalDetails: { ...profile.personalDetails },
+        personalDetails: {
+          ...profile.personalDetails,
+          phoneNumber: this.personal.phoneNumber,
+          alternatePhoneNumber: this.personal.alternatePhoneNumber
+        },
         educationDetails: { ...profile.educationDetails },
         teachingExpertise: { ...profile.teachingExpertise, areas: profile.teachingExpertise.areas.map(area => ({ ...area })) },
         availability: { ...profile.availability, availableDays: [...profile.availability.availableDays] }
@@ -523,15 +541,22 @@ export class ProfileWizardComponent implements OnInit {
       this.student.personalDetails = {
         ...this.student.personalDetails,
         ...this.personal,
-        phoneNumber: this.personal.phoneNumber.trim(),
-        alternatePhoneNumber: this.personal.alternatePhoneNumber?.trim() || null
+        phoneNumber: withIndiaCountryCode(this.personal.phoneNumber.trim()),
+        alternatePhoneNumber: this.personal.alternatePhoneNumber?.trim()
+          ? withIndiaCountryCode(this.personal.alternatePhoneNumber.trim())
+          : null,
+        guardianPhoneNumber: this.student.personalDetails.guardianPhoneNumber?.trim()
+          ? withIndiaCountryCode(this.student.personalDetails.guardianPhoneNumber.trim())
+          : null
       };
       return;
     }
     this.teacher.personalDetails = {
       ...this.personal,
-      phoneNumber: this.personal.phoneNumber.trim(),
-      alternatePhoneNumber: this.personal.alternatePhoneNumber?.trim() || null
+      phoneNumber: withIndiaCountryCode(this.personal.phoneNumber.trim()),
+      alternatePhoneNumber: this.personal.alternatePhoneNumber?.trim()
+        ? withIndiaCountryCode(this.personal.alternatePhoneNumber.trim())
+        : null
     };
   }
 

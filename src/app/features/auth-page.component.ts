@@ -13,7 +13,8 @@ import {
   MIN_PASSWORD_LENGTH,
   nonWhitespaceValidator,
   passwordsMatchValidator,
-  phoneNumberValidator
+  phoneNumberValidator,
+  withIndiaCountryCode
 } from '../core/validation.utils';
 import { PasswordVisibilityComponent } from '../shared/password-visibility.component';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
@@ -36,7 +37,7 @@ export class AuthPageComponent {
       ? [Validators.required, Validators.maxLength(120), nonWhitespaceValidator]
       : []),
     phoneNumber: this.formBuilder.nonNullable.control('', this.isRegister
-      ? [Validators.required, Validators.maxLength(20), phoneNumberValidator]
+      ? [Validators.required, Validators.maxLength(10), phoneNumberValidator]
       : []),
     email: this.formBuilder.nonNullable.control('', [
       Validators.required,
@@ -81,7 +82,7 @@ export class AuthPageComponent {
     if (this.isRegister) {
       this.auth.register({
         fullName: fullName.trim(),
-        phoneNumber,
+        phoneNumber: withIndiaCountryCode(phoneNumber),
         email: email.trim(),
         password,
         confirmPassword,

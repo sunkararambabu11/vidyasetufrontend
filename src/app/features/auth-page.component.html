@@ -24,11 +24,10 @@
                 @else if (form.controls.fullName.hasError('maxlength')) { <small class="field-error" role="alert">Full name must be 120 characters or fewer.</small> }
               }
             </label>
-            <label>Phone number<input formControlName="phoneNumber" [class.input-invalid]="isInvalid(form.controls.phoneNumber)" [attr.aria-invalid]="isInvalid(form.controls.phoneNumber)" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10-digit phone number">
+            <label>Phone number<span class="phone-input" [class.input-invalid]="isInvalid(form.controls.phoneNumber)"><span class="phone-prefix">+91</span><input formControlName="phoneNumber" [attr.aria-invalid]="isInvalid(form.controls.phoneNumber)" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit number"></span>
               @if (isInvalid(form.controls.phoneNumber)) {
                 @if (form.controls.phoneNumber.hasError('required')) { <small class="field-error" role="alert">Enter your phone number.</small> }
-                @else if (form.controls.phoneNumber.hasError('maxlength')) { <small class="field-error" role="alert">Phone number must be 20 characters or fewer.</small> }
-                @else if (form.controls.phoneNumber.hasError('phoneNumber')) { <small class="field-error" role="alert">Enter exactly 10 digits, optionally prefixed with +91.</small> }
+                @else { <small class="field-error" role="alert">Enter exactly 10 digits after +91.</small> }
               }
             </label>
           }
@@ -60,10 +59,10 @@
           </button>
         </form>
         <p class="auth-switch">
-          {{ isRegister ? 'Already have an account?' : 'New toEdvanced Academics?' }}
+          {{ isRegister ? 'Already have an account?' : 'New to Edvanced Academics?' }}
           <a [routerLink]="isRegister ? '/login' : '/register'">{{ isRegister ? 'Sign in' : 'Create an account' }}</a>
         </p>
       </section>
-      <p class="auth-footnote">By continuing, you agree to useEdvanced Academics respectfully and keep account details secure.</p>
+      <p class="auth-footnote">By continuing, you agree to use Edvanced Academics respectfully and keep account details secure.</p>
     </main>
   

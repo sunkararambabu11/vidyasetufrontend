@@ -1,7 +1,7 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 const comEmailPattern = /^(?=.{1,254}$)(?=.{1,64}@)[a-z\d!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z\d!#$%&'*+/=?^_`{|}~-]+)*@[a-z\d](?:[a-z\d-]*[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]*[a-z\d])?)*\.com$/i;
-const allowedPhoneCharacters = /^\+?[\d\s().-]+$/;
+const tenDigitPhonePattern = /^\d{10}$/;
 export const MIN_PASSWORD_LENGTH = 8;
 
 export function isValidEmailAddress(value: string): boolean {
@@ -19,12 +19,20 @@ export const nonWhitespaceValidator: ValidatorFn = (control: AbstractControl): V
 };
 
 export function isValidPhoneNumber(value: string): boolean {
-  const phoneNumber = value.trim();
-  if (!allowedPhoneCharacters.test(phoneNumber)) return false;
+  return tenDigitPhonePattern.test(value.trim());
+}
 
+export function toNationalPhoneNumber(value: string | null | undefined): string {
+  const phoneNumber = value?.trim() ?? '';
   const digits = phoneNumber.replace(/\D/g, '');
-  const nationalDigits = phoneNumber.startsWith('+91') ? digits.slice(2) : digits;
-  return nationalDigits.length === 10;
+  return phoneNumber.startsWith('+91') && digits.startsWith('91') && digits.length === 12
+    ? digits.slice(2)
+    : digits;
+}
+
+export function withIndiaCountryCode(value: string): string {
+  const nationalNumber = toNationalPhoneNumber(value);
+  return tenDigitPhonePattern.test(nationalNumber) ? `+91${nationalNumber}` : value;
 }
 
 export const phoneNumberValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {

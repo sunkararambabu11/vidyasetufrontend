@@ -115,6 +115,12 @@ p { color: var(--muted); line-height: 1.65; }
 .form-grid label, .auth-card label, .admin-label, .review-form label { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: var(--ink); font-size: 13px; font-weight: 700; }
 input:not([type='checkbox']):not([type='radio']), select, textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid #dcd7e9; border-radius: 9px; outline: none; background: white; color: #3e405a; font-size: 15px; font-weight: 400; transition: border-color .15s, box-shadow .15s; }
 input.input-invalid { border-color: var(--red) !important; }
+.phone-input { display: flex; min-width: 0; min-height: 48px; align-items: center; border: 1px solid #dcd7e9; border-radius: 9px; background: white; transition: border-color .15s, box-shadow .15s; }
+.phone-input:focus-within { border-color: #9666ef; box-shadow: 0 0 0 3px rgba(109, 45, 230, .11); }
+.phone-input.input-invalid { border-color: var(--red); }
+.phone-prefix { flex: 0 0 auto; padding: 0 11px 0 14px; border-right: 1px solid #dcd7e9; color: #5a4b77; font-size: 15px; font-weight: 700; }
+.phone-input input:not([type='checkbox']):not([type='radio']) { min-width: 0; min-height: 46px; padding: 11px 12px; border: 0; border-radius: 0 8px 8px 0; background: transparent; box-shadow: none; }
+.phone-input input:focus { border: 0; box-shadow: none; }
 .field-error { color: var(--red); font-size: 12px; font-weight: 500; line-height: 1.4; }
 textarea { min-height: 96px; resize: vertical; }
 input:focus, select:focus, textarea:focus { border-color: #9666ef; box-shadow: 0 0 0 3px rgba(109, 45, 230, .11); }
@@ -173,6 +179,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .cta-band { display: flex; max-width: 1120px; align-items: center; justify-content: space-between; gap: 24px; margin: 64px auto; padding: 32px 38px; border-radius: 20px; background: linear-gradient(110deg, #6c2ddf, #4c22bd); color: white; }
 .cta-band .eyebrow { color: #ded0ff; }
 .cta-band h2 { margin: 8px 0 0; font-size: 28px; }
+.cta-band .button-white { background: linear-gradient(135deg, #ffe28a, #ffc15c); color: #392269; box-shadow: 0 7px 18px rgba(35, 14, 81, .25); }
+.cta-band .button-white:hover:not(:disabled) { background: linear-gradient(135deg, #ffebaa, #ffd078); box-shadow: 0 10px 22px rgba(35, 14, 81, .32); }
+.cta-band .button-white:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 .public-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 25px max(calc((100vw - 1120px) / 2), 5vw); border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 13px; }
 .public-footer .brand { color: var(--ink); font-size: 19px; }
 .public-footer .brand-cap { font-size: 25px; }
@@ -663,6 +672,9 @@ html[data-theme='dark'] .document-note,
 html[data-theme='dark'] input:not([type='checkbox']):not([type='radio']),
 html[data-theme='dark'] select,
 html[data-theme='dark'] textarea { background-color: var(--surface); color: var(--ink); }
+html[data-theme='dark'] .phone-input { border-color: var(--line); background: var(--surface); }
+html[data-theme='dark'] .phone-prefix { border-right-color: var(--line); color: var(--ink); }
+html[data-theme='dark'] .phone-input input:not([type='checkbox']):not([type='radio']) { background: transparent; color: var(--ink); }
 html[data-theme='dark'] .profile-list-card { border-color: transparent; background: transparent; box-shadow: none; }
 html[data-theme='dark'] .auth-page { background: radial-gradient(circle at 50% 20%, #282039 0, #15151e 58%); }
 html[data-theme='dark'] .hero .eyebrow,

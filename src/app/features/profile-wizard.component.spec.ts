@@ -41,7 +41,7 @@ describe('ProfileWizardComponent step navigation', () => {
     component.personal = {
       fullName: 'Test Student',
       email: 'student@example.com',
-      phoneNumber: '+919876543210',
+      phoneNumber: '9876543210',
       alternatePhoneNumber: null,
       address: 'Hyderabad'
     };

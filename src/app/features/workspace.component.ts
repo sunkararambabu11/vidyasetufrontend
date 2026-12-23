@@ -6,7 +6,13 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
-import { isValidPassword, isValidPhoneNumber, passwordsMatch } from '../core/validation.utils';
+import {
+  isValidPassword,
+  isValidPhoneNumber,
+  passwordsMatch,
+  toNationalPhoneNumber,
+  withIndiaCountryCode
+} from '../core/validation.utils';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
 import { PasswordVisibilityComponent } from '../shared/password-visibility.component';
@@ -549,10 +555,14 @@ export class WorkspaceComponent implements OnInit {
     this.editMode = true;
   }
 
+  isPhoneNumberInvalid(value: string): boolean {
+    return Boolean(value) && !isValidPhoneNumber(value);
+  }
+
   saveAdminProfile(): void {
     if (!this.selectedItem || !this.selectedProfile) return;
     if (!isValidPhoneNumber(this.editor.phoneNumber)) {
-      this.error = 'Enter a valid phone number with exactly 10 digits, optionally prefixed with +91.';
+      this.error = 'Enter exactly 10 digits after +91 for the phone number.';
       return;
     }
     const selectedItem = this.selectedItem;
@@ -562,7 +572,7 @@ export class WorkspaceComponent implements OnInit {
     if (selectedItem.type === 'students' && 'learningNeeds' in selectedProfile) {
       const profile = selectedProfile;
       const payload: StudentProfilePayload = {
-        personalDetails: { ...profile.personalDetails, fullName: this.editor.fullName, email: this.editor.email, phoneNumber: this.editor.phoneNumber, address: this.editor.address },
+        personalDetails: { ...profile.personalDetails, fullName: this.editor.fullName, email: this.editor.email, phoneNumber: withIndiaCountryCode(this.editor.phoneNumber), address: this.editor.address },
         educationDetails: profile.educationDetails,
         learningNeeds: profile.learningNeeds,
         availability: profile.availability
@@ -584,7 +594,7 @@ export class WorkspaceComponent implements OnInit {
     if (selectedItem.type === 'teachers' && 'teachingExpertise' in selectedProfile) {
       const profile = selectedProfile;
       const payload: TeacherProfilePayload = {
-        personalDetails: { ...profile.personalDetails, fullName: this.editor.fullName, email: this.editor.email, phoneNumber: this.editor.phoneNumber, address: this.editor.address },
+        personalDetails: { ...profile.personalDetails, fullName: this.editor.fullName, email: this.editor.email, phoneNumber: withIndiaCountryCode(this.editor.phoneNumber), address: this.editor.address },
         educationDetails: {
           ...profile.educationDetails,
           highestQualification: this.editor.qualification,
@@ -816,7 +826,7 @@ export class WorkspaceComponent implements OnInit {
     this.editor = {
       fullName: profile.personalDetails.fullName,
       email: profile.personalDetails.email,
-      phoneNumber: profile.personalDetails.phoneNumber,
+      phoneNumber: toNationalPhoneNumber(profile.personalDetails.phoneNumber),
       address: profile.personalDetails.address,
       qualification: 'teachingExpertise' in profile ? profile.educationDetails.highestQualification : '',
       specialization: 'teachingExpertise' in profile ? profile.educationDetails.specialization : ''

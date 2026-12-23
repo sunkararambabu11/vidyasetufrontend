@@ -79,7 +79,7 @@ describe('AuthPageComponent', () => {
     expect(email.valid).toBeTrue();
   });
 
-  it('requires 10 signup phone digits and allows the +91 country code', () => {
+  it('requires 10 signup phone digits because the +91 country code is fixed', () => {
     const component = TestBed.createComponent(AuthPageComponent).componentInstance;
     const phoneNumber = component.form.controls.phoneNumber;
 
@@ -89,14 +89,14 @@ describe('AuthPageComponent', () => {
     phoneNumber.setValue('12345abc90');
     expect(phoneNumber.hasError('phoneNumber')).toBeTrue();
 
-    phoneNumber.setValue('123456789012345678901');
+    phoneNumber.setValue('12345678901');
     expect(phoneNumber.hasError('maxlength')).toBeTrue();
 
     phoneNumber.setValue('1234567890');
     expect(phoneNumber.valid).toBeTrue();
 
     phoneNumber.setValue('+91 98765 43210');
-    expect(phoneNumber.valid).toBeTrue();
+    expect(phoneNumber.invalid).toBeTrue();
   });
 
   it('shows required email and password errors on login', () => {
