@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authenticatedGuard, roleGuard } from './core/auth.guards';
+import { WorkspaceLayoutComponent } from './features/workspace-layout.component';
 
 export const routes: Routes = [
   {
@@ -29,22 +30,34 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth-page.component').then(module => module.AuthPageComponent)
   },
   {
-    path: 'workspace',
-    data: { robots: 'noindex, nofollow' },
-    canActivate: [authenticatedGuard],
-    loadComponent: () => import('./features/workspace.component').then(module => module.WorkspaceComponent)
-  },
-  {
-    path: 'profile',
+    path: 'profile/edit',
     canActivate: [authenticatedGuard, roleGuard],
     data: { roles: ['STUDENT', 'TEACHER'], robots: 'noindex, nofollow' },
     loadComponent: () => import('./features/profile-wizard.component').then(module => module.ProfileWizardComponent)
   },
   {
-    path: 'teachers',
-    data: { robots: 'noindex, nofollow' },
+    path: '',
+    component: WorkspaceLayoutComponent,
     canActivate: [authenticatedGuard],
-    loadComponent: () => import('./features/teacher-directory.component').then(module => module.TeacherDirectoryComponent)
+    children: [
+      {
+        path: 'workspace',
+        data: { robots: 'noindex, nofollow' },
+        loadComponent: () => import('./features/workspace.component').then(module => module.WorkspaceComponent)
+      },
+      {
+        path: 'profile',
+        canActivate: [roleGuard],
+        data: { roles: ['STUDENT', 'TEACHER'], robots: 'noindex, nofollow' },
+        loadComponent: () => import('./shared/profile-overview.component').then(module => module.ProfileOverviewComponent)
+      },
+      {
+        path: 'teachers',
+        data: { robots: 'noindex, nofollow' },
+        loadComponent: () => import('./features/teacher-directory.component').then(module => module.TeacherDirectoryComponent)
+      },
+      { path: 'my-profile', redirectTo: 'profile', pathMatch: 'full' }
+    ]
   },
   { path: '**', redirectTo: '' }
 ];

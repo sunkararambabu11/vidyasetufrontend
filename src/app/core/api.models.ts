@@ -15,6 +15,15 @@ export interface UserResponse {
   phoneNumber?: string | null;
 }
 
+export type AdminUserPasswordRequest = {
+  newPassword: string;
+  confirmPassword: string;
+} & (
+  | { profileId: string }
+  | { userId: string }
+  | { email: string }
+);
+
 export interface LoginResponse {
   accessToken: string;
   refreshToken: string;

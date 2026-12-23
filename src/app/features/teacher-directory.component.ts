@@ -21,7 +21,6 @@ export class TeacherDirectoryComponent implements OnInit {
   private readonly auth = inject(AuthService);
 
   readonly role: UserRole = this.auth.user()?.role ?? 'STUDENT';
-  readonly userName = this.auth.user()?.fullName ?? 'Member';
   teachers: DirectoryTeacher[] = [];
   details: DirectoryTeacherDetails | null = null;
   selected: DirectoryTeacher | null = null;
@@ -33,7 +32,6 @@ export class TeacherDirectoryComponent implements OnInit {
   reviewText = '';
   loading = false;
   detailsLoading = false;
-  mobileNavOpen = false;
   savingReview = false;
   error = '';
 

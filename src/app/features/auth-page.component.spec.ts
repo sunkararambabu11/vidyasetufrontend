@@ -112,4 +112,19 @@ describe('AuthPageComponent', () => {
     expect(messages).toContain('Enter your email address.');
     expect(messages).toContain('Enter your password.');
   });
+
+  it('opens the forgot password dialog with email and WhatsApp support links', () => {
+    routeSnapshot.routeConfig.path = 'login';
+    const fixture = TestBed.createComponent(AuthPageComponent);
+    fixture.detectChanges();
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.forgot-password-trigger')?.click();
+    fixture.detectChanges();
+
+    const dialog = (fixture.nativeElement as HTMLElement).querySelector('[role="dialog"]');
+    expect(dialog?.textContent).toContain('suppot@gmail.com');
+    expect(dialog?.querySelector<HTMLAnchorElement>('a[href^="mailto:"]')?.getAttribute('href'))
+      .toContain('mailto:suppot@gmail.com');
+    expect(dialog?.querySelector<HTMLAnchorElement>('a[href^="https://wa.me/"]')).not.toBeNull();
+  });
 });

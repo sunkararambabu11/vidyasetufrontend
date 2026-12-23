@@ -50,7 +50,9 @@
               @else if (showPasswordMismatch()) { <small class="field-error" role="alert">Passwords do not match.</small> }
             </label>
           } @else {
-            <div class="forgot-note">Use the email and password associated with your account.</div>
+            <div class="forgot-note">Use the email and password associated with your account.
+              <button type="button" class="forgot-password-trigger" (click)="showForgotPassword = true">Forgot password?</button>
+            </div>
           }
           @if (error) { <div class="alert alert-error" role="alert">{{ error }}</div> }
           @if (success) { <div class="alert alert-success" role="status">{{ success }}</div> }
@@ -58,6 +60,15 @@
             {{ busy ? 'Please wait…' : (isRegister ? 'Create account' : 'Sign in') }} <span aria-hidden="true">→</span>
           </button>
         </form>
+        @if (showForgotPassword) {
+          <div class="forgot-password-overlay" (click)="closeForgotPassword()">
+            <section class="forgot-password-dialog" role="dialog" aria-modal="true" aria-labelledby="forgot-password-title" (click)="$event.stopPropagation()">
+              <div class="panel-title-row"><div><h2 id="forgot-password-title">Need help signing in?</h2><p>Contact our support team to reset your password.</p></div><button type="button" class="icon-button" (click)="closeForgotPassword()" aria-label="Close forgot password dialog">×</button></div>
+              <a class="forgot-password-contact" [href]="'mailto:' + supportEmail + '?subject=Password%20reset%20support'"><strong>Email support</strong><span>{{ supportEmail }}</span></a>
+              <a class="forgot-password-contact" [href]="whatsappSupportUrl" target="_blank" rel="noopener noreferrer"><strong>Open WhatsApp</strong><span>Choose a recipient in WhatsApp to send your message.</span></a>
+            </section>
+          </div>
+        }
         <p class="auth-switch">
           {{ isRegister ? 'Already have an account?' : 'New to Edvanced Academics?' }}
           <a [routerLink]="isRegister ? '/login' : '/register'">{{ isRegister ? 'Sign in' : 'Create an account' }}</a>

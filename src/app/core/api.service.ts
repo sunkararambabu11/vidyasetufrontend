@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { API_BASE_URL } from './api.config';
 import {
   Announcement,
+  AdminUserPasswordRequest,
   ApiEnvelope,
   Category,
   DirectoryTeacher,
@@ -54,6 +55,10 @@ export class ApiService {
       newPassword,
       confirmPassword
     });
+  }
+
+  updateAdminUserPassword(request: AdminUserPasswordRequest): Observable<void> {
+    return this.unwrap(this.http.post<ApiEnvelope<void>>(`${this.root}/admin/users/password`, request));
   }
 
   getCategories(): Observable<Category[]> {

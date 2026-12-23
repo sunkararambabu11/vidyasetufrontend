@@ -162,7 +162,7 @@
                 <button class="button button-primary" type="button" (click)="nextStep()" [disabled]="busy">Continue <span>→</span></button>
               } @else {
                 <button class="button button-primary" type="button" (click)="submitProfile()" [disabled]="busy || !confirmed || !termsRead">
-                  {{ busy ? 'Submitting…' : (existing?.profileStatus === 'PENDING' ? 'Update and resubmit' : 'Submit profile') }} <span>→</span>
+                  {{ busy ? 'Submitting…' : (existing && existing.profileStatus !== 'DRAFT' ? 'Update and resubmit' : 'Submit profile') }} <span>→</span>
                 </button>
               }
             </div>

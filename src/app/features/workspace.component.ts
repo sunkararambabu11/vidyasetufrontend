@@ -7,6 +7,7 @@ import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
 import {
+  isValidEmailAddress,
   isValidPassword,
   isValidPhoneNumber,
   passwordsMatch,
@@ -17,8 +18,10 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
 import { PasswordVisibilityComponent } from '../shared/password-visibility.component';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
+import { WorkspaceLayoutStateService } from './workspace-layout-state.service';
 import {
   Announcement,
+  AdminUserPasswordRequest,
   Category,
   ProfileStatus,
   ProfileSummary,
@@ -31,8 +34,9 @@ import {
   UserResponse
 } from '../core/api.models';
 
-type AdminSection = 'pending' | 'teachers' | 'students' | 'announcements' | 'catalog';
+type AdminSection = 'pending' | 'teachers' | 'students' | 'announcements' | 'catalog' | 'password';
 type ProfileType = 'students' | 'teachers';
+type AdminPasswordIdentifier = 'email' | 'profileId' | 'userId';
 
 interface AdminListItem {
   type: ProfileType;
@@ -52,6 +56,7 @@ export class WorkspaceComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly layoutState = inject(WorkspaceLayoutStateService);
 
   readonly role: UserRole = this.auth.user()?.role ?? 'STUDENT';
   readonly isAdmin = this.role === 'ADMIN';
@@ -72,7 +77,6 @@ export class WorkspaceComponent implements OnInit {
   showAccount = false;
   showProfileCard = false;
   showLogoutConfirm = false;
-  mobileNavOpen = false;
   statusMenuOpen = false;
   announcementsLoading = false;
   currentPassword = '';
@@ -81,6 +85,13 @@ export class WorkspaceComponent implements OnInit {
   currentPasswordVisible = false;
   newPasswordVisible = false;
   confirmPasswordVisible = false;
+  adminPasswordIdentifier: AdminPasswordIdentifier = 'email';
+  adminPasswordTarget = '';
+  adminNewPassword = '';
+  adminConfirmPassword = '';
+  adminNewPasswordVisible = false;
+  adminConfirmPasswordVisible = false;
+  adminPasswordMessage = '';
 
   adminSection: AdminSection = 'pending';
   readonly adminStatuses: ProfileStatus[] = ['PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'DRAFT'];
@@ -112,19 +123,27 @@ export class WorkspaceComponent implements OnInit {
     ).length;
   }
 
+  private setAdminItems(items: AdminListItem[]): void {
+    this.adminItems = items;
+    this.layoutState.pendingCount.set(this.pendingCount);
+  }
+
   get adminTitle(): string {
     const titles: Record<AdminSection, string> = {
       pending: 'Pending review',
       teachers: 'Teachers',
       students: 'Students',
       announcements: 'Announcements',
-      catalog: 'Learning catalog'
+      catalog: 'Learning catalog',
+      password: 'Manage password'
     };
     return titles[this.adminSection];
   }
 
   get adminDescription(): string {
     if (this.adminSection === 'pending') return 'Review new student and teacher profile submissions.';
+    if (this.adminSection === 'password') return 'Set a new password for a student or teacher account.';
+    if (this.adminSection === 'catalog') return 'Manage categories and subjects used by profiles.';
     return `Manage ${this.adminSection} profiles.`;
   }
 
@@ -204,6 +223,14 @@ export class WorkspaceComponent implements OnInit {
     this.logout();
   }
 
+  openProfileEditor(): void {
+    if (this.profile?.profileStatus === 'APPROVED') {
+      this.layoutState.openApprovedProfileUpdateConfirmation();
+      return;
+    }
+    void this.router.navigate(['/profile/edit']);
+  }
+
   toggleProfileCard(): void {
     this.showProfileCard = !this.showProfileCard;
     if (this.showProfileCard) this.loadAccountProfile();
@@ -233,17 +260,6 @@ export class WorkspaceComponent implements OnInit {
     });
   }
 
-  openAdminSection(section: AdminSection): void {
-    this.mobileNavOpen = false;
-    this.statusMenuOpen = false;
-    this.activateAdminSection(section);
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { section },
-      queryParamsHandling: 'merge'
-    });
-  }
-
   private activateAdminSection(section: AdminSection): void {
     this.adminSection = section;
     this.error = '';
@@ -255,15 +271,61 @@ export class WorkspaceComponent implements OnInit {
       this.loadAdminProfiles();
     } else if (section === 'announcements') {
       this.loadAnnouncements();
-    } else {
+    } else if (section === 'catalog') {
       this.loadCatalog();
     }
   }
 
   private parseAdminSection(value: string | null): AdminSection {
-    return value === 'teachers' || value === 'students' || value === 'announcements' || value === 'catalog'
+    return value === 'teachers' || value === 'students' || value === 'announcements' || value === 'catalog' || value === 'password'
       ? value
       : 'pending';
+  }
+
+  setAdminPasswordIdentifier(identifier: AdminPasswordIdentifier): void {
+    this.adminPasswordIdentifier = identifier;
+    this.adminPasswordTarget = '';
+    this.error = '';
+    this.adminPasswordMessage = '';
+  }
+
+  changeAdminUserPassword(): void {
+    this.error = '';
+    this.adminPasswordMessage = '';
+    const target = this.adminPasswordTarget.trim();
+    if (!this.isAdmin) return;
+    if (!target) {
+      this.error = `Enter the user's ${this.adminPasswordIdentifier === 'profileId' ? 'profile ID' : this.adminPasswordIdentifier === 'userId' ? 'user ID' : 'email'}.`;
+      return;
+    }
+    if (this.adminPasswordIdentifier === 'email' && !isValidEmailAddress(target)) {
+      this.error = 'Enter a valid .com email address.';
+      return;
+    }
+    if (!isValidPassword(this.adminNewPassword) || !passwordsMatch(this.adminNewPassword, this.adminConfirmPassword)) {
+      this.error = 'Enter a matching password of at least 8 characters.';
+      return;
+    }
+
+    const credentials = {
+      newPassword: this.adminNewPassword,
+      confirmPassword: this.adminConfirmPassword
+    };
+    let request: AdminUserPasswordRequest;
+    if (this.adminPasswordIdentifier === 'email') request = { ...credentials, email: target };
+    else if (this.adminPasswordIdentifier === 'profileId') request = { ...credentials, profileId: target };
+    else request = { ...credentials, userId: target };
+
+    this.busy = true;
+    this.api.updateAdminUserPassword(request).subscribe({
+      next: () => {
+        this.busy = false;
+        this.adminNewPassword = '';
+        this.adminConfirmPassword = '';
+        this.adminPasswordMessage = 'Password updated successfully.';
+      },
+      error: err => { this.error = errorMessage(err); this.busy = false; }
+    });
   }
 
   setAdminStatus(status: ProfileStatus): void {
@@ -285,10 +347,10 @@ export class WorkspaceComponent implements OnInit {
       const done = (): void => {
         finished += 1;
         if (finished === 2) {
-          this.adminItems = [
+          this.setAdminItems([
             ...studentProfiles.map(summary => ({ type: 'students' as const, summary, displayName: summary.fullName })),
             ...teacherProfiles.map(summary => ({ type: 'teachers' as const, summary, displayName: summary.fullName }))
-          ];
+          ]);
           this.loading = false;
         }
       };
@@ -307,11 +369,11 @@ export class WorkspaceComponent implements OnInit {
       : this.api.getTeacherProfiles(status);
     request.subscribe({
       next: summaries => {
-        this.adminItems = summaries.map(summary => ({
+        this.setAdminItems(summaries.map(summary => ({
           type: this.adminSection === 'students' ? 'students' : 'teachers',
           summary,
           displayName: summary.fullName
-        }));
+        })));
         this.loading = false;
       },
       error: err => { this.error = errorMessage(err); this.loading = false; }

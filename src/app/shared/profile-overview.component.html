@@ -1,0 +1,108 @@
+<main class="workspace-content profile-overview">
+  <div class="page-heading">
+    <div><span class="eyebrow">ACCOUNT DETAILS</span><h1>My Profile</h1><p>Review the information saved on your profile.</p></div>
+    <a routerLink="/workspace" class="button button-outline">← Dashboard</a>
+  </div>
+  @if (loading) {
+    <app-loading-skeleton variant="inline"></app-loading-skeleton>
+  } @else if (error) {
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+  } @else if (!profile) {
+    <div class="empty-state panel-card profile-overview-empty"><h2>No profile details found</h2><p>Your profile details will appear here after you create a profile.</p></div>
+  } @else {
+    <div class="profile-overview-summary">
+      <div><span class="eyebrow">{{ studentProfile ? 'STUDENT PROFILE' : 'TEACHER PROFILE' }}</span><h2>{{ profile.personalDetails.fullName }}</h2><p>Profile ID · {{ profile.profileId }} · Version {{ profile.version }}</p></div>
+      <span class="status-chip" [ngClass]="'status-' + profile.profileStatus.toLowerCase()">{{ profile.profileStatus }}</span>
+    </div>
+    @if (profile.rejectionReason) { <div class="notice notice-danger"><strong>Review note</strong><p>{{ profile.rejectionReason }}</p></div> }
+    <div class="profile-overview-grid">
+      <section class="panel-card profile-overview-card">
+        <h2>Personal details</h2>
+        <div class="detail-grid">
+          <div><small>Full name</small><strong>{{ display(profile.personalDetails.fullName) }}</strong></div>
+          <div><small>Email</small><strong>{{ display(profile.personalDetails.email) }}</strong></div>
+          <div><small>Phone number</small><strong>{{ display(profile.personalDetails.phoneNumber) }}</strong></div>
+          <div><small>Alternate phone</small><strong>{{ display(profile.personalDetails.alternatePhoneNumber) }}</strong></div>
+          <div class="span-two"><small>Address</small><strong>{{ display(profile.personalDetails.address) }}</strong></div>
+          @if (studentProfile; as student) {
+            <div><small>Profile for</small><strong>{{ display(student.personalDetails.profileFor) }}</strong></div>
+            <div><small>Guardian name</small><strong>{{ display(student.personalDetails.guardianName) }}</strong></div>
+            <div><small>Guardian phone</small><strong>{{ display(student.personalDetails.guardianPhoneNumber) }}</strong></div>
+          }
+        </div>
+      </section>
+      @if (studentProfile; as student) {
+        <section class="panel-card profile-overview-card">
+          <h2>Education</h2>
+          <div class="detail-grid">
+            <div><small>Education category</small><strong>{{ display(student.educationDetails.educationCategory) }}</strong></div>
+            <div><small>Education level</small><strong>{{ display(student.educationDetails.educationLevel) }}</strong></div>
+            <div><small>Class / grade</small><strong>{{ display(student.educationDetails.classGrade) }}</strong></div>
+            <div><small>Degree</small><strong>{{ display(student.educationDetails.degree) }}</strong></div>
+            <div><small>Branch</small><strong>{{ display(student.educationDetails.branch) }}</strong></div>
+            <div><small>Current year / semester</small><strong>{{ display(student.educationDetails.currentYearSemester) }}</strong></div>
+            <div><small>Preferred language</small><strong>{{ display(student.educationDetails.preferredLanguage) }}</strong></div>
+          </div>
+        </section>
+        <section class="panel-card profile-overview-card">
+          <h2>Learning needs</h2>
+          <div class="detail-grid">
+            <div><small>Category ID</small><strong>{{ display(student.learningNeeds.categoryId) }}</strong></div>
+            <div><small>Subject ID</small><strong>{{ display(student.learningNeeds.subcategoryId) }}</strong></div>
+            <div><small>Preferred learning mode</small><strong>{{ display(student.learningNeeds.preferredLearningMode) }}</strong></div>
+            <div class="span-two"><small>Learning support requested</small><strong>{{ display(student.learningNeeds.description) }}</strong></div>
+            <div class="span-two"><small>Job preparation interests</small><strong>{{ displayList(student.learningNeeds.jobPreparationInterests) }}</strong></div>
+            <div class="span-two"><small>Sports and activities</small><strong>{{ displayList(student.learningNeeds.sportsAndActivities) }}</strong></div>
+          </div>
+        </section>
+        <section class="panel-card profile-overview-card">
+          <h2>Availability</h2>
+          <div class="detail-grid">
+            <div><small>Preferred days</small><strong>{{ displayList(student.availability.preferredDays) }}</strong></div>
+            <div><small>Preferred session</small><strong>{{ display(student.availability.preferredSession) }}</strong></div>
+            <div><small>Available time</small><strong>{{ display(student.availability.startTime) }}–{{ display(student.availability.endTime) }}</strong></div>
+            <div><small>Learning mode</small><strong>{{ display(student.availability.learningMode) }}</strong></div>
+          </div>
+        </section>
+      } @else {
+        @if (teacherProfile; as teacher) {
+          <section class="panel-card profile-overview-card">
+            <h2>Education</h2>
+            <div class="detail-grid">
+              <div><small>Highest qualification</small><strong>{{ display(teacher.educationDetails.highestQualification) }}</strong></div>
+              <div><small>Specialization</small><strong>{{ display(teacher.educationDetails.specialization) }}</strong></div>
+              <div><small>Graduation year</small><strong>{{ display(teacher.educationDetails.graduationYear) }}</strong></div>
+            </div>
+          </section>
+          <section class="panel-card profile-overview-card">
+            <h2>Teaching expertise</h2>
+            <div class="detail-grid">
+              <div><small>Teaching mode</small><strong>{{ display(teacher.teachingExpertise.teachingMode) }}</strong></div>
+              @for (area of teacher.teachingExpertise.areas; track $index) {
+                <div class="profile-overview-area">
+                  <small>Teaching area {{ $index + 1 }}</small>
+                  <strong>{{ display(area.description) }}</strong>
+                  <span>Category ID: {{ display(area.categoryId) }} · Subject ID: {{ display(area.subcategoryId) }}</span>
+                  <span>Experience: {{ display(area.experienceYears) }} years · Classes / grades: {{ displayList(area.classGrades) }}</span>
+                  <span>Degree courses: {{ displayList(area.degreeCourses) }}</span>
+                  <span>Degree branches: {{ displayList(area.degreeBranches) }}</span>
+                </div>
+              }
+            </div>
+          </section>
+          <section class="panel-card profile-overview-card">
+            <h2>Availability</h2>
+            <div class="detail-grid">
+              <div><small>Available days</small><strong>{{ displayList(teacher.availability.availableDays) }}</strong></div>
+              <div><small>Available time</small><strong>{{ display(teacher.availability.startTime) }}–{{ display(teacher.availability.endTime) }}</strong></div>
+              <div><small>Teaching mode</small><strong>{{ display(teacher.availability.teachingMode) }}</strong></div>
+              @for (slot of teacher.availability.additionalTimeSlots; track $index) {
+                <div><small>Additional time slot {{ $index + 1 }}</small><strong>{{ display(slot.startTime) }}–{{ display(slot.endTime) }}</strong></div>
+              }
+            </div>
+          </section>
+        }
+      }
+    </div>
+  }
+</main>

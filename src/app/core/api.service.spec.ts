@@ -195,4 +195,20 @@ describe('ApiService', () => {
     });
     request.flush({ success: true, message: 'Teacher profile rejected.', data: {} });
   });
+
+  it('updates admin passwords using any one supported account identifier', () => {
+    const requests = [
+      { email: 'user@example.com', newPassword: 'NewPassword@123', confirmPassword: 'NewPassword@123' },
+      { userId: 'user-1', newPassword: 'NewPassword@123', confirmPassword: 'NewPassword@123' },
+      { profileId: 'profile-1', newPassword: 'NewPassword@123', confirmPassword: 'NewPassword@123' }
+    ];
+
+    for (const body of requests) {
+      api.updateAdminUserPassword(body).subscribe();
+      const request = http.expectOne(`${API_BASE_URL}/admin/users/password`);
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toEqual(body);
+      request.flush({ success: true, message: 'Password updated.', data: null });
+    }
+  });
 });
