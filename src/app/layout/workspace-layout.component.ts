@@ -1,30 +1,31 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet, ActivatedRoute } from '@angular/router';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Router, RouterOutlet, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { UserRole } from '../core/api.models';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
-import { WorkspaceLayoutStateService } from './workspace-layout-state.service';
+import { AsideComponent } from './aside.component';
+import { ApplicationState } from '../service/application.state';
 
 type AdminSection = 'pending' | 'teachers' | 'students' | 'announcements' | 'catalog' | 'password';
 
 @Component({
   selector: 'app-workspace-layout',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, ConfirmDialogComponent],
+  imports: [CommonModule, RouterOutlet, ConfirmDialogComponent, AsideComponent],
   templateUrl: './workspace-layout.component.html'
 })
-export class WorkspaceLayoutComponent implements OnInit {
+export class WorkspaceLayoutComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  readonly layoutState = inject(WorkspaceLayoutStateService);
+  readonly layoutState = inject(ApplicationState);
+  readonly sidebar = this.layoutState;
 
   readonly role: UserRole = this.auth.user()?.role ?? 'STUDENT';
   readonly isAdmin = this.role === 'ADMIN';
   readonly isStudent = this.role === 'STUDENT';
   readonly userName = this.auth.user()?.fullName ?? 'Member';
-  mobileNavOpen = false;
   showLogoutConfirm = false;
   adminSection: AdminSection = 'pending';
 
@@ -34,23 +35,23 @@ export class WorkspaceLayoutComponent implements OnInit {
     });
   }
 
-  initials(name: string): string {
-    return name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'VS';
+  ngOnDestroy(): void {
+    this.sidebar.resetSidebar();
   }
 
   openProfileOverview(): void {
     this.layoutState.closeApprovedProfileUpdateConfirmation();
-    this.mobileNavOpen = false;
+    this.sidebar.setMobileOpen(false);
     void this.router.navigate(['/profile']);
   }
 
   openWorkspaceSection(section: AdminSection): void {
-    this.mobileNavOpen = false;
+    this.sidebar.setMobileOpen(false);
     void this.router.navigate(['/workspace'], { queryParams: { section } });
   }
 
   requestLogout(): void {
-    this.mobileNavOpen = false;
+    this.sidebar.setMobileOpen(false);
     this.showLogoutConfirm = true;
   }
 

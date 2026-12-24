@@ -1,13 +1,14 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
+import { LayoutComponent } from './layout/layout.component';
 import { WhatsAppFloatComponent } from './shared/whatsapp-float.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, WhatsAppFloatComponent],
+  imports: [LayoutComponent, WhatsAppFloatComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

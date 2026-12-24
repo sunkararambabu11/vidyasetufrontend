@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { authenticatedGuard, roleGuard } from './core/auth.guards';
-import { WorkspaceLayoutComponent } from './features/workspace-layout.component';
 
 export const routes: Routes = [
   {
@@ -18,7 +17,7 @@ export const routes: Routes = [
       description: 'Sign in to your Edvanced Academics account.',
       robots: 'noindex, follow'
     },
-    loadComponent: () => import('./features/auth-page.component').then(module => module.AuthPageComponent)
+    loadComponent: () => import('./auth/sign-in.component').then(module => module.SignInComponent)
   },
   {
     path: 'register',
@@ -27,18 +26,19 @@ export const routes: Routes = [
       description: 'Create a student or teacher account on Edvanced Academics.',
       robots: 'noindex, follow'
     },
-    loadComponent: () => import('./features/auth-page.component').then(module => module.AuthPageComponent)
+    loadComponent: () => import('./auth/sign-up.component').then(module => module.SignUpComponent)
   },
   {
     path: 'profile/edit',
     canActivate: [authenticatedGuard, roleGuard],
-    data: { roles: ['STUDENT', 'TEACHER'], robots: 'noindex, nofollow' },
+    data: { roles: ['STUDENT', 'TEACHER'], robots: 'noindex, nofollow', hidePublicHeader: true },
     loadComponent: () => import('./features/profile-wizard.component').then(module => module.ProfileWizardComponent)
   },
   {
     path: '',
-    component: WorkspaceLayoutComponent,
+    loadComponent: () => import('./layout/workspace-layout.component').then(module => module.WorkspaceLayoutComponent),
     canActivate: [authenticatedGuard],
+    data: { hidePublicHeader: true },
     children: [
       {
         path: 'workspace',

@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { ApiService } from './api.service';
 import { LoginResponse, UserResponse } from './api.models';
-import { AuthState } from './auth.state';
+import { AuthState } from '../service/auth.state';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {

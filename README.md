@@ -2,7 +2,9 @@
 
 Angular 19 frontend for the Vidya Setu backend. The screens follow the supplied Tuitionly designs and use the backend's `/api/v1` contracts.
 
-The supplied logo is used as the browser icon. A light/dark theme toggle is available across public, authentication, and signed-in screens; the selected theme is stored locally. Auth and theme signals are kept in dedicated state files under `src/app/core/`.
+The supplied logo is used as the browser icon. A light/dark theme toggle is available across public, authentication, and signed-in screens; the selected theme is stored locally. Auth and application signals are kept in state files under `src/app/service/`.
+
+The public pages, authentication pages, profile editor, and workspace layout and pages are lazy-loaded when their routes are visited.
 
 ## Run locally
 

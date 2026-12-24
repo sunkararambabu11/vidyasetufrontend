@@ -38,14 +38,8 @@
                   <div><small>Phone number</small><strong>{{ accountPhoneNumber }}</strong></div>
                   <div><small>Role</small><strong>{{ accountProfile?.role ?? role }}</strong></div>
                 </div>
-                <div class="form-grid compact-grid">
-                  <label>Current password<span class="password-field"><input [(ngModel)]="currentPassword" [type]="currentPasswordVisible ? 'text' : 'password'" autocomplete="current-password"><app-password-visibility [visible]="currentPasswordVisible" (visibilityChange)="currentPasswordVisible = $event"></app-password-visibility></span></label>
-                  <label>New password<span class="password-field"><input [(ngModel)]="newPassword" [type]="newPasswordVisible ? 'text' : 'password'" minlength="8" autocomplete="new-password"><app-password-visibility [visible]="newPasswordVisible" (visibilityChange)="newPasswordVisible = $event"></app-password-visibility></span></label>
-                  <label>Confirm new password<span class="password-field"><input [(ngModel)]="confirmPassword" [type]="confirmPasswordVisible ? 'text' : 'password'" minlength="8" autocomplete="new-password"><app-password-visibility [visible]="confirmPasswordVisible" (visibilityChange)="confirmPasswordVisible = $event"></app-password-visibility></span></label>
-                </div>
                 @if (accountError) { <div class="alert alert-error" role="alert">{{ accountError }}</div> }
-                @if (accountMessage) { <div class="alert alert-success">{{ accountMessage }}</div> }
-                <div class="editor-actions"><button class="button button-outline" (click)="refreshSession()">Refresh session</button><button class="button button-primary" (click)="changePassword()" [disabled]="busy">Change password</button></div>
+                <app-change-password [busy]="busy" (refreshSession)="refreshSession()"></app-change-password>
                 <div class="account-panel-footer"><button class="button button-danger-light" (click)="requestLogout()">Logout</button></div>
               </section>
             }
@@ -223,30 +217,7 @@
             }
             @if (adminSection === 'password') {
               <div class="page-heading"><div><h1>Manage password</h1><p>{{ adminDescription }}</p></div></div>
-              <section class="panel-card admin-password-panel">
-                <div class="editor-heading"><div><h2>Update user password</h2><p>Select one way to identify the student or teacher account.</p></div></div>
-                <div class="form-grid compact-grid">
-                  <label>Find user by
-                    <select [ngModel]="adminPasswordIdentifier" (ngModelChange)="setAdminPasswordIdentifier($event)">
-                      <option value="email">Email</option>
-                      <option value="profileId">Profile ID</option>
-                      <option value="userId">User ID</option>
-                    </select>
-                  </label>
-                  @if (adminPasswordIdentifier === 'email') {
-                    <label>Email address<input [(ngModel)]="adminPasswordTarget" type="email" autocomplete="off" placeholder="user@example.com"></label>
-                  } @else if (adminPasswordIdentifier === 'profileId') {
-                    <label>Profile ID<input [(ngModel)]="adminPasswordTarget" autocomplete="off" placeholder="Enter profile ID"></label>
-                  } @else {
-                    <label>User ID<input [(ngModel)]="adminPasswordTarget" autocomplete="off" placeholder="Enter user ID"></label>
-                  }
-                  <label>New password<span class="password-field"><input [(ngModel)]="adminNewPassword" [type]="adminNewPasswordVisible ? 'text' : 'password'" minlength="8" autocomplete="new-password"><app-password-visibility [visible]="adminNewPasswordVisible" (visibilityChange)="adminNewPasswordVisible = $event"></app-password-visibility></span></label>
-                  <label>Confirm new password<span class="password-field"><input [(ngModel)]="adminConfirmPassword" [type]="adminConfirmPasswordVisible ? 'text' : 'password'" minlength="8" autocomplete="new-password"><app-password-visibility [visible]="adminConfirmPasswordVisible" (visibilityChange)="adminConfirmPasswordVisible = $event"></app-password-visibility></span></label>
-                </div>
-                @if (error) { <div class="alert alert-error" role="alert">{{ error }}</div> }
-                @if (adminPasswordMessage) { <div class="alert alert-success" role="status">{{ adminPasswordMessage }}</div> }
-                <div class="editor-actions"><button class="button button-primary" (click)="changeAdminUserPassword()" [disabled]="busy">{{ busy ? 'Updating…' : 'Update password' }}</button></div>
-              </section>
+              <app-admin-change-password></app-admin-change-password>
             }
             @if (adminSection === 'catalog') {
               <div class="page-heading"><div><h1>Learning catalog</h1><p>Manage categories and subjects used by student and teacher profiles.</p></div></div>
@@ -372,14 +343,8 @@
                   <div><small>Phone number</small><strong>{{ accountPhoneNumber }}</strong></div>
                   <div><small>Role</small><strong>{{ accountProfile?.role ?? role }}</strong></div>
                 </div>
-                <div class="form-grid compact-grid">
-                  <label>Current password<span class="password-field"><input [(ngModel)]="currentPassword" [type]="currentPasswordVisible ? 'text' : 'password'" autocomplete="current-password"><app-password-visibility [visible]="currentPasswordVisible" (visibilityChange)="currentPasswordVisible = $event"></app-password-visibility></span></label>
-                  <label>New password<span class="password-field"><input [(ngModel)]="newPassword" [type]="newPasswordVisible ? 'text' : 'password'" minlength="8" autocomplete="new-password"><app-password-visibility [visible]="newPasswordVisible" (visibilityChange)="newPasswordVisible = $event"></app-password-visibility></span></label>
-                  <label>Confirm new password<span class="password-field"><input [(ngModel)]="confirmPassword" [type]="confirmPasswordVisible ? 'text' : 'password'" minlength="8" autocomplete="new-password"><app-password-visibility [visible]="confirmPasswordVisible" (visibilityChange)="confirmPasswordVisible = $event"></app-password-visibility></span></label>
-                </div>
                 @if (accountError) { <div class="alert alert-error" role="alert">{{ accountError }}</div> }
-                @if (accountMessage) { <div class="alert alert-success">{{ accountMessage }}</div> }
-                <div class="editor-actions"><button class="button button-outline" (click)="refreshSession()">Refresh session</button><button class="button button-primary" (click)="changePassword()" [disabled]="busy">Change password</button></div>
+                <app-change-password [busy]="busy" (refreshSession)="refreshSession()"></app-change-password>
                 <div class="account-panel-footer"><button class="button button-danger-light" (click)="requestLogout()">Logout</button></div>
               </section>
             }

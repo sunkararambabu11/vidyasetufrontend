@@ -7,21 +7,18 @@ import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
 import {
-  isValidEmailAddress,
-  isValidPassword,
   isValidPhoneNumber,
-  passwordsMatch,
   toNationalPhoneNumber,
   withIndiaCountryCode
 } from '../core/validation.utils';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
-import { PasswordVisibilityComponent } from '../shared/password-visibility.component';
+import { AdminChangePasswordComponent } from '../auth/admin-change-password.component';
+import { ChangePasswordComponent } from '../auth/change-password.component';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
-import { WorkspaceLayoutStateService } from './workspace-layout-state.service';
+import { ApplicationState } from '../service/application.state';
 import {
   Announcement,
-  AdminUserPasswordRequest,
   Category,
   ProfileStatus,
   ProfileSummary,
@@ -36,7 +33,6 @@ import {
 
 type AdminSection = 'pending' | 'teachers' | 'students' | 'announcements' | 'catalog' | 'password';
 type ProfileType = 'students' | 'teachers';
-type AdminPasswordIdentifier = 'email' | 'profileId' | 'userId';
 
 interface AdminListItem {
   type: ProfileType;
@@ -48,7 +44,7 @@ interface AdminListItem {
 @Component({
   selector: 'app-workspace',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ConfirmDialogComponent, LoadingSkeletonComponent, PasswordVisibilityComponent, ThemeToggleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ConfirmDialogComponent, LoadingSkeletonComponent, AdminChangePasswordComponent, ChangePasswordComponent, ThemeToggleComponent],
   templateUrl: './workspace.component.html'
 })
 export class WorkspaceComponent implements OnInit {
@@ -56,7 +52,7 @@ export class WorkspaceComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly layoutState = inject(WorkspaceLayoutStateService);
+  private readonly layoutState = inject(ApplicationState);
 
   readonly role: UserRole = this.auth.user()?.role ?? 'STUDENT';
   readonly isAdmin = this.role === 'ADMIN';
@@ -70,7 +66,6 @@ export class WorkspaceComponent implements OnInit {
   accountProfile: UserResponse | null = null;
   accountProfileLoading = false;
   accountError = '';
-  accountMessage = '';
   loading = false;
   busy = false;
   error = '';
@@ -79,19 +74,6 @@ export class WorkspaceComponent implements OnInit {
   showLogoutConfirm = false;
   statusMenuOpen = false;
   announcementsLoading = false;
-  currentPassword = '';
-  newPassword = '';
-  confirmPassword = '';
-  currentPasswordVisible = false;
-  newPasswordVisible = false;
-  confirmPasswordVisible = false;
-  adminPasswordIdentifier: AdminPasswordIdentifier = 'email';
-  adminPasswordTarget = '';
-  adminNewPassword = '';
-  adminConfirmPassword = '';
-  adminNewPasswordVisible = false;
-  adminConfirmPasswordVisible = false;
-  adminPasswordMessage = '';
 
   adminSection: AdminSection = 'pending';
   readonly adminStatuses: ProfileStatus[] = ['PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'DRAFT'];
@@ -239,7 +221,6 @@ export class WorkspaceComponent implements OnInit {
   openAccountSettings(): void {
     this.showProfileCard = false;
     this.showAccount = !this.showAccount;
-    this.accountMessage = '';
     if (!this.showAccount) return;
     this.loadAccountProfile();
   }
@@ -280,52 +261,6 @@ export class WorkspaceComponent implements OnInit {
     return value === 'teachers' || value === 'students' || value === 'announcements' || value === 'catalog' || value === 'password'
       ? value
       : 'pending';
-  }
-
-  setAdminPasswordIdentifier(identifier: AdminPasswordIdentifier): void {
-    this.adminPasswordIdentifier = identifier;
-    this.adminPasswordTarget = '';
-    this.error = '';
-    this.adminPasswordMessage = '';
-  }
-
-  changeAdminUserPassword(): void {
-    this.error = '';
-    this.adminPasswordMessage = '';
-    const target = this.adminPasswordTarget.trim();
-    if (!this.isAdmin) return;
-    if (!target) {
-      this.error = `Enter the user's ${this.adminPasswordIdentifier === 'profileId' ? 'profile ID' : this.adminPasswordIdentifier === 'userId' ? 'user ID' : 'email'}.`;
-      return;
-    }
-    if (this.adminPasswordIdentifier === 'email' && !isValidEmailAddress(target)) {
-      this.error = 'Enter a valid .com email address.';
-      return;
-    }
-    if (!isValidPassword(this.adminNewPassword) || !passwordsMatch(this.adminNewPassword, this.adminConfirmPassword)) {
-      this.error = 'Enter a matching password of at least 8 characters.';
-      return;
-    }
-
-    const credentials = {
-      newPassword: this.adminNewPassword,
-      confirmPassword: this.adminConfirmPassword
-    };
-    let request: AdminUserPasswordRequest;
-    if (this.adminPasswordIdentifier === 'email') request = { ...credentials, email: target };
-    else if (this.adminPasswordIdentifier === 'profileId') request = { ...credentials, profileId: target };
-    else request = { ...credentials, userId: target };
-
-    this.busy = true;
-    this.api.updateAdminUserPassword(request).subscribe({
-      next: () => {
-        this.busy = false;
-        this.adminNewPassword = '';
-        this.adminConfirmPassword = '';
-        this.adminPasswordMessage = 'Password updated successfully.';
-      },
-      error: err => { this.error = errorMessage(err); this.busy = false; }
-    });
   }
 
   setAdminStatus(status: ProfileStatus): void {
@@ -832,25 +767,6 @@ export class WorkspaceComponent implements OnInit {
     this.api.setSubcategoryStatus(subcategory.id, !subcategory.active).subscribe({
       next: () => { if (this.selectedCategory) this.selectCategory(this.selectedCategory); },
       error: err => this.error = errorMessage(err)
-    });
-  }
-
-  changePassword(): void {
-    this.error = '';
-    if (!this.currentPassword || !isValidPassword(this.newPassword) || !passwordsMatch(this.newPassword, this.confirmPassword)) {
-      this.error = 'Enter your current password and a matching new password of at least 8 characters.';
-      return;
-    }
-    this.busy = true;
-    this.api.resetPassword(this.currentPassword, this.newPassword, this.confirmPassword).subscribe({
-      next: () => {
-        this.busy = false;
-        this.currentPassword = '';
-        this.newPassword = '';
-        this.confirmPassword = '';
-        this.accountMessage = 'Your password has been updated.';
-      },
-      error: err => { this.error = errorMessage(err); this.busy = false; }
     });
   }
 

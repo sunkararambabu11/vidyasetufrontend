@@ -1,0 +1,9 @@
+<div class="app-layout">
+  @if (state.showPublicHeader()) {
+    <header app-header class="public-header"></header>
+  }
+  <router-outlet></router-outlet>
+  @if (!state.isAuthenticated()) {
+    <footer app-footer class="public-footer"></footer>
+  }
+</div>

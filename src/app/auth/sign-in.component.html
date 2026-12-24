@@ -1,0 +1,36 @@
+<app-auth-shell>
+  <div class="auth-intro">
+    <span class="feature-icon auth-icon"> <img class="brand-cap" src="/tuitionly-mark.svg" alt=""></span>
+    <span class="eyebrow">WELCOME BACK</span>
+    <h1><br>Edvanced Academics</h1>
+    <p>Continue your learning journey.</p>
+  </div>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label>Email address<input formControlName="email" [class.input-invalid]="isInvalid(form.controls.email)" [attr.aria-invalid]="isInvalid(form.controls.email)" type="email" autocomplete="email" placeholder="name@example.com">
+      @if (isInvalid(form.controls.email)) {
+        @if (form.controls.email.hasError('required')) { <small class="field-error" role="alert">Enter your email address.</small> }
+        @else if (form.controls.email.hasError('maxlength')) { <small class="field-error" role="alert">Email address must be 254 characters or fewer.</small> }
+        @else if (form.controls.email.hasError('email')) { <small class="field-error" role="alert">Enter a valid email address with &#64; and a .com domain (e.g. name&#64;example.com).</small> }
+      }
+    </label>
+    <label>Password<span class="password-field"><input formControlName="password" [class.input-invalid]="isInvalid(form.controls.password)" [attr.aria-invalid]="isInvalid(form.controls.password)" [type]="passwordVisible ? 'text' : 'password'" autocomplete="current-password" placeholder="Enter your password"><app-password-visibility [visible]="passwordVisible" (visibilityChange)="passwordVisible = $event"></app-password-visibility></span>
+      @if (isInvalid(form.controls.password) && form.controls.password.hasError('required')) { <small class="field-error" role="alert">Enter your password.</small> }
+    </label>
+    <div class="forgot-note">Use the email and password associated with your account.
+      <button type="button" class="forgot-password-trigger" (click)="showForgotPassword = true">Forgot password?</button>
+    </div>
+    @if (error) { <div class="alert alert-error" role="alert">{{ error }}</div> }
+    @if (success) { <div class="alert alert-success" role="status">{{ success }}</div> }
+    <button class="button button-primary button-full" type="submit" [disabled]="busy">{{ busy ? 'Please wait…' : 'Sign in' }} <span aria-hidden="true">→</span></button>
+  </form>
+  @if (showForgotPassword) {
+    <div class="forgot-password-overlay" (click)="closeForgotPassword()">
+      <section class="forgot-password-dialog" role="dialog" aria-modal="true" aria-labelledby="forgot-password-title" (click)="$event.stopPropagation()">
+        <div class="panel-title-row"><div><h2 id="forgot-password-title">Need help signing in?</h2><p>Contact our support team to reset your password.</p></div><button type="button" class="icon-button" (click)="closeForgotPassword()" aria-label="Close forgot password dialog">×</button></div>
+        <a class="forgot-password-contact" [href]="'mailto:' + supportEmail + '?subject=Password%20reset%20support'"><strong>Email support</strong><span>{{ supportEmail }}</span></a>
+        <a class="forgot-password-contact" [href]="whatsappSupportUrl" target="_blank" rel="noopener noreferrer"><strong>Open WhatsApp</strong><span>Choose a recipient in WhatsApp to send your message.</span></a>
+      </section>
+    </div>
+  }
+  <p class="auth-switch">New to Edvanced Academics? <a routerLink="/register">Create an account</a></p>
+</app-auth-shell>

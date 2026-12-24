@@ -1,0 +1,46 @@
+<app-auth-shell>
+  <div class="auth-intro">
+    <span class="feature-icon auth-icon"> <img class="brand-cap" src="/tuitionly-mark.svg" alt=""></span>
+    <span class="eyebrow">START YOUR JOURNEY</span>
+    <h1>Create your account</h1>
+    <p>Join a learning community built around your goals.</p>
+  </div>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset class="role-options"><legend>I’m joining as</legend>
+      <label class="role-option" [class.selected]="form.controls.role.value === 'STUDENT'"><input type="radio" formControlName="role" value="STUDENT"><span>Student</span><small>Find a tutor</small></label>
+      <label class="role-option" [class.selected]="form.controls.role.value === 'TEACHER'"><input type="radio" formControlName="role" value="TEACHER"><span>Teacher</span><small>Share your expertise</small></label>
+    </fieldset>
+    <label>Full name<input formControlName="fullName" [class.input-invalid]="isInvalid(form.controls.fullName)" [attr.aria-invalid]="isInvalid(form.controls.fullName)" maxlength="120" autocomplete="name" placeholder="Your full name">
+      @if (isInvalid(form.controls.fullName)) {
+        @if (form.controls.fullName.hasError('required') || form.controls.fullName.hasError('nonWhitespace')) { <small class="field-error" role="alert">Enter your full name.</small> }
+        @else if (form.controls.fullName.hasError('maxlength')) { <small class="field-error" role="alert">Full name must be 120 characters or fewer.</small> }
+      }
+    </label>
+    <label>Phone number<span class="phone-input" [class.input-invalid]="isInvalid(form.controls.phoneNumber)"><span class="phone-prefix">+91</span><input formControlName="phoneNumber" [attr.aria-invalid]="isInvalid(form.controls.phoneNumber)" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit number"></span>
+      @if (isInvalid(form.controls.phoneNumber)) {
+        @if (form.controls.phoneNumber.hasError('required')) { <small class="field-error" role="alert">Enter your phone number.</small> }
+        @else { <small class="field-error" role="alert">Enter exactly 10 digits after +91.</small> }
+      }
+    </label>
+    <label>Email address<input formControlName="email" [class.input-invalid]="isInvalid(form.controls.email)" [attr.aria-invalid]="isInvalid(form.controls.email)" type="email" autocomplete="email" placeholder="name@example.com">
+      @if (isInvalid(form.controls.email)) {
+        @if (form.controls.email.hasError('required')) { <small class="field-error" role="alert">Enter your email address.</small> }
+        @else if (form.controls.email.hasError('maxlength')) { <small class="field-error" role="alert">Email address must be 254 characters or fewer.</small> }
+        @else if (form.controls.email.hasError('email')) { <small class="field-error" role="alert">Enter a valid email address with &#64; and a .com domain (e.g. name&#64;example.com).</small> }
+      }
+    </label>
+    <label>Password<span class="password-field"><input formControlName="password" [class.input-invalid]="isInvalid(form.controls.password)" [attr.aria-invalid]="isInvalid(form.controls.password)" [type]="passwordVisible ? 'text' : 'password'" autocomplete="new-password" placeholder="Enter your password"><app-password-visibility [visible]="passwordVisible" (visibilityChange)="passwordVisible = $event"></app-password-visibility></span>
+      @if (isInvalid(form.controls.password)) {
+        @if (form.controls.password.hasError('required')) { <small class="field-error" role="alert">Enter your password.</small> }
+        @else if (form.controls.password.hasError('minlength')) { <small class="field-error" role="alert">Password must be at least 8 characters.</small> }
+      }
+    </label>
+    <label>Confirm password<span class="password-field"><input formControlName="confirmPassword" [class.input-invalid]="isInvalid(form.controls.confirmPassword) || showPasswordMismatch()" [attr.aria-invalid]="isInvalid(form.controls.confirmPassword) || showPasswordMismatch()" [type]="confirmPasswordVisible ? 'text' : 'password'" autocomplete="new-password" placeholder="Re-enter your password"><app-password-visibility [visible]="confirmPasswordVisible" (visibilityChange)="confirmPasswordVisible = $event"></app-password-visibility></span>
+      @if (isInvalid(form.controls.confirmPassword) && form.controls.confirmPassword.hasError('required')) { <small class="field-error" role="alert">Confirm your password.</small> }
+      @else if (showPasswordMismatch()) { <small class="field-error" role="alert">Passwords do not match.</small> }
+    </label>
+    @if (error) { <div class="alert alert-error" role="alert">{{ error }}</div> }
+    <button class="button button-primary button-full" type="submit" [disabled]="busy">{{ busy ? 'Please wait…' : 'Create account' }} <span aria-hidden="true">→</span></button>
+  </form>
+  <p class="auth-switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+</app-auth-shell>

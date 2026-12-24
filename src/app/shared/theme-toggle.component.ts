@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ThemeState } from '../core/theme.state';
+import { ApplicationState } from '../service/application.state';
 
 @Component({
   selector: 'app-theme-toggle',
@@ -7,5 +7,5 @@ import { ThemeState } from '../core/theme.state';
   templateUrl: './theme-toggle.component.html'
 })
 export class ThemeToggleComponent {
-  readonly theme = inject(ThemeState);
+  readonly theme = inject(ApplicationState);
 }

@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { LoginResponse, UserRole } from './api.models';
+import { LoginResponse, UserRole } from '../core/api.models';
 
 const SESSION_KEY = 'vidya-setu.session';
 

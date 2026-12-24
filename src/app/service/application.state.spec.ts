@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ThemeState } from './theme.state';
+import { provideRouter } from '@angular/router';
+import { ApplicationState } from './application.state';
 
-describe('ThemeState', () => {
+describe('ApplicationState', () => {
   beforeEach(() => {
     localStorage.setItem('vidya-setu.theme', 'light');
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
   });
 
   afterEach(() => {
@@ -13,7 +14,7 @@ describe('ThemeState', () => {
   });
 
   it('toggles and persists the selected theme', () => {
-    const state = TestBed.inject(ThemeState);
+    const state = TestBed.inject(ApplicationState);
 
     state.toggle();
 

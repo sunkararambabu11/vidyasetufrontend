@@ -1,0 +1,36 @@
+<button
+  type="button"
+  class="desktop-nav-toggle"
+  (click)="sidebar.setDesktopCollapsed(!sidebar.desktopCollapsed())"
+  [attr.aria-expanded]="!sidebar.desktopCollapsed()"
+  aria-controls="workspace-side-nav"
+  [attr.aria-label]="sidebar.desktopCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+  [attr.title]="sidebar.desktopCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'">☰</button>
+<button
+  type="button"
+  class="mobile-nav-toggle"
+  (click)="sidebar.setMobileOpen(!sidebar.mobileOpen())"
+  [attr.aria-expanded]="sidebar.mobileOpen()"
+  aria-controls="workspace-side-nav"
+  [attr.aria-label]="sidebar.mobileOpen() ? 'Close menu' : 'Open menu'">{{ sidebar.mobileOpen() ? '×' : '☰' }}</button>
+<a class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
+<span class="workspace-tag">{{ isAdmin ? 'ADMIN WORKSPACE' : isStudent ? 'STUDENT SPACE' : 'TEACHER SPACE' }}</span>
+<nav id="workspace-side-nav" class="side-nav" aria-label="Workspace">
+  @if (isAdmin) {
+    <a routerLink="/workspace" [queryParams]="{ section: 'pending' }" [class.active]="adminSection === 'pending'" (click)="sidebar.setMobileOpen(false)"><span>◷</span> Pending review @if (layoutState.pendingCount() > 0) { <b class="nav-count">{{ layoutState.pendingCount() }}</b> }</a>
+    <a routerLink="/workspace" [queryParams]="{ section: 'teachers' }" [class.active]="adminSection === 'teachers'" (click)="sidebar.setMobileOpen(false)"><span>♙</span> Teachers</a>
+    <a routerLink="/workspace" [queryParams]="{ section: 'students' }" [class.active]="adminSection === 'students'" (click)="sidebar.setMobileOpen(false)"><span>♧</span> Students</a>
+    <a routerLink="/workspace" [queryParams]="{ section: 'announcements' }" [class.active]="adminSection === 'announcements'" (click)="sidebar.setMobileOpen(false)"><span>▤</span> Announcements</a>
+    <a routerLink="/workspace" [queryParams]="{ section: 'catalog' }" [class.active]="adminSection === 'catalog'" (click)="sidebar.setMobileOpen(false)"><span>▦</span> Learning catalog</a>
+    <a routerLink="/workspace" [queryParams]="{ section: 'password' }" [class.active]="adminSection === 'password'" (click)="sidebar.setMobileOpen(false)"><span>⚿</span> Manage password</a>
+  } @else {
+    <a routerLink="/workspace" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="sidebar.setMobileOpen(false)"><span>⌂</span> Dashboard</a>
+    <a routerLink="/teachers" routerLinkActive="active" (click)="sidebar.setMobileOpen(false)"><span>{{ isStudent ? '♙' : '♧' }}</span> {{ isStudent ? 'Find teachers' : 'Teacher directory' }}</a>
+    <button type="button" class="profile-overview-nav" (click)="profileOverview.emit()"><span>▤</span> My profile</button>
+  }
+</nav>
+<div class="sidebar-user">
+  <span class="user-avatar">{{ isAdmin ? 'AD' : initials(userName) }}</span>
+  <div><strong>{{ userName }}</strong><small>{{ isAdmin ? 'Administrator' : isStudent ? 'Student' : 'Teacher' }}</small></div>
+  <button class="logout-button" (click)="logout.emit()">Logout</button>
+</div>

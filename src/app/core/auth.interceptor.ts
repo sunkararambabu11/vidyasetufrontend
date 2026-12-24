@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { Observable, catchError, finalize, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { API_BASE_URL } from './api.config';
 import { ApiService } from './api.service';
-import { AuthState } from './auth.state';
+import { AuthState } from '../service/auth.state';
 import { LoginResponse } from './api.models';
 
 let refreshRequest$: Observable<LoginResponse> | null = null;

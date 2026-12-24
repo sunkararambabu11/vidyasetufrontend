@@ -4,13 +4,17 @@ import { ApiService } from '../core/api.service';
 import { Announcement, StudentProfile } from '../core/api.models';
 import { AuthService } from '../core/auth.service';
 import { WorkspaceComponent } from './workspace.component';
-import { WorkspaceLayoutComponent } from './workspace-layout.component';
-import { WorkspaceLayoutStateService } from './workspace-layout-state.service';
+import { WorkspaceLayoutComponent } from '../layout/workspace-layout.component';
+import { ApplicationState } from '../service/application.state';
 import { of } from 'rxjs';
 
 describe('WorkspaceComponent', () => {
   let auth: { user: jasmine.Spy; logout: jasmine.Spy };
-  let router: { navigate: jasmine.Spy };
+  let router: {
+    navigate: jasmine.Spy;
+    events: ReturnType<typeof of>;
+    routerState: { snapshot: { root: { data: object; firstChild: null } } };
+  };
   let api: {
     deleteAnnouncement: jasmine.Spy;
     getAnnouncements: jasmine.Spy;
@@ -26,7 +30,11 @@ describe('WorkspaceComponent', () => {
       }),
       logout: jasmine.createSpy('logout')
     };
-    router = { navigate: jasmine.createSpy('navigate') };
+    router = {
+      navigate: jasmine.createSpy('navigate'),
+      events: of(),
+      routerState: { snapshot: { root: { data: {}, firstChild: null } } }
+    };
     api = {
       deleteAnnouncement: jasmine.createSpy('deleteAnnouncement').and.returnValue(of(undefined)),
       getAnnouncements: jasmine.createSpy('getAnnouncements').and.returnValue(of([])),
@@ -100,44 +108,6 @@ describe('WorkspaceComponent', () => {
     expect(component.announcementToDelete).toBeNull();
   });
 
-  it('defaults admin password management to email and sends only the selected identifier', () => {
-    auth.user.and.returnValue({
-      fullName: 'Test Admin',
-      email: 'admin@example.com',
-      role: 'ADMIN'
-    });
-    const component = TestBed.createComponent(WorkspaceComponent).componentInstance;
-
-    expect(component.adminPasswordIdentifier).toBe('email');
-    component.adminPasswordTarget = 'user@example.com';
-    component.adminNewPassword = 'NewPassword@123';
-    component.adminConfirmPassword = 'NewPassword@123';
-    component.changeAdminUserPassword();
-    expect(api.updateAdminUserPassword).toHaveBeenCalledWith({
-      email: 'user@example.com',
-      newPassword: 'NewPassword@123',
-      confirmPassword: 'NewPassword@123'
-    });
-
-    component.adminPasswordIdentifier = 'userId';
-    component.adminPasswordTarget = 'user-1';
-    component.changeAdminUserPassword();
-    expect(api.updateAdminUserPassword).toHaveBeenCalledWith({
-      userId: 'user-1',
-      newPassword: 'NewPassword@123',
-      confirmPassword: 'NewPassword@123'
-    });
-
-    component.adminPasswordIdentifier = 'profileId';
-    component.adminPasswordTarget = 'profile-1';
-    component.changeAdminUserPassword();
-    expect(api.updateAdminUserPassword).toHaveBeenCalledWith({
-      profileId: 'profile-1',
-      newPassword: 'NewPassword@123',
-      confirmPassword: 'NewPassword@123'
-    });
-  });
-
   it('opens the shared confirmation before editing an approved profile', () => {
     const component = TestBed.createComponent(WorkspaceComponent).componentInstance;
     component.profile = {
@@ -182,7 +152,7 @@ describe('WorkspaceComponent', () => {
     } satisfies StudentProfile;
 
     component.openProfileEditor();
-    const layoutState = TestBed.inject(WorkspaceLayoutStateService);
+    const layoutState = TestBed.inject(ApplicationState);
     expect(layoutState.approvedProfileUpdateConfirmationOpen()).toBeTrue();
     expect(router.navigate).not.toHaveBeenCalled();
 
@@ -191,7 +161,7 @@ describe('WorkspaceComponent', () => {
   });
 
   it('opens the read-only overview and closes the shared update prompt', () => {
-    const layoutState = TestBed.inject(WorkspaceLayoutStateService);
+    const layoutState = TestBed.inject(ApplicationState);
     layoutState.openApprovedProfileUpdateConfirmation();
     const component = TestBed.createComponent(WorkspaceLayoutComponent).componentInstance;
 

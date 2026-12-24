@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { API_BASE_URL } from './api.config';
 import { ApiService } from './api.service';
-import { AuthState } from './auth.state';
+import { AuthState } from '../service/auth.state';
 import { authInterceptor } from './auth.interceptor';
 
 describe('authInterceptor', () => {

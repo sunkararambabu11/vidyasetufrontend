@@ -1,0 +1,36 @@
+<div class="workspace-shell">
+  <aside
+    app-aside
+    class="user-sidebar"
+    [class.admin-sidebar]="isAdmin"
+    [class.mobile-nav-open]="sidebar.mobileOpen()"
+    [class.desktop-nav-collapsed]="sidebar.desktopCollapsed()"
+    [class.profile-overview-nav-available]="layoutState.approvedProfileUpdateConfirmationOpen()"
+    [isAdmin]="isAdmin"
+    [isStudent]="isStudent"
+    [userName]="userName"
+    [adminSection]="adminSection"
+    (profileOverview)="openProfileOverview()"
+    (logout)="requestLogout()"></aside>
+  @if (sidebar.mobileOpen()) { <button type="button" class="mobile-nav-backdrop" (click)="sidebar.setMobileOpen(false)" aria-label="Close navigation menu"></button> }
+  <router-outlet></router-outlet>
+</div>
+@if (showLogoutConfirm) {
+  <app-confirm-dialog
+    title="Do you really want to log out?"
+    message="You will need to log in again to access your workspace."
+    confirmLabel="Yes, log out"
+    (confirmed)="confirmLogout()"
+    (cancelled)="cancelLogout()">
+  </app-confirm-dialog>
+}
+@if (layoutState.approvedProfileUpdateConfirmationOpen()) {
+  <app-confirm-dialog
+    title="Update your approved profile?"
+    message="Your profile is approved. If you proceed and make changes, you will need to submit them for admin review again. Cancel now to leave your approved profile unchanged."
+    confirmLabel="Proceed to update"
+    cancelLabel="Cancel"
+    (confirmed)="proceedWithApprovedProfileUpdate()"
+    (cancelled)="cancelApprovedProfileUpdate()">
+  </app-confirm-dialog>
+}
