@@ -48,6 +48,8 @@ h3 { font-size: 16px; }
 p { color: var(--muted); line-height: 1.65; }
 
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: 23px; font-weight: 800; letter-spacing: -.06em; white-space: nowrap; }
+.brand-accent { color: #c94d00; }
+html[data-theme='dark'] .brand-accent { color: #ff9a4a; }
 .brand-cap { position: relative; display: inline-block; width: 42px; height: 30px; flex: 0 0 auto; object-fit: contain; color: var(--purple); font-size: 0; line-height: 1; }
 .brand-cap::before { position: absolute; top: 2px; left: 4px; width: 21px; height: 21px; border-radius: 2px; background: var(--purple); content: ''; transform: rotate(45deg) scaleY(.55); }
 .brand-cap::after { position: absolute; top: 16px; left: 9px; width: 12px; height: 8px; border-bottom: 3px solid var(--purple); border-left: 3px solid var(--purple); content: ''; transform: skewY(-20deg); }
@@ -522,6 +524,9 @@ app-auth-shell, .auth-layout { flex: 1; }
 }
 
 @media (min-width: 821px) {
+  .admin-sidebar > .brand, .user-sidebar > .brand { min-height: 36px; gap: 4px; margin: 0 42px 40px 0; font-size: 15px; }
+  .admin-sidebar .brand-cap, .user-sidebar .brand-cap { width: 28px; }
+  .user-sidebar > .desktop-nav-toggle, .user-sidebar.profile-overview-nav-available > .desktop-nav-toggle { position: absolute; top: 20px; right: 16px; margin: 0; }
   .user-sidebar.desktop-nav-collapsed { width: 68px; flex-basis: 68px; align-items: center; padding: 20px 16px; }
   .user-sidebar.desktop-nav-collapsed > :not(.desktop-nav-toggle) { display: none; }
   .user-sidebar.desktop-nav-collapsed > .desktop-nav-toggle { align-self: center; }
