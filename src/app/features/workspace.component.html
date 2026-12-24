@@ -1,7 +1,7 @@
 
     @if (isAdmin) {
       <div class="workspace-main">
-          <header class="workspace-topbar"><span>Workspace / {{ adminTitle }}</span><div><app-theme-toggle></app-theme-toggle><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">{{ initials(userName) }}</button>
+          <header class="workspace-topbar"><span>Workspace / {{ adminTitle }}</span><div><app-theme-toggle></app-theme-toggle><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">@if (accountProfileLoading) { <span class="button-spinner" aria-hidden="true"></span><span class="visually-hidden" role="status">Loading profile</span> } @else { {{ initials(userName) }} }</button>
             @if (showProfileCard) {
               <div id="account-profile-card" class="account-popover" role="dialog" aria-label="Profile details">
                 <div class="account-popover-heading">
@@ -39,7 +39,7 @@
                   <div><small>Role</small><strong>{{ accountProfile?.role ?? role }}</strong></div>
                 </div>
                 @if (accountError) { <div class="alert alert-error" role="alert">{{ accountError }}</div> }
-                <app-change-password [busy]="busy" (refreshSession)="refreshSession()"></app-change-password>
+                <app-change-password [busy]="busy" [refreshing]="sessionRefreshing" (refreshSession)="refreshSession()"></app-change-password>
                 <div class="account-panel-footer"><button class="button button-danger-light" (click)="requestLogout()">Logout</button></div>
               </section>
             }
@@ -60,26 +60,26 @@
                     </div>
                   }
                 </div>
-                <button class="button button-outline" (click)="loadAdminProfiles()">↻ Refresh</button>
+                <button class="button button-outline" (click)="loadAdminProfiles()" [disabled]="loading">@if (loading) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Loading…</span> } @else { ↻ Refresh }</button>
               </div>
               @if (error) { <div class="alert alert-error">{{ error }}</div> }
               @if (loading) { <app-loading-skeleton variant="review"></app-loading-skeleton> }
               @else {
                 <div class="admin-review-layout">
                   @if (selectedItem && selectedProfile) {
-                    <button type="button" class="profile-detail-backdrop" (click)="closeAdminDetail()" aria-label="Close profile details"></button>
+                    <button type="button" class="profile-detail-backdrop" (click)="closeAdminDetail()" [disabled]="busy" aria-label="Close profile details"></button>
                   }
                   <section class="profile-list-card">
                     <div class="list-card-heading"><strong>{{ filteredAdminItems.length }} profiles</strong></div>
                     <div class="profile-card-grid">
                       @for (item of filteredAdminItems; track item.summary.profileId) {
-                        <button type="button" class="profile-list-row profile-summary-card" [class.selected]="selectedItem?.summary?.profileId === item.summary.profileId" (click)="selectAdminProfile(item)" [disabled]="busy" [attr.aria-label]="'View ' + (item.displayName || (item.type === 'students' ? 'student' : 'teacher')) + ' profile details'">
+                        <button type="button" class="profile-list-row profile-summary-card" [class.selected]="selectedItem?.summary?.profileId === item.summary.profileId" (click)="selectAdminProfile(item)" [disabled]="busy || !!profileLoadingId" [attr.aria-label]="'View ' + (item.displayName || (item.type === 'students' ? 'student' : 'teacher')) + ' profile details'">
                           <span class="profile-card-avatar" aria-hidden="true">{{ initials(item.displayName ?? (item.type === 'students' ? 'Student' : 'Teacher')) }}</span>
                           <span class="profile-card-type">{{ item.type === 'students' ? 'Student' : 'Teacher' }} profile</span>
                           <strong class="profile-card-name">{{ item.displayName || 'Profile ' + item.summary.profileId.slice(0, 8) }}</strong>
                           <span class="status-chip" [ngClass]="'status-' + item.summary.profileStatus.toLowerCase()">{{ item.summary.profileStatus }}</span>
                           <span class="profile-card-id">Profile · {{ item.summary.profileId.slice(0, 8) }}…</span>
-                          <span class="profile-card-open">View details <span aria-hidden="true">→</span></span>
+                          <span class="profile-card-open">@if (profileLoadingId === item.summary.profileId) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Loading…</span> } @else { View details <span aria-hidden="true">→</span> }</span>
                         </button>
                       } @empty {
                         <div class="empty-state profile-grid-empty"><span class="feature-icon">✓</span><h3>No matching profiles</h3><p>Try another status or check back later.</p></div>
@@ -94,7 +94,7 @@
                           <span class="user-avatar large-avatar">{{ initials(selectedProfile.personalDetails.fullName) }}</span>
                           <div><h2>{{ selectedProfile.personalDetails.fullName }}</h2><p>{{ selectedItem.type === 'students' ? 'Student' : 'Teacher' }} profile · {{ selectedProfile.profileId }}</p></div>
                           <span class="status-chip" [ngClass]="'status-' + selectedProfile.profileStatus.toLowerCase()">{{ selectedProfile.profileStatus }}</span>
-                          <button type="button" class="icon-button profile-detail-close" (click)="closeAdminDetail()" aria-label="Close profile details">×</button>
+                          <button type="button" class="icon-button profile-detail-close" (click)="closeAdminDetail()" [disabled]="busy" aria-label="Close profile details">×</button>
                         </div>
                         <div class="detail-section">
                           <h3>Profile information</h3>
@@ -154,29 +154,29 @@
                           <label class="admin-label">Rejection reason (required to reject)<textarea [(ngModel)]="rejectionReason" maxlength="1000" rows="2" placeholder="Describe what needs to be corrected"></textarea></label>
                         }
                         <div class="detail-actions">
-                          <button class="button button-outline" (click)="startEditing()">Edit profile</button>
+                          <button class="button button-outline" (click)="startEditing()" [disabled]="busy">Edit profile</button>
                           @if (selectedProfile.profileStatus === 'DRAFT') {
                             @if (selectedItem.type === 'students') {
-                              <button class="button button-outline" (click)="submitStudentForReview()" [disabled]="busy">{{ busy ? 'Submitting…' : 'Submit for review' }}</button>
+                              <button class="button button-outline" (click)="submitStudentForReview()" [disabled]="busy">@if (busy && activeAdminAction === 'submit') { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Submitting…</span> } @else { Submit for review }</button>
                             } @else {
-                              <button class="button button-outline" (click)="submitTeacherForReview()" [disabled]="busy">{{ busy ? 'Submitting…' : 'Submit for review' }}</button>
+                              <button class="button button-outline" (click)="submitTeacherForReview()" [disabled]="busy">@if (busy && activeAdminAction === 'submit') { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Submitting…</span> } @else { Submit for review }</button>
                             }
                           }
                           @if (selectedProfile.profileStatus === 'PENDING' || selectedProfile.profileStatus === 'UNDER_REVIEW' || selectedProfile.profileStatus === 'DRAFT') {
-                            <button class="button button-primary" (click)="reviewSelected('APPROVE')" [disabled]="busy || adminReviewNeedsRefresh">Approve</button>
-                            <button class="button button-danger" (click)="reviewSelected('REJECT')" [disabled]="busy || adminReviewNeedsRefresh || !rejectionReason.trim()">Reject</button>
+                            <button class="button button-primary" (click)="reviewSelected('APPROVE')" [disabled]="busy || adminReviewNeedsRefresh">@if (busy && activeAdminAction === 'approve') { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Approving…</span> } @else { Approve }</button>
+                            <button class="button button-danger" (click)="reviewSelected('REJECT')" [disabled]="busy || adminReviewNeedsRefresh || !rejectionReason.trim()">@if (busy && activeAdminAction === 'reject') { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Rejecting…</span> } @else { Reject }</button>
                           }
-                          <button class="button button-danger-light" (click)="showDeleteConfirm = true">Delete profile</button>
+                          <button class="button button-danger-light" (click)="showDeleteConfirm = true" [disabled]="busy">Delete profile</button>
                         </div>
                         @if (showDeleteConfirm) {
                           <div class="confirm-overlay">
                             <div class="confirm-dialog"><span class="confirm-icon">!</span><h2>Delete this profile?</h2><p>This permanently deletes the selected profile and its revision history. The user account remains.</p>
-                              <div class="dialog-actions"><button class="button button-outline" (click)="showDeleteConfirm = false">Cancel</button><button class="button button-danger" (click)="deleteSelected()">Delete permanently</button></div>
+                              <div class="dialog-actions"><button class="button button-outline" (click)="showDeleteConfirm = false" [disabled]="busy">Cancel</button><button class="button button-danger" (click)="deleteSelected()" [disabled]="busy">@if (busy && activeAdminAction === 'delete') { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Deleting…</span> } @else { Delete permanently }</button></div>
                             </div>
                           </div>
                         }
                       } @else {
-                        <div class="editor-heading"><div><h2>Edit profile</h2><p>Save a new draft revision for admin review.</p></div><button class="icon-button" (click)="editMode = false" aria-label="Close">×</button></div>
+                        <div class="editor-heading"><div><h2>Edit profile</h2><p>Save a new draft revision for admin review.</p></div><button class="icon-button" (click)="editMode = false" [disabled]="busy" aria-label="Close">×</button></div>
                         <div class="form-grid compact-grid">
                           <label>Full name<input [(ngModel)]="editor.fullName" maxlength="120"></label>
                           <label>Email<input [(ngModel)]="editor.email" type="email" maxlength="254"></label>
@@ -187,7 +187,7 @@
                             <label>Specialization<input [(ngModel)]="editor.specialization" maxlength="160"></label>
                           }
                         </div>
-                        <div class="editor-actions"><button class="button button-outline" (click)="editMode = false">Cancel</button><button class="button button-primary" (click)="saveAdminProfile()" [disabled]="busy">{{ busy ? 'Saving…' : 'Save changes' }}</button></div>
+                        <div class="editor-actions"><button class="button button-outline" (click)="editMode = false" [disabled]="busy">Cancel</button><button class="button button-primary" (click)="saveAdminProfile()" [disabled]="busy">@if (busy) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Saving…</span> } @else { Save changes }</button></div>
                       }
                     } @else {
                       <div class="empty-state detail-empty"><span class="feature-icon">⌕</span><h3>Select a profile</h3><p>Choose an entry to review profile information and take action.</p></div>
@@ -203,9 +203,9 @@
                   <div class="editor-heading"><h2>{{ editingAnnouncementId ? 'Edit announcement' : 'Create announcement' }}</h2>@if (editingAnnouncementId) { <button type="button" class="icon-button" (click)="resetAnnouncementForm()" aria-label="Cancel editing announcement">×</button> }</div>
                   <label class="admin-label">Announcement text<textarea [(ngModel)]="announcementDraft" rows="6" maxlength="5000" placeholder="Write an update for all dashboards…"></textarea></label>
                   @if (error) { <div class="alert alert-error">{{ error }}</div> }
-                  <div class="editor-actions"><button class="button button-outline" (click)="resetAnnouncementForm()">{{ editingAnnouncementId ? 'Cancel' : 'Clear' }}</button><button class="button button-primary" [disabled]="busy || !announcementDraft.trim()" (click)="saveAnnouncement()">{{ busy ? 'Saving…' : (editingAnnouncementId ? 'Save changes' : 'Publish announcement') }}</button></div>
+                  <div class="editor-actions"><button class="button button-outline" (click)="resetAnnouncementForm()">{{ editingAnnouncementId ? 'Cancel' : 'Clear' }}</button><button class="button button-primary" [disabled]="busy || !announcementDraft.trim()" (click)="saveAnnouncement()">@if (busy) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Saving…</span> } @else { {{ editingAnnouncementId ? 'Save changes' : 'Publish announcement' }} }</button></div>
                 </section>
-                <section class="panel-card"><div class="list-card-heading"><h2>Recent posts</h2><button class="text-link" (click)="loadAnnouncements()">Refresh</button></div>
+                <section class="panel-card"><div class="list-card-heading"><h2>Recent posts</h2><button class="text-link" (click)="loadAnnouncements()" [disabled]="announcementsLoading">@if (announcementsLoading) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Loading…</span> } @else { Refresh }</button></div>
                   @if (announcementsLoading) { <app-loading-skeleton variant="announcements"></app-loading-skeleton> }
                   @else {
                     @for (announcement of announcementsAdmin; track announcement.announcementId) {
@@ -223,12 +223,12 @@
               <div class="page-heading"><div><h1>Learning catalog</h1><p>Manage categories and subjects used by student and teacher profiles.</p></div></div>
               <div class="two-column-panel catalog-panel">
                 <section class="panel-card">
-                  <div class="list-card-heading"><h2>Categories</h2><button class="text-link" (click)="loadCatalog()">Refresh</button></div>
+                  <div class="list-card-heading"><h2>Categories</h2><button class="text-link" (click)="loadCatalog()" [disabled]="catalogLoading">@if (catalogLoading) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Loading…</span> } @else { Refresh }</button></div>
                   @for (category of categories; track category.id) {
                     <div class="catalog-row" [class.selected]="selectedCategory?.id === category.id">
-                      <button class="catalog-name" (click)="selectCategory(category)"><strong>{{ category.name }}</strong><small>{{ category.code }} · {{ category.active ? 'Active' : 'Inactive' }}</small></button>
+                      <button class="catalog-name" (click)="selectCategory(category)" [disabled]="!!categoryLoadingId"><strong>{{ category.name }}</strong><small>{{ category.code }} · {{ category.active ? 'Active' : 'Inactive' }}</small>@if (categoryLoadingId === category.id) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Loading…</span> }</button>
                       <button class="action-button action-button-edit" (click)="editCategory(category)">Edit</button>
-                      <button class="action-button" [class.action-button-deactivate]="category.active" [class.action-button-activate]="!category.active" (click)="toggleCategory(category)">{{ category.active ? 'Deactivate' : 'Activate' }}</button>
+                      <button class="action-button" [class.action-button-deactivate]="category.active" [class.action-button-activate]="!category.active" (click)="toggleCategory(category)" [disabled]="!!categoryToggleId">@if (categoryToggleId === category.id) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Updating…</span> } @else { {{ category.active ? 'Deactivate' : 'Activate' }} }</button>
                     </div>
                   }
                   <h3>{{ editingCategoryId ? 'Edit category' : 'Add category' }}</h3>
@@ -236,7 +236,7 @@
                     <label>Code<input [(ngModel)]="categoryDraft.code" maxlength="50"></label><label>Name<input [(ngModel)]="categoryDraft.name" maxlength="120"></label>
                     <label class="span-two">Description<input [(ngModel)]="categoryDraft.description" maxlength="1000"></label>
                   </div>
-                  <button class="button button-primary top-gap" (click)="saveCategory()" [disabled]="busy || !categoryDraft.code.trim() || !categoryDraft.name.trim()">{{ editingCategoryId ? 'Save category' : 'Add category' }}</button>
+                  <button class="button button-primary top-gap" (click)="saveCategory()" [disabled]="busy || !categoryDraft.code.trim() || !categoryDraft.name.trim()">@if (busy && activeAdminAction === 'category') { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Saving…</span> } @else { {{ editingCategoryId ? 'Save category' : 'Add category' }} }</button>
                 </section>
                 <section class="panel-card">
                   <div class="list-card-heading"><h2>{{ selectedCategory ? selectedCategory.name + ' subjects' : 'Subjects' }}</h2></div>
@@ -246,7 +246,7 @@
                       <div class="catalog-row">
                         <button class="catalog-name" (click)="editSubcategory(subcategory)"><strong>{{ subcategory.name }}</strong><small>{{ subcategory.code }} · {{ subcategory.active ? 'Active' : 'Inactive' }}</small></button>
                         <button class="action-button action-button-edit" (click)="editSubcategory(subcategory)">Edit</button>
-                        <button class="action-button" [class.action-button-deactivate]="subcategory.active" [class.action-button-activate]="!subcategory.active" (click)="toggleSubcategory(subcategory)">{{ subcategory.active ? 'Deactivate' : 'Activate' }}</button>
+                        <button class="action-button" [class.action-button-deactivate]="subcategory.active" [class.action-button-activate]="!subcategory.active" (click)="toggleSubcategory(subcategory)" [disabled]="!!subcategoryToggleId">@if (subcategoryToggleId === subcategory.id) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Updating…</span> } @else { {{ subcategory.active ? 'Deactivate' : 'Activate' }} }</button>
                       </div>
                     }
                     <h3>{{ editingSubcategoryId ? 'Edit subject' : 'Add subject' }}</h3>
@@ -254,7 +254,7 @@
                       <label>Code<input [(ngModel)]="subcategoryDraft.code" maxlength="50"></label><label>Name<input [(ngModel)]="subcategoryDraft.name" maxlength="120"></label>
                       <label class="span-two">Description<input [(ngModel)]="subcategoryDraft.description" maxlength="1000"></label>
                     </div>
-                    <button class="button button-primary top-gap" (click)="saveSubcategory()" [disabled]="busy || !subcategoryDraft.code.trim() || !subcategoryDraft.name.trim()">{{ editingSubcategoryId ? 'Save subject' : 'Add subject' }}</button>
+                    <button class="button button-primary top-gap" (click)="saveSubcategory()" [disabled]="busy || !subcategoryDraft.code.trim() || !subcategoryDraft.name.trim()">@if (busy && activeAdminAction === 'subcategory') { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Saving…</span> } @else { {{ editingSubcategoryId ? 'Save subject' : 'Add subject' }} }</button>
                   }
                 </section>
               </div>
@@ -264,7 +264,7 @@
         </div>
     } @else {
       <div class="workspace-main">
-          <header class="workspace-topbar"><span>Workspace / Dashboard</span><div><app-theme-toggle></app-theme-toggle><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">{{ initials(userName) }}</button>
+          <header class="workspace-topbar"><span>Workspace / Dashboard</span><div><app-theme-toggle></app-theme-toggle><span class="account-menu"><button type="button" class="user-avatar small-avatar account-avatar" (click)="toggleProfileCard()" [attr.aria-expanded]="showProfileCard" aria-controls="account-profile-card" aria-label="Open profile details">@if (accountProfileLoading) { <span class="button-spinner" aria-hidden="true"></span><span class="visually-hidden" role="status">Loading profile</span> } @else { {{ initials(userName) }} }</button>
             @if (showProfileCard) {
               <div id="account-profile-card" class="account-popover" role="dialog" aria-label="Profile details">
                 <div class="account-popover-heading">
@@ -344,16 +344,16 @@
                   <div><small>Role</small><strong>{{ accountProfile?.role ?? role }}</strong></div>
                 </div>
                 @if (accountError) { <div class="alert alert-error" role="alert">{{ accountError }}</div> }
-                <app-change-password [busy]="busy" (refreshSession)="refreshSession()"></app-change-password>
+                <app-change-password [busy]="busy" [refreshing]="sessionRefreshing" (refreshSession)="refreshSession()"></app-change-password>
                 <div class="account-panel-footer"><button class="button button-danger-light" (click)="requestLogout()">Logout</button></div>
               </section>
             }
             <section class="panel-card announcements-panel">
-              <div class="panel-title-row"><div><span class="eyebrow">STAY IN THE LOOP</span><h2>Announcements</h2></div><button class="text-link" (click)="loadAnnouncements()">Refresh</button></div>
+              <div class="panel-title-row"><div><span class="eyebrow">STAY IN THE LOOP</span><h2>Announcements</h2></div><button class="text-link" (click)="loadAnnouncements()" [disabled]="announcementsLoading">@if (announcementsLoading) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Loading…</span> } @else { Refresh }</button></div>
               @if (announcementsLoading) { <app-loading-skeleton variant="announcements"></app-loading-skeleton> }
               @else {
                 @for (announcement of announcements; track announcement.announcementId) {
-                  <article class="announcement-row"><span class="announcement-mark">✦</span><div><p>{{ announcement.description }}</p><small>{{ announcement.createdAt | date:'medium' }}</small></div></article>
+                  <article class="announcement-row"><span class="announcement-mark"><img src="/images/announcement.png" alt="" width="24" height="24"></span><div><p>{{ announcement.description }}</p><small>{{ announcement.createdAt | date:'medium' }}</small></div></article>
                 } @empty { <div class="empty-state compact-empty"><p>No announcements right now. Check back for updates.</p></div> }
               }
             </section>
@@ -374,6 +374,7 @@
         title="Delete this announcement?"
         message="This announcement will be permanently removed from all dashboards."
         confirmLabel="Delete announcement"
+        [busy]="deletingAnnouncement"
         (confirmed)="confirmRemoveAnnouncement()"
         (cancelled)="cancelRemoveAnnouncement()">
       </app-confirm-dialog>

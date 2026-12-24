@@ -1,6 +1,6 @@
 <app-auth-shell>
   <div class="auth-intro">
-    <span class="feature-icon auth-icon"> <img class="brand-cap" src="/tuitionly-mark.svg" alt=""></span>
+    <span class="feature-icon auth-icon"> <img class="brand-cap" src="/images/tuitionly-mark.svg" alt=""></span>
     <span class="eyebrow">WELCOME BACK</span>
     <h1><br>Edvanced Academics</h1>
     <p>Continue your learning journey.</p>
@@ -21,7 +21,7 @@
     </div>
     @if (error) { <div class="alert alert-error" role="alert">{{ error }}</div> }
     @if (success) { <div class="alert alert-success" role="status">{{ success }}</div> }
-    <button class="button button-primary button-full" type="submit" [disabled]="busy">{{ busy ? 'Please wait…' : 'Sign in' }} <span aria-hidden="true">→</span></button>
+    <button class="button button-primary button-full" type="submit" [disabled]="busy">@if (busy) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Signing in…</span> } @else { Sign in <span aria-hidden="true">→</span> }</button>
   </form>
   @if (showForgotPassword) {
     <div class="forgot-password-overlay" (click)="closeForgotPassword()">

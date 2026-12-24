@@ -13,7 +13,7 @@
   [attr.aria-expanded]="sidebar.mobileOpen()"
   aria-controls="workspace-side-nav"
   [attr.aria-label]="sidebar.mobileOpen() ? 'Close menu' : 'Open menu'">{{ sidebar.mobileOpen() ? '×' : '☰' }}</button>
-<a class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
+<a class="brand"><img class="brand-cap" src="/images/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
 <span class="workspace-tag">{{ isAdmin ? 'ADMIN WORKSPACE' : isStudent ? 'STUDENT SPACE' : 'TEACHER SPACE' }}</span>
 <nav id="workspace-side-nav" class="side-nav" aria-label="Workspace">
   @if (isAdmin) {

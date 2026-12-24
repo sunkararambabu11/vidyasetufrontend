@@ -3,7 +3,7 @@
         <header class="workspace-topbar"><span>Workspace / Teacher directory</span><div><app-theme-toggle></app-theme-toggle><a routerLink="/workspace" class="text-link">← Dashboard</a></div></header>
         <main class="workspace-content directory-content">
           <div class="page-heading"><div><span class="eyebrow">APPROVED TEACHERS</span><h1>Find your learning match</h1><p>Explore approved teacher profiles. Contact details remain private.</p></div></div>
-          <div class="toolbar"><label class="search-box"><span>⌕</span><input [(ngModel)]="search" placeholder="Search name or specialization"></label><button class="button button-outline" (click)="loadTeachers()">↻ Refresh</button></div>
+          <div class="toolbar"><label class="search-box"><span>⌕</span><input [(ngModel)]="search" placeholder="Search name or specialization"></label><button class="button button-outline" (click)="loadTeachers()" [disabled]="loading">@if (loading) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Loading…</span> } @else { ↻ Refresh }</button></div>
           @if (error && !selected) { <div class="alert alert-error">{{ error }}</div> }
           <div class="directory-layout">
             @if (loading) {
@@ -22,7 +22,7 @@
                       <span class="profile-card-specialization">{{ teacher.specialization }} · {{ teacher.highestQualification }}</span>
                       <span class="status-chip">APPROVED</span>
                       <span class="rating-badge">★ {{ teacher.averageRating | number:'1.1-1' }} <small>({{ teacher.reviewCount }} reviews)</small></span>
-                      <span class="profile-card-open">View details <span aria-hidden="true">→</span></span>
+                      <span class="profile-card-open">@if (detailsLoading && selected?.profileId === teacher.profileId) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Loading…</span> } @else { View details <span aria-hidden="true">→</span> }</span>
                     </button>
                   } @empty {
                     <div class="empty-state profile-grid-empty"><span class="feature-icon">⌕</span><h3>No teachers found</h3><p>Try a different search or check back later.</p></div>
@@ -56,7 +56,7 @@
                     <form class="review-form" (ngSubmit)="saveReview()">
                       <label>Your rating<select name="rating" [(ngModel)]="rating"><option [ngValue]="5">★★★★★ — Excellent</option><option [ngValue]="4">★★★★ — Very good</option><option [ngValue]="3">★★★ — Good</option><option [ngValue]="2">★★ — Fair</option><option [ngValue]="1">★ — Needs improvement</option></select></label>
                       <label>Your review<textarea name="reviewText" [(ngModel)]="reviewText" required maxlength="2000" rows="3" placeholder="Share your experience (up to 2,000 characters)"></textarea></label>
-                      <button class="button button-primary" [disabled]="savingReview || !reviewText.trim()">{{ savingReview ? 'Saving…' : (myReview ? 'Update my review' : 'Post review') }}</button>
+                      <button class="button button-primary" [disabled]="savingReview || !reviewText.trim()">@if (savingReview) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Saving…</span> } @else { {{ myReview ? 'Update my review' : 'Post review' }} }</button>
                     </form>
                   }
                   @for (review of reviews?.reviews ?? []; track review.reviewId) {

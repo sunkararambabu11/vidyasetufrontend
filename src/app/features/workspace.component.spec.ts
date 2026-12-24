@@ -6,7 +6,7 @@ import { AuthService } from '../core/auth.service';
 import { WorkspaceComponent } from './workspace.component';
 import { WorkspaceLayoutComponent } from '../layout/workspace-layout.component';
 import { ApplicationState } from '../service/application.state';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 describe('WorkspaceComponent', () => {
   let auth: { user: jasmine.Spy; logout: jasmine.Spy };
@@ -105,6 +105,28 @@ describe('WorkspaceComponent', () => {
 
     expect(api.deleteAnnouncement).toHaveBeenCalledWith('announcement-1');
     expect(api.getAnnouncements).toHaveBeenCalled();
+    expect(component.announcementToDelete).toBeNull();
+  });
+
+  it('keeps the announcement confirmation busy until deletion finishes', () => {
+    const component = TestBed.createComponent(WorkspaceComponent).componentInstance;
+    const request = new Subject<void>();
+    api.deleteAnnouncement.and.returnValue(request);
+    component.removeAnnouncement({
+      announcementId: 'announcement-1',
+      description: 'School update',
+      createdAt: '2026-12-22T10:00:00Z'
+    });
+
+    component.confirmRemoveAnnouncement();
+    component.confirmRemoveAnnouncement();
+    expect(component.deletingAnnouncement).toBeTrue();
+    expect(component.announcementToDelete).not.toBeNull();
+    expect(api.deleteAnnouncement).toHaveBeenCalledTimes(1);
+
+    request.next();
+    request.complete();
+    expect(component.deletingAnnouncement).toBeFalse();
     expect(component.announcementToDelete).toBeNull();
   });
 

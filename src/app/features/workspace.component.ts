@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { defer, finalize } from 'rxjs';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/error-message';
@@ -74,6 +75,15 @@ export class WorkspaceComponent implements OnInit {
   showLogoutConfirm = false;
   statusMenuOpen = false;
   announcementsLoading = false;
+  activeAdminAction: 'approve' | 'reject' | 'submit' | 'save' | 'delete' | 'category' | 'subcategory' | null = null;
+  profileLoadingId: string | null = null;
+  private catalogRequests = 0;
+  get catalogLoading(): boolean { return this.catalogRequests > 0; }
+  categoryLoadingId: string | null = null;
+  categoryToggleId: string | null = null;
+  subcategoryToggleId: string | null = null;
+  sessionRefreshing = false;
+  deletingAnnouncement = false;
 
   adminSection: AdminSection = 'pending';
   readonly adminStatuses: ProfileStatus[] = ['PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'DRAFT'];
@@ -326,8 +336,9 @@ export class WorkspaceComponent implements OnInit {
       return;
     }
     this.selectedProfile = null;
+    this.profileLoadingId = item.summary.profileId;
     if (item.type === 'students') {
-      this.api.getAdminStudentProfile(item.summary.profileId).subscribe({
+      this.api.getAdminStudentProfile(item.summary.profileId).pipe(finalize(() => this.profileLoadingId = null)).subscribe({
         next: profile => {
           item.profile = profile;
           this.presentAdminProfile(profile);
@@ -335,7 +346,7 @@ export class WorkspaceComponent implements OnInit {
         error: err => this.error = errorMessage(err)
       });
     } else {
-      this.api.getAdminTeacherProfile(item.summary.profileId).subscribe({
+      this.api.getAdminTeacherProfile(item.summary.profileId).pipe(finalize(() => this.profileLoadingId = null)).subscribe({
         next: profile => {
           item.profile = profile;
           this.presentAdminProfile(profile);
@@ -360,6 +371,7 @@ export class WorkspaceComponent implements OnInit {
       return;
     }
     this.busy = true;
+    this.activeAdminAction = decision === 'APPROVE' ? 'approve' : 'reject';
     this.error = '';
     const rejectionReason = decision === 'REJECT' ? this.rejectionReason.trim() : undefined;
 
@@ -460,7 +472,6 @@ export class WorkspaceComponent implements OnInit {
     this.adminReviewNeedsRefresh = true;
     this.busy = true;
     item.profile = undefined;
-    if (this.selectedItem?.summary.profileId === item.summary.profileId) this.selectedProfile = null;
 
     const handleRefreshedProfile = (profile: StudentProfile | TeacherProfile): void => {
       item.profile = profile;
@@ -481,6 +492,7 @@ export class WorkspaceComponent implements OnInit {
     };
     const handleRefreshError = (error: unknown): void => {
       this.busy = false;
+      if (this.selectedItem?.summary.profileId === item.summary.profileId) this.selectedProfile = null;
       this.error = errorMessage(error);
     };
 
@@ -504,6 +516,7 @@ export class WorkspaceComponent implements OnInit {
     if (profile.profileStatus !== 'DRAFT') return;
 
     this.busy = true;
+    this.activeAdminAction = 'submit';
     this.error = '';
     this.api.submitAdminStudentProfile(profile.profileId, profile.version).subscribe({
       next: submittedProfile => {
@@ -529,6 +542,7 @@ export class WorkspaceComponent implements OnInit {
     if (profile.profileStatus !== 'DRAFT') return;
 
     this.busy = true;
+    this.activeAdminAction = 'submit';
     this.error = '';
     this.api.submitAdminTeacherProfile(profile.profileId, profile.version).subscribe({
       next: submittedProfile => {
@@ -565,6 +579,7 @@ export class WorkspaceComponent implements OnInit {
     const selectedItem = this.selectedItem;
     const selectedProfile = this.selectedProfile;
     this.busy = true;
+    this.activeAdminAction = 'save';
     this.error = '';
     if (selectedItem.type === 'students' && 'learningNeeds' in selectedProfile) {
       const profile = selectedProfile;
@@ -616,8 +631,9 @@ export class WorkspaceComponent implements OnInit {
   }
 
   deleteSelected(): void {
-    if (!this.selectedItem || !this.selectedProfile) return;
+    if (!this.selectedItem || !this.selectedProfile || this.busy) return;
     this.busy = true;
+    this.activeAdminAction = 'delete';
     this.api.deleteAdminProfile(this.selectedItem.type, this.selectedProfile.profileId, this.selectedProfile.version).subscribe({
       next: () => {
         this.busy = false;
@@ -674,11 +690,11 @@ export class WorkspaceComponent implements OnInit {
 
   confirmRemoveAnnouncement(): void {
     const announcement = this.announcementToDelete;
-    if (!announcement) return;
-    this.announcementToDelete = null;
-    this.api.deleteAnnouncement(announcement.announcementId).subscribe({
-      next: () => this.loadAnnouncements(),
-      error: err => this.error = errorMessage(err)
+    if (!announcement || this.deletingAnnouncement) return;
+    this.deletingAnnouncement = true;
+    this.api.deleteAnnouncement(announcement.announcementId).pipe(finalize(() => this.deletingAnnouncement = false)).subscribe({
+      next: () => { this.announcementToDelete = null; this.loadAnnouncements(); },
+      error: err => { this.announcementToDelete = null; this.error = errorMessage(err); }
     });
   }
 
@@ -688,7 +704,8 @@ export class WorkspaceComponent implements OnInit {
   }
 
   loadCatalog(): void {
-    this.api.getCategories().subscribe({
+    this.catalogRequests++;
+    this.api.getCategories().pipe(finalize(() => this.catalogRequests--)).subscribe({
       next: categories => {
         this.categories = categories;
         if (this.selectedCategory) this.selectCategory(this.categories.find(item => item.id === this.selectedCategory?.id) ?? this.selectedCategory);
@@ -699,7 +716,10 @@ export class WorkspaceComponent implements OnInit {
 
   selectCategory(category: Category): void {
     this.selectedCategory = category;
-    this.api.getSubcategories(category.id).subscribe({
+    this.categoryLoadingId = category.id;
+    this.api.getSubcategories(category.id).pipe(finalize(() => {
+      if (this.categoryLoadingId === category.id) this.categoryLoadingId = null;
+    })).subscribe({
       next: subcategories => this.subcategories = subcategories,
       error: err => this.error = errorMessage(err)
     });
@@ -713,6 +733,7 @@ export class WorkspaceComponent implements OnInit {
   saveCategory(): void {
     const request = { ...this.categoryDraft, code: this.categoryDraft.code.trim(), name: this.categoryDraft.name.trim() };
     this.busy = true;
+    this.activeAdminAction = 'category';
     const operation = this.editingCategoryId
       ? this.api.updateCategory(this.editingCategoryId, request)
       : this.api.createCategory(request);
@@ -729,7 +750,9 @@ export class WorkspaceComponent implements OnInit {
   }
 
   toggleCategory(category: Category): void {
-    this.api.setCategoryStatus(category.id, !category.active).subscribe({
+    if (this.categoryToggleId) return;
+    this.categoryToggleId = category.id;
+    this.api.setCategoryStatus(category.id, !category.active).pipe(finalize(() => this.categoryToggleId = null)).subscribe({
       next: () => this.loadCatalog(),
       error: err => this.error = errorMessage(err)
     });
@@ -749,6 +772,7 @@ export class WorkspaceComponent implements OnInit {
       categoryId: this.selectedCategory.id
     };
     this.busy = true;
+    this.activeAdminAction = 'subcategory';
     const operation = this.editingSubcategoryId
       ? this.api.updateSubcategory(this.editingSubcategoryId, request)
       : this.api.createSubcategory(request);
@@ -764,14 +788,18 @@ export class WorkspaceComponent implements OnInit {
   }
 
   toggleSubcategory(subcategory: Subcategory): void {
-    this.api.setSubcategoryStatus(subcategory.id, !subcategory.active).subscribe({
+    if (this.subcategoryToggleId) return;
+    this.subcategoryToggleId = subcategory.id;
+    this.api.setSubcategoryStatus(subcategory.id, !subcategory.active).pipe(finalize(() => this.subcategoryToggleId = null)).subscribe({
       next: () => { if (this.selectedCategory) this.selectCategory(this.selectedCategory); },
       error: err => this.error = errorMessage(err)
     });
   }
 
   refreshSession(): void {
-    this.auth.refresh().subscribe({
+    if (this.sessionRefreshing) return;
+    this.sessionRefreshing = true;
+    defer(() => this.auth.refresh()).pipe(finalize(() => this.sessionRefreshing = false)).subscribe({
       next: () => this.showAccount = false,
       error: err => {
         this.error = errorMessage(err);

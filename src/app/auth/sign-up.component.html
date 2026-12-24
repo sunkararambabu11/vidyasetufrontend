@@ -1,6 +1,6 @@
 <app-auth-shell>
   <div class="auth-intro">
-    <span class="feature-icon auth-icon"> <img class="brand-cap" src="/tuitionly-mark.svg" alt=""></span>
+    <span class="feature-icon auth-icon"> <img class="brand-cap" src="/images/tuitionly-mark.svg" alt=""></span>
     <span class="eyebrow">START YOUR JOURNEY</span>
     <h1>Create your account</h1>
     <p>Join a learning community built around your goals.</p>
@@ -40,7 +40,7 @@
       @else if (showPasswordMismatch()) { <small class="field-error" role="alert">Passwords do not match.</small> }
     </label>
     @if (error) { <div class="alert alert-error" role="alert">{{ error }}</div> }
-    <button class="button button-primary button-full" type="submit" [disabled]="busy">{{ busy ? 'Please wait…' : 'Create account' }} <span aria-hidden="true">→</span></button>
+    <button class="button button-primary button-full" type="submit" [disabled]="busy">@if (busy) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Creating account…</span> } @else { Create account <span aria-hidden="true">→</span> }</button>
   </form>
   <p class="auth-switch">Already have an account? <a routerLink="/login">Sign in</a></p>
 </app-auth-shell>

@@ -1,6 +1,6 @@
 
     <header class="wizard-header">
-      <a routerLink="/workspace" class="brand"><img class="brand-cap" src="/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
+      <a routerLink="/workspace" class="brand"><img class="brand-cap" src="/images/tuitionly-mark.svg" alt=""> Edvanced Academics</a>
       <div class="wizard-header-actions"><app-theme-toggle></app-theme-toggle><a routerLink="/workspace" class="text-link">Save &amp; exit <span aria-hidden="true">×</span></a></div>
     </header>
     <main class="wizard-page">
@@ -162,7 +162,7 @@
                 <button class="button button-primary" type="button" (click)="nextStep()" [disabled]="busy">Continue <span>→</span></button>
               } @else {
                 <button class="button button-primary" type="button" (click)="submitProfile()" [disabled]="busy || !confirmed || !termsRead">
-                  {{ busy ? 'Submitting…' : (existing && existing.profileStatus !== 'DRAFT' ? 'Update and resubmit' : 'Submit profile') }} <span>→</span>
+                  @if (busy) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Submitting…</span> } @else { {{ existing && existing.profileStatus !== 'DRAFT' ? 'Update and resubmit' : 'Submit profile' }} <span>→</span> }
                 </button>
               }
             </div>

@@ -14,6 +14,7 @@ import { PasswordVisibilityComponent } from './password-visibility.component';
 export class ChangePasswordComponent {
   private readonly api = inject(ApiService);
   @Input() busy = false;
+  @Input() refreshing = false;
   @Output() readonly refreshSession = new EventEmitter<void>();
 
   currentPassword = '';
