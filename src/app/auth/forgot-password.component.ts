@@ -1,8 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
-import { errorMessage } from '../core/error-message';
 import { AuthShellComponent } from './auth-shell.component';
 
 @Component({
@@ -20,28 +20,38 @@ export class ForgotPasswordComponent {
   submitted = false;
   busy = false;
   error = '';
-  success = '';
+  maskedEmail = '';
 
   submit(): void {
-    if (this.busy) return;
+    if (this.busy || this.maskedEmail) return;
     this.error = '';
-    this.success = '';
     this.submitted = true;
+    const email = this.form.controls.email.value.trim();
+    this.form.controls.email.setValue(email);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
     this.busy = true;
-    this.api.forgotPassword(this.form.controls.email.value.trim()).subscribe({
+    this.api.forgotPassword(email).subscribe({
       next: () => {
         this.busy = false;
-        this.success = 'Reset link sent. Please check your email.';
+        const [local, domain] = email.split('@');
+        this.maskedEmail = `${local.length > 1 ? local[0] : '*'}***@${domain}`;
       },
-      error: err => {
+      error: (err: unknown) => {
         this.busy = false;
-        this.error = errorMessage(err);
+        this.error = err instanceof HttpErrorResponse && err.status === 429
+          ? 'Too many requests. Please try again later.'
+          : 'Unable to process your request. Please try again.';
       }
     });
+  }
+
+  editEmail(): void {
+    this.maskedEmail = '';
+    this.error = '';
+    this.submitted = false;
   }
 }

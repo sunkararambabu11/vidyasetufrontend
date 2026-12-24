@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
@@ -135,33 +136,78 @@ describe('authentication components', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Password changed. Please login.');
   });
 
-  it('sends a reset link request and displays its success message', () => {
+  it('validates email before requesting a password reset', () => {
+    const api = TestBed.inject(ApiService);
+    const fixture = TestBed.createComponent(ForgotPasswordComponent);
+    const component = fixture.componentInstance;
+    for (const email of ['', 'not-an-email']) {
+      component.form.controls.email.setValue(email);
+      component.submit();
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).querySelector('.field-error')?.textContent)
+        .toContain('Enter a valid email address.');
+    }
+    expect(api.forgotPassword).not.toHaveBeenCalled();
+  });
+
+  it('prevents duplicate reset requests and shows a masked, non-disclosing confirmation', () => {
     const api = TestBed.inject(ApiService);
     const response = new Subject<void>();
     (api.forgotPassword as jasmine.Spy).and.returnValue(response);
     const fixture = TestBed.createComponent(ForgotPasswordComponent);
     const component = fixture.componentInstance;
-    component.form.controls.email.setValue('student@example.org');
+    component.form.controls.email.setValue(' student@example.org ');
     component.submit();
     component.submit();
     expect(api.forgotPassword).toHaveBeenCalledOnceWith('student@example.org');
     expect(component.busy).toBeTrue();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBeTrue();
+    expect(element.querySelector<HTMLInputElement>('input[type="email"]')?.readOnly).toBeTrue();
+    expect(element.textContent).toContain('Sending');
 
     response.next();
     response.complete();
     fixture.detectChanges();
     expect(component.busy).toBeFalse();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Reset link sent. Please check your email.');
+    expect(element.textContent).toContain('If this email is registered, a reset link will be sent. Please check your inbox and spam folder.');
+    expect(element.textContent).toContain('s***@example.org');
+    expect(element.textContent).not.toContain('student@example.org');
+    component.submit();
+    expect(api.forgotPassword).toHaveBeenCalledTimes(1);
+
+    element.querySelector<HTMLButtonElement>('button[type="button"]')?.click();
+    fixture.detectChanges();
+    expect(element.querySelector<HTMLInputElement>('input[type="email"]')?.value).toBe('student@example.org');
+    expect(element.querySelector('[role="status"]')).toBeNull();
   });
 
-  it('shows an error when the reset link request fails', () => {
+  it('shows a rate-limit error or a generic retry message without exposing API details', () => {
     const api = TestBed.inject(ApiService);
-    (api.forgotPassword as jasmine.Spy).and.returnValue(throwError(() => new Error('Try again.')));
     const component = TestBed.createComponent(ForgotPasswordComponent).componentInstance;
     component.form.controls.email.setValue('student@example.com');
+    for (const [status, message] of [
+      [429, 'Too many requests. Please try again later.'],
+      [0, 'Unable to process your request. Please try again.'],
+      [500, 'Unable to process your request. Please try again.']
+    ] as const) {
+      (api.forgotPassword as jasmine.Spy).and.returnValue(throwError(() => new HttpErrorResponse({
+        status, error: { message: 'Sensitive server response' }
+      })));
+      component.submit();
+      expect(component.error).toBe(message);
+      expect(component.busy).toBeFalse();
+    }
+  });
+
+  it('masks a single-character email local part', () => {
+    const api = TestBed.inject(ApiService);
+    (api.forgotPassword as jasmine.Spy).and.returnValue(of(undefined));
+    const component = TestBed.createComponent(ForgotPasswordComponent).componentInstance;
+    component.form.controls.email.setValue('a@example.org');
     component.submit();
-    expect(component.error).toBe('Try again.');
-    expect(component.busy).toBeFalse();
+    expect(component.maskedEmail).toBe('****@example.org');
   });
 
   it('prevents reset submissions without a token or with mismatched passwords', () => {
