@@ -6,6 +6,10 @@ The supplied logo is used as the browser icon. A light/dark theme toggle is avai
 
 The public pages, authentication pages, profile editor, and workspace layout and pages are lazy-loaded when their routes are visited.
 
+## Public assets
+
+Put shared images in `public/images/` and shared icons in `public/icons/`; reference them from the application using `/images/...` and `/icons/...`. The original root-level brand files remain available for existing links, and `favicon.ico` stays at the root for browser compatibility.
+
 ## Run locally
 
 1. Start the Spring Boot backend on `http://localhost:8080/` with its D1 and JWT environment configured. API calls go directly to `http://localhost:8080/api/v1`.

@@ -70,6 +70,16 @@ describe('AppComponent', () => {
       fixture.detectChanges();
       expect(root.querySelectorAll('footer.public-footer').length).toBe(1);
     });
+
+    it('uses the organized image path for route Open Graph metadata', async () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      await TestBed.inject(Router).navigateByUrl('/login');
+
+      const image = document.querySelector<HTMLMetaElement>('meta[property="og:image"]');
+      expect(image?.content).toBe(window.location.origin + '/images/tuitionly-icon.png');
+    });
   });
 
   it('should create the app', () => {

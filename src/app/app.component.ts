@@ -48,7 +48,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.meta.updateTag({ property: 'og:title', content: pageTitle });
     this.meta.updateTag({ property: 'og:description', content: description });
     this.meta.updateTag({ property: 'og:url', content: this.document.location.href });
-    this.meta.updateTag({ property: 'og:image', content: this.document.location.origin + '/tuitionly-icon.png' });
+    this.meta.updateTag({ property: 'og:image', content: this.document.location.origin + '/images/tuitionly-icon.png' });
 
     let canonical = this.document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
