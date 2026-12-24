@@ -99,4 +99,11 @@ describe('AppComponent', () => {
     expect(link?.getAttribute('href')).toBe('https://wa.me/917396894221');
     expect(link?.getAttribute('target')).toBe('_blank');
   });
+
+  it('links to the support email in the public footer', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('footer a[href="mailto:support@edvancedacademics.com"]');
+    expect(link?.textContent).toContain('support@edvancedacademics.com');
+  });
 });
