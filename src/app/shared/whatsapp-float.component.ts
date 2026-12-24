@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, inject } from '@angular/core';
 
 @Component({
   selector: 'app-whatsapp-float',
@@ -6,11 +7,11 @@ import { Component } from '@angular/core';
   template: `
     <a
       class="support-float"
-      href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=support%40edvancedacademics.com"
-      target="_blank"
+      [href]="supportHref"
+      [attr.target]="usesEmailApp ? null : '_blank'"
       rel="noopener noreferrer"
-      aria-label="Email support in Gmail (opens in a new tab)"
-      title="Email support in Gmail">
+      aria-label="Email support"
+      title="Email support">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <rect x="3" y="5" width="18" height="14" rx="2"></rect>
         <path d="m3 7 9 6 9-6"></path>
@@ -32,4 +33,9 @@ import { Component } from '@angular/core';
     </a>
   `
 })
-export class WhatsAppFloatComponent {}
+export class WhatsAppFloatComponent {
+  readonly usesEmailApp = /Android|iPhone|iPad|iPod/i.test(inject(DOCUMENT).defaultView?.navigator.userAgent ?? '');
+  readonly supportHref = this.usesEmailApp
+    ? 'mailto:support@edvancedacademics.com'
+    : 'https://mail.google.com/mail/?view=cm&fs=1&to=support%40edvancedacademics.com';
+}

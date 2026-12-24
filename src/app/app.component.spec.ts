@@ -110,6 +110,26 @@ describe('AppComponent', () => {
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
+  it('uses the email app to compose a support message on Android', () => {
+    spyOnProperty(window.navigator, 'userAgent', 'get').and.returnValue('Mozilla/5.0 (Linux; Android 13)');
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('.support-float');
+
+    expect(link?.getAttribute('href')).toBe('mailto:support@edvancedacademics.com');
+    expect(link?.hasAttribute('target')).toBeFalse();
+  });
+
+  it('uses the email app to compose a support message on iPhone', () => {
+    spyOnProperty(window.navigator, 'userAgent', 'get').and.returnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)');
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('.support-float');
+
+    expect(link?.getAttribute('href')).toBe('mailto:support@edvancedacademics.com');
+    expect(link?.hasAttribute('target')).toBeFalse();
+  });
+
   it('links to the support email in the public footer', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
