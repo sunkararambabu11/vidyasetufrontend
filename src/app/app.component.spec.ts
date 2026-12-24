@@ -100,6 +100,16 @@ describe('AppComponent', () => {
     expect(link?.getAttribute('target')).toBe('_blank');
   });
 
+  it('opens a Gmail message to support in a new tab', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('.support-float');
+
+    expect(link?.getAttribute('href')).toBe('https://mail.google.com/mail/?view=cm&fs=1&to=support%40edvancedacademics.com');
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
   it('links to the support email in the public footer', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();

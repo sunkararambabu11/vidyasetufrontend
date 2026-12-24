@@ -86,7 +86,7 @@ export class WorkspaceComponent implements OnInit {
   deletingAnnouncement = false;
 
   adminSection: AdminSection = 'pending';
-  readonly adminStatuses: ProfileStatus[] = ['PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'DRAFT'];
+  readonly adminStatuses: ProfileStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'DRAFT'];
   adminStatus: ProfileStatus = 'PENDING';
   adminItems: AdminListItem[] = [];
   selectedItem: AdminListItem | null = null;

@@ -5,6 +5,18 @@ import { Component } from '@angular/core';
   standalone: true,
   template: `
     <a
+      class="support-float"
+      href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=support%40edvancedacademics.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Email support in Gmail (opens in a new tab)"
+      title="Email support in Gmail">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+        <path d="m3 7 9 6 9-6"></path>
+      </svg>
+    </a>
+    <a
       class="whatsapp-float"
       href="https://wa.me/917396894221"
       target="_blank"

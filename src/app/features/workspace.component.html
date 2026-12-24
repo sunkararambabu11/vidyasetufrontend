@@ -233,7 +233,8 @@
                   }
                   <h3>{{ editingCategoryId ? 'Edit category' : 'Add category' }}</h3>
                   <div class="form-grid compact-grid">
-                    <label>Code<input [(ngModel)]="categoryDraft.code" maxlength="50"></label><label>Name<input [(ngModel)]="categoryDraft.name" maxlength="120"></label>
+                    <label>Subject<input [(ngModel)]="categoryDraft.code" maxlength="50"></label>
+                    <label>Specialization<input [(ngModel)]="categoryDraft.name" maxlength="120"></label>
                     <label class="span-two">Description<input [(ngModel)]="categoryDraft.description" maxlength="1000"></label>
                   </div>
                   <button class="button button-primary top-gap" (click)="saveCategory()" [disabled]="busy || !categoryDraft.code.trim() || !categoryDraft.name.trim()">@if (busy && activeAdminAction === 'category') { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Saving…</span> } @else { {{ editingCategoryId ? 'Save category' : 'Add category' }} }</button>
@@ -251,7 +252,7 @@
                     }
                     <h3>{{ editingSubcategoryId ? 'Edit subject' : 'Add subject' }}</h3>
                     <div class="form-grid compact-grid">
-                      <label>Code<input [(ngModel)]="subcategoryDraft.code" maxlength="50"></label><label>Name<input [(ngModel)]="subcategoryDraft.name" maxlength="120"></label>
+                      <label>Subject<input [(ngModel)]="subcategoryDraft.code" maxlength="50"></label><label>Specialization<input [(ngModel)]="subcategoryDraft.name" maxlength="120"></label>
                       <label class="span-two">Description<input [(ngModel)]="subcategoryDraft.description" maxlength="1000"></label>
                     </div>
                     <button class="button button-primary top-gap" (click)="saveSubcategory()" [disabled]="busy || !subcategoryDraft.code.trim() || !subcategoryDraft.name.trim()">@if (busy && activeAdminAction === 'subcategory') { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Saving…</span> } @else { {{ editingSubcategoryId ? 'Save subject' : 'Add subject' }} }</button>
