@@ -2,6 +2,8 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { of } from 'rxjs';
+import { ApiService } from './core/api.service';
 import { AuthService } from './core/auth.service';
 import { WorkspaceLayoutComponent } from './layout/workspace-layout.component';
 import { routes } from './app.routes';
@@ -40,6 +42,7 @@ describe('lazy workspace route', () => {
             children: [{ path: 'workspace', component: TestWorkspacePageComponent }]
           }
         ]),
+        { provide: ApiService, useValue: { getOwnProfile: () => of({ profileStatus: 'PENDING' }) } },
         {
           provide: AuthService,
           useValue: {

@@ -1,8 +1,13 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { Router, RouterOutlet, ActivatedRoute } from '@angular/router';
+import { CommonModule, DOCUMENT } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterOutlet, ActivatedRoute, NavigationEnd } from '@angular/router';
+import { EMPTY, Subject, catchError, filter, merge, of, switchMap } from 'rxjs';
+import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
-import { UserRole } from '../core/api.models';
+import { ProfileStatus, UserRole } from '../core/api.models';
+import { errorMessage } from '../core/error-message';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { AsideComponent } from './aside.component';
 import { ApplicationState } from '../service/application.state';
@@ -17,8 +22,13 @@ type AdminSection = 'pending' | 'teachers' | 'students' | 'announcements' | 'cat
 })
 export class WorkspaceLayoutComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
+  private readonly api = inject(ApiService);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly approvalRefresh = new Subject<void>();
+  @ViewChild('paymentDialog', { static: true }) private paymentDialog!: ElementRef<HTMLDialogElement>;
   readonly layoutState = inject(ApplicationState);
   readonly sidebar = this.layoutState;
 
@@ -28,11 +38,67 @@ export class WorkspaceLayoutComponent implements OnInit, OnDestroy {
   readonly userName = this.auth.user()?.fullName ?? 'Member';
   showLogoutConfirm = false;
   adminSection: AdminSection = 'pending';
+  profileStatus: ProfileStatus | null = null;
+  profileStatusError = '';
+  paymentOpen = false;
+  readonly upiId = 'Edvancedacademics@ybl';
+  copyStatus = '';
+  copyError = false;
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe(params => {
       this.adminSection = this.parseAdminSection(params.get('section'));
     });
+    if (!this.isAdmin) {
+      merge(
+        of(null),
+        this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)),
+        this.approvalRefresh
+      ).pipe(
+        switchMap(() => {
+          if (this.paymentDialog.nativeElement.open) this.paymentDialog.nativeElement.close();
+          this.paymentOpen = false;
+          this.profileStatus = null;
+          this.profileStatusError = '';
+          return this.api.getOwnProfile().pipe(catchError(error => {
+            if (!(error instanceof HttpErrorResponse && error.status === 404)) {
+              this.profileStatusError = `Unable to check payment availability: ${errorMessage(error)}`;
+            }
+            return EMPTY;
+          }));
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      ).subscribe(profile => this.profileStatus = profile.profileStatus);
+    }
+  }
+
+  refreshProfileStatus(): void {
+    this.approvalRefresh.next();
+  }
+
+  openPayment(): void {
+    if (this.profileStatus === 'APPROVED') {
+      this.paymentDialog.nativeElement.showModal();
+      this.paymentOpen = true;
+    }
+  }
+
+  async copyUpiId(): Promise<void> {
+    const clipboard = this.document.defaultView?.navigator.clipboard;
+    this.copyStatus = '';
+    this.copyError = false;
+    if (!clipboard) {
+      this.copyError = true;
+      this.copyStatus = 'Unable to copy. Select the UPI ID and copy it manually.';
+      return;
+    }
+    try {
+      await clipboard.writeText(this.upiId);
+      this.copyStatus = 'UPI ID copied.';
+    } catch {
+      this.copyError = true;
+      this.copyStatus = 'Unable to copy. Select the UPI ID and copy it manually.';
+    }
   }
 
   ngOnDestroy(): void {

@@ -24,9 +24,15 @@
     <a routerLink="/workspace" [queryParams]="{ section: 'catalog' }" [class.active]="adminSection === 'catalog'" (click)="sidebar.setMobileOpen(false)"><span>▦</span> Learning catalog</a>
     <a routerLink="/workspace" [queryParams]="{ section: 'password' }" [class.active]="adminSection === 'password'" (click)="sidebar.setMobileOpen(false)"><span>⚿</span> Manage password</a>
   } @else {
-    <a routerLink="/workspace" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="sidebar.setMobileOpen(false)"><span>⌂</span> Dashboard</a>
-    <a routerLink="/teachers" routerLinkActive="active" (click)="sidebar.setMobileOpen(false)"><span>{{ isStudent ? '♙' : '♧' }}</span> {{ isStudent ? 'Find teachers' : 'Teacher directory' }}</a>
-    <button type="button" class="profile-overview-nav" (click)="profileOverview.emit()"><span>▤</span> My profile</button>
+    <a routerLink="/workspace" routerLinkActive #dashboardLink="routerLinkActive" [routerLinkActiveOptions]="{ exact: true }" [class.active]="dashboardLink.isActive && !paymentOpen" (click)="sidebar.setMobileOpen(false)"><span>⌂</span> Dashboard</a>
+    <a routerLink="/teachers" routerLinkActive #teachersLink="routerLinkActive" [class.active]="teachersLink.isActive && !paymentOpen" (click)="sidebar.setMobileOpen(false)"><span>{{ isStudent ? '♙' : '♧' }}</span> {{ isStudent ? 'Find teachers' : 'Teacher directory' }}</a>
+    <button type="button" class="profile-overview-nav" [class.active]="profileActive && !paymentOpen" [attr.aria-current]="profileActive && !paymentOpen ? 'page' : null" (click)="profileOverview.emit()"><span>▤</span> My profile</button>
+    @if (profileApproved) {
+      <button type="button" class="payment-nav" [class.active]="paymentOpen" (click)="paymentRequested.emit()" aria-haspopup="dialog"><span aria-hidden="true">₹</span> Payment</button>
+    }
+    @if (profileStatusError) {
+      <div class="payment-status-error" role="alert">{{ profileStatusError }} <button type="button" (click)="retryProfileStatus.emit()">Retry</button></div>
+    }
   }
 </nav>
 <div class="sidebar-user">

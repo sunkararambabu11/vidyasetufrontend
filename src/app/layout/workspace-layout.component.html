@@ -10,11 +10,31 @@
     [isStudent]="isStudent"
     [userName]="userName"
     [adminSection]="adminSection"
+    [profileApproved]="profileStatus === 'APPROVED'"
+    [profileStatusError]="profileStatusError"
+    [paymentOpen]="paymentOpen"
+    (retryProfileStatus)="refreshProfileStatus()"
+    (paymentRequested)="openPayment()"
     (profileOverview)="openProfileOverview()"
     (logout)="requestLogout()"></aside>
   @if (sidebar.mobileOpen()) { <button type="button" class="mobile-nav-backdrop" (click)="sidebar.setMobileOpen(false)" aria-label="Close navigation menu"></button> }
   <router-outlet></router-outlet>
 </div>
+<dialog #paymentDialog class="payment-dialog" aria-labelledby="payment-title" (keydown.escape)="paymentDialog.close()" (close)="paymentOpen = false; copyStatus = ''">
+  <div class="payment-dialog-heading">
+    <h2 id="payment-title">Payment</h2>
+    <button type="button" class="icon-button" (click)="paymentDialog.close()" aria-label="Close payment details">×</button>
+  </div>
+  <div class="payment-details">
+    <div><strong>UPI ID</strong><span>{{ upiId }}</span></div>
+    <button type="button" class="payment-copy" (click)="copyUpiId()" aria-label="Copy UPI ID" title="Copy UPI ID">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="8" width="11" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"></path></svg>
+    </button>
+  </div>
+  @if (copyStatus) { <p class="payment-copy-status" [class.field-error]="copyError" role="status">{{ copyStatus }}</p> }
+  <p>Your payment is safe, secure and trusted. Pay directly to Edvanced Academics via UPI — no hidden charges.</p>
+  <p>After payment, please share the payment reference ID / screenshot on our <a href="https://wa.me/917396894221" target="_blank" rel="noopener noreferrer">WhatsApp</a> or email us at <a href="mailto:support@edvancedacademics.com">support&#64;edvancedacademics.com</a> for confirmation.</p>
+</dialog>
 @if (showLogoutConfirm) {
   <app-confirm-dialog
     title="Do you really want to log out?"

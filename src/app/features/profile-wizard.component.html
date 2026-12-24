@@ -78,7 +78,7 @@
                 </label>
                 <label>Current class / course<input name="classGrade2" [(ngModel)]="student.educationDetails.classGrade" maxlength="40" placeholder="Class 10"></label>
                 <label>Preferred learning mode<select name="studentLearningMode" [(ngModel)]="student.learningNeeds.preferredLearningMode"><option value="ONLINE">Online</option><option value="AT_HOME">At home</option><option value="BOTH">Both</option></select></label>
-                <label class="span-two">What would you like help with?<textarea name="learningDescription" [(ngModel)]="student.learningNeeds.description" required maxlength="5000" rows="4" placeholder="Subjects, goals, and anything your tutor should know"></textarea></label>
+                <label class="span-two">Summarize your skills <textarea name="learningDescription" [(ngModel)]="student.learningNeeds.description" required maxlength="5000" rows="4" placeholder="Subjects, goals, and anything your tutor should know"></textarea></label>
               </div>
             }
             @if (step === 3 && !isStudent) {
