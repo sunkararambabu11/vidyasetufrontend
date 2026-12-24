@@ -156,8 +156,8 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .avatar-stack span:nth-child(3) { background: #ffe8d9; }
 .hero-art { position: relative; display: grid; min-height: 420px; place-items: center; overflow: hidden; border: 1px solid #e9ddff; border-radius: 30px; background: radial-gradient(circle at 50% 44%, #fff 2%, #f0e7ff 62%, #e8dcff 100%); }
 .art-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: #d9c6ff; filter: blur(40px); opacity: .5; }
-.hero-logo { z-index: 1; width: 230px; overflow: hidden; border-radius: 20px; box-shadow: 0 15px 30px rgba(81, 37, 173, .16); }
-.hero-logo img { display: block; width: 100%; }
+.hero-logo { position: absolute; z-index: 1; inset: 0; }
+.hero-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero-note, .floating-pill { position: absolute; z-index: 2; display: flex; align-items: center; gap: 12px; border: 1px solid #e8e1f5; background: rgba(255,255,255,.94); box-shadow: var(--shadow); }
 .hero-note { right: 7%; bottom: 9%; padding: 13px 18px; border-radius: 14px; }
 .note-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 11px; background: #e5f8ee; color: #07834d; font-weight: 800; }
@@ -165,6 +165,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .hero-note small { margin-top: 3px; color: var(--muted); }
 .floating-pill { top: 16%; left: 7%; padding: 10px 15px; border-radius: 99px; color: #4a3e68; font-size: 13px; font-weight: 700; }
 .floating-pill img { width: 24px; height: 24px; object-fit: contain; border-radius: 4px; }
+html:not([data-theme='dark']) .hero-art { border-color: #e2d5fa; background: #f3edff; box-shadow: 0 18px 45px rgba(90, 53, 154, .16); }
+html:not([data-theme='dark']) .hero-logo { inset: 10px; overflow: hidden; border-radius: 21px; }
+html:not([data-theme='dark']) .hero-note, html:not([data-theme='dark']) .floating-pill { border-color: #f0eafa; box-shadow: 0 8px 24px rgba(38, 22, 78, .16); }
 .stats-strip { display: grid; max-width: 1120px; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0 auto 72px; padding: 0 24px; }
 .stats-strip div { padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: white; }
 .stats-strip strong, .stats-strip span { display: block; }
@@ -585,7 +588,6 @@ app-auth-shell, .auth-layout { flex: 1; }
   .hero h1 { font-size: 48px; }
   .hero-copy > p { font-size: 16px; }
   .hero-art { min-height: 280px; }
-  .hero-logo { width: 185px; }
   .hero-note { right: 4%; bottom: 6%; padding: 9px; }
   .floating-pill { top: 9%; left: 4%; }
   .section-heading h2 { font-size: 29px; }
