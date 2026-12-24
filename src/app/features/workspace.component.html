@@ -209,7 +209,7 @@
                   @if (announcementsLoading) { <app-loading-skeleton variant="announcements"></app-loading-skeleton> }
                   @else {
                     @for (announcement of announcementsAdmin; track announcement.announcementId) {
-                      <article class="announcement-admin-row"><p>{{ announcement.description }}</p><small>{{ announcement.createdAt | date:'medium' }}</small><div><button class="action-button action-button-edit" (click)="editAnnouncement(announcement)">Edit</button><button class="action-button action-button-delete" (click)="removeAnnouncement(announcement)">Delete</button></div></article>
+                      <article class="announcement-admin-row"><span class="announcement-mark"><img src="/images/announcement-purple.png" alt="" width="24" height="24"></span><div class="announcement-admin-content"><p>{{ announcement.description }}</p><small>{{ announcement.createdAt | date:'medium' }}</small><div class="announcement-admin-actions"><button class="action-button action-button-edit" (click)="editAnnouncement(announcement)">Edit</button><button class="action-button action-button-delete" (click)="removeAnnouncement(announcement)">Delete</button></div></div></article>
                     } @empty { <div class="empty-state"><p>No announcements have been published.</p></div> }
                   }
                 </section>
@@ -353,7 +353,7 @@
               @if (announcementsLoading) { <app-loading-skeleton variant="announcements"></app-loading-skeleton> }
               @else {
                 @for (announcement of announcements; track announcement.announcementId) {
-                  <article class="announcement-row"><span class="announcement-mark"><img src="/images/announcement.png" alt="" width="24" height="24"></span><div><p>{{ announcement.description }}</p><small>{{ announcement.createdAt | date:'medium' }}</small></div></article>
+                  <article class="announcement-row"><span class="announcement-mark"><img src="/images/announcement-purple.png" alt="" width="24" height="24"></span><div><p>{{ announcement.description }}</p><small>{{ announcement.createdAt | date:'medium' }}</small></div></article>
                 } @empty { <div class="empty-state compact-empty"><p>No announcements right now. Check back for updates.</p></div> }
               }
             </section>
