@@ -24,20 +24,20 @@ The backend allows local development origins by default. For hosting, set `APP_C
 
 `wrangler.jsonc` configures the Angular build output as static assets and enables SPA fallback. Build with `npm run build`, then deploy from this repository with `npx wrangler deploy` (authenticate with `npx wrangler login` first). For a Git-connected Workers build, use `npm run build` as the build command and deploy with `npx wrangler deploy`. The fallback serves `index.html` for client-side routes such as `/workspace` when a visitor refreshes the page.
 
-After login, the HTTP interceptor attaches the saved access token as a `Bearer` authorization header on API requests.
+After login, the HTTP interceptor attaches the saved access token as a `Bearer` authorization header on API requests, except for the public password-recovery endpoints.
 
 If an API request returns `401`, the interceptor uses the saved refresh token, stores the returned session, and retries the original request once. Concurrent expired-token responses share one refresh request; if refresh fails, the session is cleared.
 
 ## Integrated flows
 
-- Account registration, login, authenticated user profile, refresh token, and authenticated password change.
+- Account registration, login, email password recovery, authenticated user profile, refresh token, and authenticated password change. Password recovery uses `/forgot-password` and `/reset-password?token=...` and requires the backend to send reset links pointing to this frontend.
 - Student and teacher profile create, get, update, and submission; catalog category and subcategory lookups power the profile wizard.
 - Student and teacher dashboards with profile review status and announcement feed.
 - Approved teacher directory, private teacher details, review feed, and student create/update review flows.
 - Admin pending review, approved/rejected/draft profile lists, profile details/edit/review/permanent-delete.
 - Admin announcement create/edit/permanent-delete and catalog category/subcategory create/edit/status changes.
 
-The backend currently has no forgotten-password/email reset endpoint or profile document-upload endpoint, so the matching design affordances are intentionally not presented as working actions. Booking and session-management APIs are also outside the implemented backend scope.
+Profile document upload, booking, and session-management APIs are outside the implemented frontend scope.
 
 The catalog read endpoints return active categories and subcategories only. After an item is deactivated, the current API has no admin listing route for discovering it again to reactivate it. Admin profile list responses also contain profile/user IDs rather than names; the workspace loads the full details after an item is selected.
 

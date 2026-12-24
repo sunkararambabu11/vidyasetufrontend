@@ -39,7 +39,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const tokenType = session?.tokenType || 'Bearer';
   const isApiRequest = request.url.startsWith(`${API_BASE_URL}/`) || request.url.startsWith('/api/');
   const isRefreshRequest = request.url === `${API_BASE_URL}/auth/refresh`;
-  if (!token || !isApiRequest || isRefreshRequest) {
+  const isPasswordRecoveryRequest = request.url === `${API_BASE_URL}/auth/forgot-password`
+    || request.url === `${API_BASE_URL}/auth/reset-password-token`;
+  if (!token || !isApiRequest || isRefreshRequest || isPasswordRecoveryRequest) {
     return next(request);
   }
 

@@ -41,6 +41,14 @@ export class ApiService {
     return this.http.post<LoginResponse>(`${this.root}/auth/login`, { email, password });
   }
 
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>(`${this.root}/auth/forgot-password`, { email });
+  }
+
+  resetPasswordWithToken(token: string, newPassword: string, confirmPassword: string): Observable<void> {
+    return this.http.post<void>(`${this.root}/auth/reset-password-token`, { token, newPassword, confirmPassword });
+  }
+
   refresh(refreshToken: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.root}/auth/refresh`, { refreshToken });
   }

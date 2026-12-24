@@ -220,14 +220,8 @@ app-auth-shell, .auth-layout { flex: 1; }
 .role-option span, .role-option small { display: block; }
 .role-option small { margin-top: 4px; color: var(--muted); font-weight: 400; }
 .forgot-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px; }
-.forgot-password-trigger { padding: 0; border: 0; background: transparent; color: var(--purple); font-size: 13px; font-weight: 700; }
+.forgot-password-trigger { color: var(--purple); font-size: 13px; font-weight: 700; text-decoration: none; }
 .forgot-password-trigger:hover { color: var(--purple-dark); text-decoration: underline; }
-.forgot-password-overlay { position: fixed; z-index: 2000; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(26, 19, 44, .5); }
-.forgot-password-dialog { width: min(100%, 430px); padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 20px 55px rgba(25, 16, 44, .24); }
-.forgot-password-dialog .panel-title-row { margin-bottom: 18px; }
-.forgot-password-contact { display: grid; gap: 5px; margin-top: 10px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); color: var(--ink); text-decoration: none; }
-.forgot-password-contact:hover { border-color: var(--purple); }
-.forgot-password-contact span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .auth-switch { margin: 20px 0 0; text-align: center; font-size: 14px; }
 .auth-switch a { margin-left: 4px; color: var(--purple); font-weight: 700; }
 .auth-footnote { max-width: 440px; margin: 18px 0 0; text-align: center; font-size: 12px; }

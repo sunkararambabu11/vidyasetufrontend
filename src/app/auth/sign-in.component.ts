@@ -1,4 +1,4 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
@@ -27,17 +27,11 @@ export class SignInComponent {
   submitted = false;
   busy = false;
   error = '';
-  showForgotPassword = false;
-  readonly supportEmail = 'suppot@gmail.com';
-  readonly whatsappSupportUrl = `https://wa.me/?text=${encodeURIComponent('Hello, I need help resetting my password.')}`;
-  success = this.route.snapshot.queryParamMap.has('registered')
-    ? 'Account created successfully. Sign in with your new credentials.'
-    : '';
-
-  @HostListener('document:keydown.escape')
-  closeForgotPassword(): void {
-    this.showForgotPassword = false;
-  }
+  success = this.route.snapshot.queryParamMap.has('passwordChanged')
+    ? 'Password changed. Please login.'
+    : this.route.snapshot.queryParamMap.has('registered')
+      ? 'Account created successfully. Sign in with your new credentials.'
+      : '';
 
   isInvalid(control: AbstractControl): boolean {
     return control.invalid && (control.touched || this.submitted);

@@ -20,6 +20,16 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/sign-in.component').then(module => module.SignInComponent)
   },
   {
+    path: 'forgot-password',
+    data: { title: 'Forgot Password | Edvanced Academics', robots: 'noindex, nofollow' },
+    loadComponent: () => import('./auth/forgot-password.component').then(module => module.ForgotPasswordComponent)
+  },
+  {
+    path: 'reset-password',
+    data: { title: 'Reset Password | Edvanced Academics', robots: 'noindex, nofollow' },
+    loadComponent: () => import('./auth/reset-password.component').then(module => module.ResetPasswordComponent)
+  },
+  {
     path: 'register',
     data: {
       title: 'Create Your Account | Edvanced Academics',

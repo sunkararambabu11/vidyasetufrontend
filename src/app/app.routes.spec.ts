@@ -12,6 +12,17 @@ class TestWorkspacePageComponent {}
 @Component({ standalone: true, template: '<p>Sign in</p>' })
 class TestSignInComponent {}
 
+describe('password recovery routes', () => {
+  it('exposes lazy-loaded public recovery pages', () => {
+    for (const path of ['forgot-password', 'reset-password']) {
+      const route = routes.find(candidate => candidate.path === path);
+      expect(route?.loadComponent).toBeDefined();
+      expect(route?.canActivate).toBeUndefined();
+      expect(route?.data?.['robots']).toBe('noindex, nofollow');
+    }
+  });
+});
+
 describe('lazy workspace route', () => {
   const isAuthenticated = signal(false);
 

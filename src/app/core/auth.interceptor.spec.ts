@@ -40,6 +40,35 @@ describe('authInterceptor', () => {
       }
     });
 
+    it('sends password recovery requests without a session token or refresh on failure', () => {
+      const authState = TestBed.inject(AuthState);
+      authState.setSession({
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        tokenType: 'Bearer',
+        expiresIn: 3600,
+        user: { id: 'user-id', fullName: 'Test Student', email: 'student@example.com', role: 'STUDENT' }
+      });
+
+      api.forgotPassword('student@example.com').subscribe();
+      const forgotRequest = http.expectOne(`${API_BASE_URL}/auth/forgot-password`);
+      expect(forgotRequest.request.method).toBe('POST');
+      expect(forgotRequest.request.body).toEqual({ email: 'student@example.com' });
+      expect(forgotRequest.request.headers.has('Authorization')).toBeFalse();
+      forgotRequest.flush(null);
+
+      let failed = false;
+      api.resetPasswordWithToken('reset-token', 'password1', 'password1').subscribe({ error: () => failed = true });
+      const resetRequest = http.expectOne(`${API_BASE_URL}/auth/reset-password-token`);
+      expect(resetRequest.request.method).toBe('POST');
+      expect(resetRequest.request.body).toEqual({ token: 'reset-token', newPassword: 'password1', confirmPassword: 'password1' });
+      expect(resetRequest.request.headers.has('Authorization')).toBeFalse();
+      resetRequest.flush({ message: 'Invalid token.' }, { status: 401, statusText: 'Unauthorized' });
+      http.expectNone(`${API_BASE_URL}/auth/refresh`);
+      expect(failed).toBeTrue();
+      expect(authState.isAuthenticated()).toBeTrue();
+    });
+
     api.getOwnProfile().subscribe();
 
     const request = http.expectOne(`${API_BASE_URL}/profiles/me`);
