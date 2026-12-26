@@ -17,13 +17,88 @@ Whether you are a student seeking the right learning support or a teacher lookin
           <div class="floating-pill"><img src="/images/trusted-tutors.png" alt="" width="24" height="24"> Trusted tutors</div>
         </div>
       </section>
-      <section class="stats-strip"><div><strong>Learn with confidence</strong><span>Profiles reviewed by our team</span></div><div><strong>Your goals come first</strong><span>Personalized learning needs</span></div><div><strong>Safe and simple</strong><span>Private details stay private</span></div></section>
+      <section class="home-carousel" aria-label="Edvanced Academics highlights">
+        <div class="carousel-track" [class.carousel-wide]="currentSlide === 2">
+          <article class="carousel-slide" [class.active]="currentSlide === 0" [attr.aria-hidden]="currentSlide !== 0">
+            <img src="/images/landing-slide-1.jpeg" alt="Edvanced Academics learning and tutoring platform">
+          </article>
+          <article class="carousel-slide" [class.active]="currentSlide === 1" [attr.aria-hidden]="currentSlide !== 1">
+            <img src="/images/landing-slide-2.jpeg" alt="Online and offline learning support with Edvanced Academics">
+          </article>
+          <article class="carousel-slide" [class.active]="currentSlide === 2" [attr.aria-hidden]="currentSlide !== 2">
+            <img src="/images/landing-slide-3.jpeg" alt="Find tutors, explore skills and become a tutor">
+          </article>
+        </div>
+        <button type="button" class="carousel-control carousel-prev" (click)="previousSlide()" aria-label="Previous banner">‹</button>
+        <button type="button" class="carousel-control carousel-next" (click)="nextSlide()" aria-label="Next banner">›</button>
+        <div class="carousel-dots" aria-label="Choose banner">
+          <button type="button" [class.active]="currentSlide === 0" (click)="showSlide(0)" aria-label="Show banner 1"></button>
+          <button type="button" [class.active]="currentSlide === 1" (click)="showSlide(1)" aria-label="Show banner 2"></button>
+          <button type="button" [class.active]="currentSlide === 2" (click)="showSlide(2)" aria-label="Show banner 3"></button>
+        </div>
+      </section>
       <section id="how-it-works" class="how-section">
         <div class="section-heading"><span class="eyebrow">HOW Edvanced Academics WORKS</span><h2>A few simple steps to get started</h2><p>Tell us what you need, and we’ll help connect you with the right learning support.</p></div>
         <div class="how-grid">
           <article class="how-card"><span class="step-number">01</span><div class="how-card-heading"><img class="how-card-icon" src="/images/create-profile.png" alt="" width="46" height="46"><h3>Create your profile</h3></div><p>Share your learning goals, subjects, schedule, and location in a guided profile.</p></article>
           <article class="how-card"><span class="step-number">02</span><div class="how-card-heading"><img class="how-card-icon" src="/images/get-verified.png" alt="" width="46" height="46"><h3>Get verified</h3></div><p>Our team reviews new profiles so families and tutors can connect with confidence.</p></article>
           <article class="how-card"><span class="step-number">03</span><div class="how-card-heading"><div class="feature-icon">↗</div><h3>Find your fit</h3></div><p>Explore approved teacher profiles and make an informed choice for your journey.</p></article>
+        </div>
+      </section>
+      <section class="faq-section" aria-labelledby="faq-heading">
+        <div class="section-heading">
+          <span class="eyebrow">NEED HELP?</span>
+          <h2 id="faq-heading">Frequently Asked Questions</h2>
+          <p>Helpful answers about finding teachers and joining Edvanced Academics.</p>
+        </div>
+        <div class="faq-list">
+          <details>
+            <summary><span>What is Edvanced Academics?</span></summary>
+            <p>Edvanced Academics is a learning platform that connects students and parents with suitable teachers for online and home tuition. We help students find personalised learning support based on their class, subject, board, location, schedule and learning goals.</p>
+          </details>
+          <details>
+            <summary><span>How can I find a tutor for my child?</span></summary>
+            <p>Create an account and share the student's class, subjects, board, preferred tuition mode, location and suitable timings. Based on these details, we will help you connect with an appropriate teacher.</p>
+          </details>
+          <details>
+            <summary><span>Do you provide both online and home tuition?</span></summary>
+            <p>Yes. Edvanced Academics supports both online tuition and home tuition, subject to teacher availability in the student's location and the selected subject.</p>
+          </details>
+          <details>
+            <summary><span>Which classes and subjects are covered?</span></summary>
+            <p>We support school and academic learning across different classes, boards and subjects. Availability may vary depending on the subject, class, location and teacher availability. Please contact our support team for current availability.</p>
+          </details>
+          <details>
+            <summary><span>Are the teachers verified?</span></summary>
+            <p>Teacher profiles are reviewed by our team before approval. Teachers may be required to provide identity, qualification and other relevant documents for verification. However, parents are advised to interact with the teacher and confirm all details before starting regular classes.</p>
+          </details>
+          <details>
+            <summary><span>Is a demo or trial class available?</span></summary>
+            <p>Demo or trial class availability depends on the teacher and subject. Please contact our support team before booking to confirm whether a demo class is available and whether any charges apply.</p>
+          </details>
+          <details>
+            <summary><span>How are tuition fees decided?</span></summary>
+            <p>Tuition fees may vary depending on the student's class, subject, board, teacher experience, number of classes, tuition mode and location. The applicable fee will be communicated before the student confirms regular classes.</p>
+          </details>
+          <details>
+            <summary><span>What if the selected teacher is not suitable?</span></summary>
+            <p>If the teacher is not suitable, please inform our support team. We will review the concern and, subject to availability, help you find another suitable teacher.</p>
+          </details>
+          <details>
+            <summary><span>How can teachers join Edvanced Academics?</span></summary>
+            <p>Teachers can create an account and submit their profile with their qualifications, subjects, experience, preferred classes, location and availability. Profiles are reviewed by our team before approval.</p>
+          </details>
+          <details>
+            <summary><span>How is my personal information protected?</span></summary>
+            <p>Personal information is used to provide and improve our services, connect students with suitable teachers and communicate important updates. Contact details are shared only when necessary for an approved learning requirement. For more information, please read our Privacy Policy.</p>
+          </details>
+        </div>
+        <div class="faq-support">
+          <div>
+            <strong>Still have a question?</strong>
+            <span>Our support team is happy to help.</span>
+          </div>
+          <a href="mailto:support@edvancedacademics.com" class="button button-primary">support&#64;edvancedacademics.com</a>
         </div>
       </section>
       <section class="cta-band"><div><span class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span><h2>Ready to make learning personal?</h2></div><a routerLink="/register" class="button button-white">Create your free account <span>→</span></a></section>
