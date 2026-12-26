@@ -8,7 +8,7 @@ export function errorMessage(error: unknown): string {
     }
     if (typeof body === 'string' && body.trim()) return body;
     return error.status === 0
-      ? 'Cannot reach the API. Check that the backend is running and try again.'
+      ? 'Something went wrong. Please try again in a moment.'
       : `The request failed (${error.status}).`;
   }
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
