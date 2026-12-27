@@ -8,6 +8,7 @@ import { ForgotPasswordComponent } from './forgot-password.component';
 import { ResetPasswordComponent } from './reset-password.component';
 import { SignInComponent } from './sign-in.component';
 import { SignUpComponent } from './sign-up.component';
+import { OtpVerificationComponent } from './otp-verification.component';
 
 describe('authentication components', () => {
   let routeSnapshot: {
@@ -21,14 +22,14 @@ describe('authentication components', () => {
       queryParamMap: convertToParamMap({})
     };
     await TestBed.configureTestingModule({
-      imports: [SignInComponent, SignUpComponent, ForgotPasswordComponent, ResetPasswordComponent],
+      imports: [SignInComponent, SignUpComponent, OtpVerificationComponent, ForgotPasswordComponent, ResetPasswordComponent],
       providers: [
         provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: { snapshot: routeSnapshot }
         },
-        { provide: AuthService, useValue: { register: jasmine.createSpy('register'), login: jasmine.createSpy('login') } },
+        { provide: AuthService, useValue: { register: jasmine.createSpy('register'), verifyRegistration: jasmine.createSpy('verifyRegistration'), login: jasmine.createSpy('login') } },
         { provide: ApiService, useValue: { forgotPassword: jasmine.createSpy('forgotPassword'), resetPasswordWithToken: jasmine.createSpy('resetPasswordWithToken') } }
       ]
     }).compileComponents();
@@ -263,12 +264,13 @@ describe('authentication components', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/workspace']);
   });
 
-  it('registers with the country code and returns to sign in', () => {
+  it('registers with the country code and navigates to the OTP page', () => {
     const auth = TestBed.inject(AuthService);
     const router = TestBed.inject(Router);
     (auth.register as jasmine.Spy).and.returnValue(of(undefined));
     spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
-    const component = TestBed.createComponent(SignUpComponent).componentInstance;
+    const fixture = TestBed.createComponent(SignUpComponent);
+    const component = fixture.componentInstance;
     component.form.setValue({
       fullName: 'Test Student',
       phoneNumber: '9876543210',
@@ -279,6 +281,7 @@ describe('authentication components', () => {
     });
 
     component.submit();
+    fixture.detectChanges();
 
     expect(auth.register).toHaveBeenCalledWith({
       fullName: 'Test Student',
@@ -288,6 +291,68 @@ describe('authentication components', () => {
       confirmPassword: 'password',
       role: 'STUDENT'
     });
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { registered: 'true' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/verify-registration'], {
+      state: {
+        registrationRequest: {
+          fullName: 'Test Student',
+          phoneNumber: '+919876543210',
+          email: 'student@example.com',
+          password: 'password',
+          confirmPassword: 'password',
+          role: 'STUDENT'
+        }
+      }
+    });
+  });
+
+  it('verifies a 6-digit registration code on the separate OTP page', () => {
+    history.replaceState({
+      registrationRequest: {
+        fullName: 'Test Student',
+        phoneNumber: '+919876543210',
+        email: 'student@example.com',
+        password: 'password',
+        confirmPassword: 'password',
+        role: 'STUDENT'
+      }
+    }, '');
+    const auth = TestBed.inject(AuthService);
+    (auth.verifyRegistration as jasmine.Spy).and.returnValue(of(undefined));
+    const fixture = TestBed.createComponent(OtpVerificationComponent);
+    const component = fixture.componentInstance;
+    component.form.controls.code.setValue('123456');
+    component.submit();
+    fixture.detectChanges();
+
+    expect(auth.verifyRegistration).toHaveBeenCalledOnceWith('student@example.com', '123456');
+    expect(component.success).toBeTrue();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Account created successfully');
+  });
+
+  it('keeps the OTP code and page after a verification error', () => {
+    history.replaceState({
+      registrationRequest: {
+        fullName: 'Test Student',
+        phoneNumber: '+919876543210',
+        email: 'student@example.com',
+        password: 'password',
+        confirmPassword: 'password',
+        role: 'STUDENT'
+      }
+    }, '');
+    const auth = TestBed.inject(AuthService);
+    (auth.verifyRegistration as jasmine.Spy).and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 400, error: { message: 'Verification code is invalid or expired.' } }))
+    );
+    const fixture = TestBed.createComponent(OtpVerificationComponent);
+    const component = fixture.componentInstance;
+    component.form.controls.code.setValue('111111');
+    component.submit();
+    fixture.detectChanges();
+
+    expect(component.email).toBe('student@example.com');
+    expect(component.form.controls.code.value).toBe('111111');
+    expect(component.error).toBe('Verification code is invalid or expired.');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Verification code is invalid or expired.');
   });
 });

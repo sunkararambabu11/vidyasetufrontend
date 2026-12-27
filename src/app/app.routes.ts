@@ -39,6 +39,14 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/sign-up.component').then(module => module.SignUpComponent)
   },
   {
+    path: 'verify-registration',
+    data: {
+      title: 'Verify Your Account | Edvanced Academics',
+      robots: 'noindex, nofollow'
+    },
+    loadComponent: () => import('./auth/otp-verification.component').then(module => module.OtpVerificationComponent)
+  },
+  {
     path: 'profile/edit',
     canActivate: [authenticatedGuard, roleGuard],
     data: { roles: ['STUDENT', 'TEACHER'], robots: 'noindex, nofollow', hidePublicHeader: true },

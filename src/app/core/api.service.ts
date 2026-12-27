@@ -11,6 +11,7 @@ import {
   DirectoryTeacherDetails,
   LoginResponse,
   ProfileSummary,
+  RegistrationRequest,
   StudentProfile,
   StudentProfilePayload,
   Subcategory,
@@ -26,15 +27,12 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly root = API_BASE_URL;
 
-  register(request: {
-    fullName: string;
-    phoneNumber: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-    role: 'STUDENT' | 'TEACHER';
-  }): Observable<UserResponse> {
+  register(request: RegistrationRequest): Observable<UserResponse> {
     return this.http.post<UserResponse>(`${this.root}/auth/register`, request);
+  }
+
+  verifyRegistration(email: string, code: string): Observable<void> {
+    return this.http.post<void>(`${this.root}/auth/verify-registration`, { email, code });
   }
 
   login(email: string, password: string): Observable<LoginResponse> {

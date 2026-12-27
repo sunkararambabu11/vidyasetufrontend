@@ -1,0 +1,60 @@
+<app-auth-shell>
+  <div class="auth-intro otp-intro">
+    <span class="feature-icon auth-icon" aria-hidden="true">
+      <svg class="otp-mail-icon" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 6 9-6"></path></svg>
+    </span>
+    <span class="eyebrow">ONE LAST STEP</span>
+    <h1>{{ success ? 'Account verified' : 'Verify your email' }}</h1>
+    @if (!success) {
+      <p>Enter the 6-digit code sent to<br><strong>{{ email }}</strong></p>
+    }
+  </div>
+
+  @if (!success) {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="otp-label" for="otp-code">Verification code</label>
+      <input
+        id="otp-code"
+        class="otp-input"
+        formControlName="code"
+        [class.input-invalid]="submitted && form.controls.code.invalid"
+        [attr.aria-invalid]="submitted && form.controls.code.invalid"
+        [attr.aria-describedby]="submitted && form.controls.code.invalid ? 'otp-error' : null"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        pattern="[0-9]*"
+        placeholder="000000"
+        (input)="otpInput($event)">
+      @if (submitted && form.controls.code.invalid) {
+        <small id="otp-error" class="field-error" role="alert">
+          @if (form.controls.code.hasError('required')) { Enter the 6-digit verification code. }
+          @else { Enter exactly 6 digits. }
+        </small>
+      }
+
+      @if (error) { <div class="alert alert-error" role="alert">{{ error }}</div> }
+
+      <button class="button button-primary button-full" type="submit" [disabled]="busy">
+        @if (busy) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Verifying…</span> }
+        @else { Verify account <span aria-hidden="true">→</span> }
+      </button>
+
+      <button class="button button-outline button-full resend-button" type="button" (click)="resendCode()" [disabled]="resendBusy || resendSeconds > 0">
+        @if (resendBusy) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Resending…</span> }
+        @else if (resendSeconds > 0) { Resend code in {{ resendSeconds }}s }
+        @else { Resend code }
+      </button>
+    </form>
+  } @else {
+    <div class="otp-success" role="status">
+      <div class="otp-success-mark" aria-hidden="true">✓</div>
+      <strong>Account created successfully</strong>
+      <p>You can now sign in with your email and password.</p>
+    </div>
+    <button class="button button-primary button-full" type="button" (click)="continueToLogin()">Continue to login <span aria-hidden="true">→</span></button>
+  }
+
+  <p class="auth-switch"><a routerLink="/register">Back to create account</a></p>
+</app-auth-shell>

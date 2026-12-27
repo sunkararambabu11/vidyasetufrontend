@@ -1,4 +1,12 @@
 export type UserRole = 'ADMIN' | 'STUDENT' | 'TEACHER';
+export interface RegistrationRequest {
+  fullName: string;
+  phoneNumber: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  role: 'STUDENT' | 'TEACHER';
+}
 export type ProfileStatus = 'DRAFT' | 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED';
 
 export interface ApiEnvelope<T> {

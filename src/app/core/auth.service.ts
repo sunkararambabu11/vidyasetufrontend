@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { ApiService } from './api.service';
-import { LoginResponse, UserResponse } from './api.models';
+import { LoginResponse, RegistrationRequest, UserResponse } from './api.models';
 import { AuthState } from '../service/auth.state';
 
 @Injectable({ providedIn: 'root' })
@@ -18,15 +18,12 @@ export class AuthService {
     return this.api.login(email, password).pipe(tap(session => this.state.setSession(session)));
   }
 
-  register(request: {
-    fullName: string;
-    phoneNumber: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-    role: 'STUDENT' | 'TEACHER';
-  }): Observable<UserResponse> {
+  register(request: RegistrationRequest): Observable<UserResponse> {
     return this.api.register(request);
+  }
+
+  verifyRegistration(email: string, code: string): Observable<void> {
+    return this.api.verifyRegistration(email, code);
   }
 
   refresh(): Observable<LoginResponse> {

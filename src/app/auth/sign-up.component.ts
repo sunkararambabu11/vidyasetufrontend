@@ -17,6 +17,7 @@ export class SignUpComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder);
+  private registrationRequest: import('../core/api.models').RegistrationRequest | null = null;
 
   readonly form = this.formBuilder.group({
     fullName: this.formBuilder.nonNullable.control('', [Validators.required, Validators.maxLength(120), nonWhitespaceValidator]),
@@ -31,7 +32,6 @@ export class SignUpComponent {
   submitted = false;
   busy = false;
   error = '';
-
   isInvalid(control: AbstractControl): boolean {
     return control.invalid && (control.touched || this.submitted);
   }
@@ -43,6 +43,7 @@ export class SignUpComponent {
 
   submit(): void {
     this.error = '';
+    if (this.busy) return;
     this.submitted = true;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -50,21 +51,25 @@ export class SignUpComponent {
     }
 
     const { fullName, phoneNumber, email, password, confirmPassword, role } = this.form.getRawValue();
-    this.busy = true;
-    this.auth.register({
+    this.registrationRequest = {
       fullName: fullName.trim(),
       phoneNumber: withIndiaCountryCode(phoneNumber),
       email: email.trim(),
       password,
       confirmPassword,
       role
-    }).subscribe({
+    };
+    this.busy = true;
+    this.auth.register(this.registrationRequest).subscribe({
       next: () => {
         this.busy = false;
-        void this.router.navigate(['/login'], { queryParams: { registered: 'true' } });
+        void this.router.navigate(['/verify-registration'], {
+          state: { registrationRequest: this.registrationRequest }
+        });
       },
       error: err => {
         this.busy = false;
+        this.registrationRequest = null;
         this.error = errorMessage(err);
       }
     });
