@@ -134,6 +134,21 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const link = (fixture.nativeElement as HTMLElement).querySelector('footer a[href="mailto:support@edvancedacademics.com"]');
-    expect(link?.textContent).toContain('support@edvancedacademics.com');
+    expect(link?.textContent).toContain('Support');
+  });
+
+  it('links to Edvanced Academics social profiles in the public footer', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const socialLinks = fixture.nativeElement.querySelectorAll('.footer-social-links a') as NodeListOf<HTMLAnchorElement>;
+
+    expect(socialLinks.length).toBe(3);
+    expect(socialLinks[0].href).toBe('https://www.facebook.com/share/1MnyDriYDV/');
+    expect(socialLinks[1].href).toContain('instagram.com/edvanced_academics');
+    expect(socialLinks[2].href).toContain('linkedin.com/in/edvanced-academics-b69008459');
+    socialLinks.forEach(link => {
+      expect(link.target).toBe('_blank');
+      expect(link.rel).toBe('noopener noreferrer');
+    });
   });
 });

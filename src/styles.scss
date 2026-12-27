@@ -261,6 +261,12 @@ html:not([data-theme='dark']) .hero-note, html:not([data-theme='dark']) .floatin
 .footer-bottom nav span { width: 1px; height: 16px; background: var(--line); }
 .footer-bottom nav a { font-weight: 700; }
 .footer-bottom nav a:hover { color: var(--purple); }
+.footer-bottom .footer-social-links { gap: 8px; }
+.footer-social-links a { display: inline-grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease; }
+.footer-social-links a:hover { border-color: #bda5ff; background: var(--purple-soft); color: var(--purple); transform: translateY(-2px); }
+.footer-social-links a:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.footer-social-links svg { width: 18px; height: 18px; fill: currentColor; }
+.footer-social-links .brand-logo { width: 20px; height: 20px; border-radius: 4px; }
 .public-footer .brand { color: var(--ink); font-size: 19px; }
 .public-footer .brand-cap { font-size: 25px; }
 
