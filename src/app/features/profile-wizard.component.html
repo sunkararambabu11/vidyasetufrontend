@@ -64,7 +64,7 @@
             @if (step === 3 && isStudent) {
               <h1>What would you like to learn?</h1><p class="lead">Share your tuition preferences so we can find the right teacher.</p>
               <div class="form-grid">
-                <label>Subject category
+                <label>Learning category
                   <select name="studentCategory" [(ngModel)]="student.learningNeeds.categoryId" (ngModelChange)="loadSubcategories($event)" required>
                     <option value="">Choose category</option>
                     @for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }
@@ -86,7 +86,7 @@
               @for (area of teacher.teachingExpertise.areas; track $index; let i = $index) {
                 <div class="subject-panel">
                   <div class="form-grid">
-                    <label>Subject category<select [name]="'teacherCategory' + i" [(ngModel)]="area.categoryId" (ngModelChange)="loadTeacherSubcategories(i, $event)" required>
+                    <label>Teaching category<select [name]="'teacherCategory' + i" [(ngModel)]="area.categoryId" (ngModelChange)="loadTeacherSubcategories(i, $event)" required>
                       <option value="">Choose category</option>@for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }
                     </select></label>
                     <label>Subject / skill<select [name]="'teacherSubject' + i" [(ngModel)]="area.subcategoryId" required>
