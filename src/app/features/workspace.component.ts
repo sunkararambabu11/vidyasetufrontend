@@ -727,11 +727,12 @@ export class WorkspaceComponent implements OnInit {
 
   editCategory(category: Category): void {
     this.editingCategoryId = category.id;
-    this.categoryDraft = { code: category.code, name: category.name, description: category.description };
+    this.categoryDraft = { code: category.code, name: '', description: '' };
   }
 
   saveCategory(): void {
-    const request = { ...this.categoryDraft, code: this.categoryDraft.code.trim(), name: this.categoryDraft.name.trim() };
+    const code = this.categoryDraft.code.trim();
+    const request = { code, name: code, description: '' };
     this.busy = true;
     this.activeAdminAction = 'category';
     const operation = this.editingCategoryId
@@ -760,15 +761,16 @@ export class WorkspaceComponent implements OnInit {
 
   editSubcategory(subcategory: Subcategory): void {
     this.editingSubcategoryId = subcategory.id;
-    this.subcategoryDraft = { code: subcategory.code, name: subcategory.name, description: subcategory.description };
+    this.subcategoryDraft = { code: subcategory.code, name: '', description: '' };
   }
 
   saveSubcategory(): void {
     if (!this.selectedCategory) return;
+    const code = this.subcategoryDraft.code.trim();
     const request = {
-      ...this.subcategoryDraft,
-      code: this.subcategoryDraft.code.trim(),
-      name: this.subcategoryDraft.name.trim(),
+      code,
+      name: code,
+      description: '',
       categoryId: this.selectedCategory.id
     };
     this.busy = true;
