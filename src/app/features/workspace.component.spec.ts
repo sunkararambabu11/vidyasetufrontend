@@ -159,6 +159,7 @@ describe('WorkspaceComponent', () => {
       learningNeeds: {
         categoryId: 'category-1',
         subcategoryId: 'subject-1',
+        areas: [{ categoryId: 'category-1', subcategoryIds: ['subject-1'] }],
         description: 'Mathematics support',
         preferredLearningMode: 'ONLINE',
         jobPreparationInterests: [],

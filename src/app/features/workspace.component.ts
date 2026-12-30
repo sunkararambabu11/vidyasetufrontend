@@ -197,6 +197,32 @@ export class WorkspaceComponent implements OnInit {
     return profile.teachingExpertise.areas.map(area => `${area.experienceYears} years`).join(', ') || 'Not specified';
   }
 
+  learningAreas(profile: StudentProfile): Array<{ categoryId: string; categoryName?: string; subcategoryId?: string; subcategoryIds?: string[]; subcategoryName?: string; subcategoryNames?: string[] }> {
+    if (profile.learningNeeds.areas?.length) return profile.learningNeeds.areas;
+    if (profile.learningNeeds.categoryId || profile.learningNeeds.subcategoryId) {
+      return [{
+        categoryId: profile.learningNeeds.categoryId,
+        categoryName: profile.learningNeeds.categoryName,
+        subcategoryId: profile.learningNeeds.subcategoryId,
+        subcategoryIds: profile.learningNeeds.subcategoryId ? [profile.learningNeeds.subcategoryId] : [],
+        subcategoryName: profile.learningNeeds.subcategoryName
+      }];
+    }
+    return [];
+  }
+
+  learningCategoryName(area: { categoryName?: string; categoryId: string }): string {
+    return area.categoryName?.trim() || area.categoryId?.trim() || 'Not provided';
+  }
+
+  learningSubjectNames(area: { subcategoryId?: string; subcategoryIds?: string[]; subcategoryName?: string; subcategoryNames?: string[] }): string {
+    const names = area.subcategoryNames?.map(name => name.trim()).filter(Boolean) ?? [];
+    if (names.length) return names.join(', ');
+    if (area.subcategoryName?.trim()) return area.subcategoryName.trim();
+    const ids = area.subcategoryIds?.length ? area.subcategoryIds : (area.subcategoryId ? [area.subcategoryId] : []);
+    return ids.map(id => id.trim()).filter(Boolean).join(', ') || 'Not provided';
+  }
+
   logout(): void {
     this.auth.logout();
     void this.router.navigate(['/login']);

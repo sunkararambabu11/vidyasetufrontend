@@ -18,11 +18,13 @@ import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
 import { TermsDialogComponent, TermsSection } from '../shared/terms-dialog.component';
 import {
   Category,
+  LearningArea,
   StudentProfile,
   StudentProfilePayload,
   Subcategory,
   TeacherProfile,
-  TeacherProfilePayload
+  TeacherProfilePayload,
+  TeachingArea
 } from '../core/api.models';
 
 const DAYS = [
@@ -49,6 +51,7 @@ export class ProfileWizardComponent implements OnInit {
 
   categories: Category[] = [];
   subcategories: Subcategory[] = [];
+  studentSubcategories = new Map<number, Subcategory[]>();
   teacherSubcategories = new Map<number, Subcategory[]>();
   existing: StudentProfile | TeacherProfile | null = null;
   loading = true;
@@ -188,6 +191,7 @@ export class ProfileWizardComponent implements OnInit {
     learningNeeds: {
       categoryId: '',
       subcategoryId: '',
+      areas: [{ categoryId: '', subcategoryIds: [] }],
       description: '',
       preferredLearningMode: 'ONLINE',
       jobPreparationInterests: [],
@@ -218,6 +222,7 @@ export class ProfileWizardComponent implements OnInit {
       areas: [{
         categoryId: '',
         subcategoryId: '',
+        subcategoryIds: [],
         description: '',
         experienceYears: Number.NaN,
         classGrades: [],
@@ -238,6 +243,8 @@ export class ProfileWizardComponent implements OnInit {
     this.teacher.teachingExpertise.areas.map(area => this.createExperienceControl(area.experienceYears))
   );
   experienceSubmitted = false;
+  learningSubmitted = false;
+  teachingSubmitted = false;
 
   get asideTitle(): string {
     return this.step === 5 ? 'Ready for review' : this.step === 2 ? 'Build trust with learners' : 'Learning that fits your life';
@@ -256,9 +263,23 @@ export class ProfileWizardComponent implements OnInit {
 
   get teachingSummary(): string {
     return this.teacher.teachingExpertise.areas.map(area => {
-      const subject = this.subcategories.find(item => item.id === area.subcategoryId)?.name ?? 'Subject';
-      return `${subject} · ${area.experienceYears} years`;
+      const subjectNames = this.teacherSubjectNames(area);
+      return `${subjectNames.join(', ') || 'Subject'} · ${area.experienceYears} years`;
     }).join('; ');
+  }
+
+  canSubmitProfile(): boolean {
+    if (!this.termsRead || !this.confirmed) return false;
+    if (this.isStudent) {
+      const areas = this.student.learningNeeds.areas;
+      return areas.length > 0
+        && areas.every(area => area.categoryId.trim() && (area.subcategoryIds ?? []).some(id => id.trim()))
+        && new Set(areas.map(area => area.categoryId.trim())).size === areas.length;
+    }
+    const areas = this.teacher.teachingExpertise.areas;
+    return areas.length > 0
+      && areas.every(area => area.categoryId.trim() && (area.subcategoryIds ?? []).some(id => id.trim()) && area.description.trim())
+      && new Set(areas.map(area => area.categoryId.trim())).size === areas.length;
   }
 
   ngOnInit(): void {
@@ -273,6 +294,7 @@ export class ProfileWizardComponent implements OnInit {
             if (area.categoryId) this.loadTeacherSubcategories(index, area.categoryId);
           });
         }
+
         this.loading = false;
       },
       error: err => {
@@ -294,10 +316,18 @@ export class ProfileWizardComponent implements OnInit {
     this.api.getSubcategories(categoryId).subscribe({
       next: subjects => {
         this.subcategories = subjects.filter(subject => subject.active);
-        if (this.isStudent && !this.subcategories.some(item => item.id === this.student.learningNeeds.subcategoryId)) {
-          this.student.learningNeeds.subcategoryId = '';
-        }
       },
+      error: err => this.error = errorMessage(err)
+    });
+  }
+
+  loadStudentSubcategories(index: number, categoryId: string): void {
+    if (!categoryId) {
+      this.studentSubcategories.delete(index);
+      return;
+    }
+    this.api.getSubcategories(categoryId).subscribe({
+      next: subjects => this.studentSubcategories.set(index, subjects.filter(subject => subject.active)),
       error: err => this.error = errorMessage(err)
     });
   }
@@ -312,10 +342,139 @@ export class ProfileWizardComponent implements OnInit {
         const activeSubjects = subjects.filter(subject => subject.active);
         this.teacherSubcategories.set(index, activeSubjects);
         const area = this.teacher.teachingExpertise.areas[index];
-        if (area && !activeSubjects.some(item => item.id === area.subcategoryId)) area.subcategoryId = '';
+        if (area) {
+          area.subcategoryIds = (area.subcategoryIds ?? []).filter(id =>
+            activeSubjects.some(item => item.id === id)
+          );
+          area.subcategoryId = area.subcategoryIds[0] ?? '';
+        }
       },
       error: err => this.error = errorMessage(err)
     });
+  }
+
+  changeStudentCategory(index: number, categoryId: string): void {
+    const areas = this.student.learningNeeds.areas;
+    if (categoryId && areas.some((area, areaIndex) => areaIndex !== index && area.categoryId === categoryId)) {
+      areas[index].categoryId = '';
+      areas[index].subcategoryIds = [];
+      this.error = 'A category can only be added once.';
+      return;
+    }
+    this.error = '';
+    areas[index].categoryId = categoryId.trim();
+    areas[index].subcategoryIds = [];
+    this.student.learningNeeds.categoryId = '';
+    this.student.learningNeeds.subcategoryId = '';
+    if (categoryId) this.loadStudentSubcategories(index, categoryId);
+  }
+
+  changeTeacherCategory(index: number, categoryId: string): void {
+    const areas = this.teacher.teachingExpertise.areas;
+    if (categoryId && areas.some((area, areaIndex) => areaIndex !== index && area.categoryId === categoryId)) {
+      areas[index].categoryId = '';
+      areas[index].subcategoryId = '';
+      areas[index].subcategoryIds = [];
+      this.error = 'A category can only be added once.';
+      return;
+    }
+    this.error = '';
+    areas[index].categoryId = categoryId.trim();
+    areas[index].subcategoryId = '';
+    areas[index].subcategoryIds = [];
+    this.loadTeacherSubcategories(index, categoryId);
+  }
+
+  isStudentSubjectSelected(area: LearningArea, subjectId: string): boolean {
+    return (area.subcategoryIds ?? []).includes(subjectId);
+  }
+
+  toggleStudentSubject(area: LearningArea, subjectId: string): void {
+    const selected = new Set((area.subcategoryIds ?? []).map(id => id.trim()).filter(Boolean));
+    if (selected.has(subjectId)) selected.delete(subjectId);
+    else selected.add(subjectId);
+    area.subcategoryIds = [...selected];
+    this.syncLegacyStudentSelection();
+  }
+
+  isTeacherSubjectSelected(area: TeachingArea, subjectId: string): boolean {
+    return (area.subcategoryIds ?? []).includes(subjectId);
+  }
+
+  toggleTeacherSubject(area: TeachingArea, subjectId: string): void {
+    const selected = new Set((area.subcategoryIds ?? []).map(id => id.trim()).filter(Boolean));
+    if (selected.has(subjectId)) selected.delete(subjectId);
+    else selected.add(subjectId);
+    area.subcategoryIds = [...selected];
+    area.subcategoryId = area.subcategoryIds[0] ?? '';
+  }
+
+  addStudentLearningArea(): void {
+    this.student.learningNeeds.areas.push({ categoryId: '', subcategoryIds: [] });
+  }
+
+  removeStudentLearningArea(index: number): void {
+    this.student.learningNeeds.areas.splice(index, 1);
+    if (!this.student.learningNeeds.areas.length) {
+      this.addStudentLearningArea();
+    }
+    this.studentSubcategories = new Map(
+      [...this.studentSubcategories.entries()]
+        .filter(([areaIndex]) => areaIndex !== index)
+        .map(([areaIndex, subjects]) => [areaIndex > index ? areaIndex - 1 : areaIndex, subjects])
+    );
+    this.syncLegacyStudentSelection();
+  }
+
+  categoryName(categoryId: string): string {
+    return this.categories.find(category => category.id === categoryId)?.name ?? categoryId;
+  }
+
+  studentSubjectNames(area: LearningArea): string[] {
+    if (area.subcategoryNames?.length) return area.subcategoryNames.map(name => name.trim()).filter(Boolean);
+    const ids = area.subcategoryIds?.length ? area.subcategoryIds : (area.subcategoryId ? [area.subcategoryId] : []);
+    return ids.map(id => this.subcategories.find(subject => subject.id === id)?.name ?? id);
+  }
+
+  teacherSubjectNames(area: TeachingArea): string[] {
+    if (area.subcategoryNames?.length) return area.subcategoryNames.map(name => name.trim()).filter(Boolean);
+    const ids = area.subcategoryIds?.length ? area.subcategoryIds : (area.subcategoryId ? [area.subcategoryId] : []);
+    return ids.map(id => this.teacherSubcategories.get(this.teacher.teachingExpertise.areas.indexOf(area))
+      ?.find(subject => subject.id === id)?.name ?? id);
+  }
+
+  private syncLegacyStudentSelection(): void {
+    const first = this.student.learningNeeds.areas.find(area => area.categoryId && area.subcategoryIds?.length);
+    this.student.learningNeeds.categoryId = first?.categoryId.trim() ?? '';
+    this.student.learningNeeds.subcategoryId = first?.subcategoryIds?.[0]?.trim() ?? '';
+  }
+
+  isStudentCategoryInvalid(index: number): boolean {
+    return this.learningSubmitted && !this.student.learningNeeds.areas[index]?.categoryId?.trim();
+  }
+
+  isStudentSubjectInvalid(index: number): boolean {
+    const area = this.student.learningNeeds.areas[index];
+    return this.learningSubmitted && !!area?.categoryId?.trim()
+      && !(area.subcategoryIds ?? []).some(id => id.trim());
+  }
+
+  isStudentDescriptionInvalid(): boolean {
+    return this.learningSubmitted && !this.student.learningNeeds.description.trim();
+  }
+
+  isTeacherCategoryInvalid(index: number): boolean {
+    return this.teachingSubmitted && !this.teacher.teachingExpertise.areas[index]?.categoryId?.trim();
+  }
+
+  isTeacherSubjectInvalid(index: number): boolean {
+    const area = this.teacher.teachingExpertise.areas[index];
+    return this.teachingSubmitted && !!area?.categoryId?.trim()
+      && !(area.subcategoryIds ?? []).some(id => id.trim());
+  }
+
+  private focusFirstInvalid(selector: string): void {
+    setTimeout(() => document.querySelector<HTMLElement>(selector)?.focus(), 0);
   }
 
   nextStep(): void {
@@ -357,14 +516,56 @@ export class ProfileWizardComponent implements OnInit {
       this.error = 'Enter your qualification and specialization.';
       return;
     }
-    if (this.step === 3 && this.isStudent && (!this.student.learningNeeds.categoryId || !this.student.learningNeeds.subcategoryId || !this.student.learningNeeds.description.trim())) {
-      this.error = 'Choose a subject and describe the learning support you need.';
-      return;
+    if (this.step === 3 && this.isStudent) {
+      this.learningSubmitted = true;
+      this.syncLegacyStudentSelection();
+      const areas = this.student.learningNeeds.areas;
+      if (!areas.length || areas.some(area => !area.categoryId?.trim())) {
+        this.error = 'Select at least one learning category.';
+        this.focusFirstInvalid('.student-category-invalid');
+        return;
+      }
+      if (areas.some(area => !(area.subcategoryIds ?? []).some(id => id.trim()))) {
+        this.error = 'Select at least one subject for each category.';
+        this.focusFirstInvalid('.student-subject-invalid input');
+        return;
+      }
+      if (this.hasDuplicateStudentAreas()) {
+        this.error = 'A category can only be added once.';
+        return;
+      }
+      if (!this.student.learningNeeds.description.trim()) {
+        this.error = 'Describe the learning support you need.';
+        this.focusFirstInvalid('textarea[name="learningDescription"]');
+        return;
+      }
+    }
+    if (this.step === 3 && this.isStudent) {
+      this.normalizeStudentAreas();
+      if (!this.student.learningNeeds.categoryId || !this.student.learningNeeds.subcategoryId) {
+        this.error = 'Choose at least one category and subject.';
+        return;
+      }
     }
     if (this.step === 3 && !this.isStudent) {
+      this.teachingSubmitted = true;
       this.experienceSubmitted = true;
       this.experienceYearsControls.markAllAsTouched();
       const areas = this.teacher.teachingExpertise.areas;
+      if (!areas.length || areas.some(area => !area.categoryId?.trim())) {
+        this.error = 'Select at least one teaching category.';
+        this.focusFirstInvalid('.teacher-category-invalid');
+        return;
+      }
+      if (areas.some(area => !(area.subcategoryIds ?? []).some(id => id.trim()))) {
+        this.error = 'Select at least one subject for each category.';
+        this.focusFirstInvalid('.teacher-subject-invalid input');
+        return;
+      }
+      if (this.hasDuplicateTeacherAreas()) {
+        this.error = 'A category can only be added once.';
+        return;
+      }
       if (this.experienceYearsControls.length !== areas.length || this.experienceYearsControls.invalid) {
         this.error = 'Enter years of experience between 0 and 60 for each subject.';
         return;
@@ -377,8 +578,15 @@ export class ProfileWizardComponent implements OnInit {
         }
         areas[index].experienceYears = years;
       }
-      if (this.teacher.teachingExpertise.areas.some(area => !area.categoryId || !area.subcategoryId || !area.description.trim())) {
+      if (areas.some(area => !area.description.trim())) {
         this.error = 'Complete the category, subject, and teaching approach for each subject.';
+        return;
+      }
+      this.normalizeTeacherAreas();
+    }
+    if (this.step === 3 && !this.isStudent) {
+      if (!this.teacher.teachingExpertise.areas.length) {
+        this.error = 'Select at least one category and subject.';
         return;
       }
     }
@@ -436,6 +644,7 @@ export class ProfileWizardComponent implements OnInit {
     this.teacher.teachingExpertise.areas.push({
       categoryId: '',
       subcategoryId: '',
+      subcategoryIds: [],
       description: '',
       experienceYears: Number.NaN,
       classGrades: [],
@@ -486,6 +695,11 @@ export class ProfileWizardComponent implements OnInit {
     this.busy = true;
     this.syncPersonalDetails();
     if (this.isStudent) {
+      if (!this.normalizeStudentAreas()) {
+        this.busy = false;
+        this.error = 'Select at least one category and subject.';
+        return;
+      }
       this.student.availability.startTime = this.startTime;
       this.student.availability.endTime = this.endTime;
       const save = this.existing
@@ -495,6 +709,11 @@ export class ProfileWizardComponent implements OnInit {
         next: profile => this.submitForReview(profile),
         error: err => this.fail(err)
       });
+      return;
+    }
+    if (!this.normalizeTeacherAreas()) {
+      this.busy = false;
+      this.error = 'Select at least one category and subject.';
       return;
     }
     this.teacher.availability.startTime = this.startTime;
@@ -531,6 +750,26 @@ export class ProfileWizardComponent implements OnInit {
       alternatePhoneNumber: toNationalPhoneNumber(profile.personalDetails.alternatePhoneNumber) || null
     };
     if ('learningNeeds' in profile) {
+      const learning = profile.learningNeeds;
+      const legacyArea: LearningArea | null = learning.categoryId || learning.subcategoryId
+        ? {
+            categoryId: (learning.categoryId ?? '').trim(),
+            categoryName: learning.categoryName,
+            subcategoryId: (learning.subcategoryId ?? '').trim(),
+            subcategoryIds: (learning.subcategoryId ?? '').trim() ? [(learning.subcategoryId ?? '').trim()] : [],
+            subcategoryName: learning.subcategoryName
+          }
+        : null;
+      const responseAreas = (learning.areas ?? []).map(area => ({
+        ...area,
+        categoryId: (area.categoryId ?? '').trim(),
+        subcategoryId: (area.subcategoryId ?? '').trim(),
+        subcategoryIds: (area.subcategoryIds?.length
+          ? area.subcategoryIds
+          : (area.subcategoryId ? [area.subcategoryId] : [])
+        ).map(id => id.trim()).filter(Boolean)
+      }));
+      const areas = responseAreas.length ? responseAreas : (legacyArea ? [legacyArea] : [{ categoryId: '', subcategoryIds: [] }]);
       this.student = {
         personalDetails: {
           ...profile.personalDetails,
@@ -539,12 +778,21 @@ export class ProfileWizardComponent implements OnInit {
           guardianPhoneNumber: toNationalPhoneNumber(profile.personalDetails.guardianPhoneNumber) || null
         },
         educationDetails: { ...profile.educationDetails },
-        learningNeeds: { ...profile.learningNeeds },
+        learningNeeds: { ...learning, areas },
         availability: { ...profile.availability, preferredDays: [...profile.availability.preferredDays] }
       };
       this.startTime = profile.availability.startTime;
       this.endTime = profile.availability.endTime;
     } else {
+      const responseAreas = (profile.teachingExpertise.areas ?? []).map(area => ({
+        ...area,
+        categoryId: (area.categoryId ?? '').trim(),
+        subcategoryId: (area.subcategoryId ?? '').trim(),
+        subcategoryIds: (area.subcategoryIds?.length
+          ? area.subcategoryIds
+          : (area.subcategoryId ? [area.subcategoryId] : [])
+        ).map(id => id.trim()).filter(Boolean)
+      }));
       this.teacher = {
         personalDetails: {
           ...profile.personalDetails,
@@ -552,7 +800,7 @@ export class ProfileWizardComponent implements OnInit {
           alternatePhoneNumber: this.personal.alternatePhoneNumber
         },
         educationDetails: { ...profile.educationDetails },
-        teachingExpertise: { ...profile.teachingExpertise, areas: profile.teachingExpertise.areas.map(area => ({ ...area })) },
+        teachingExpertise: { ...profile.teachingExpertise, areas: responseAreas },
         availability: { ...profile.availability, availableDays: [...profile.availability.availableDays] }
       };
       this.resetExperienceYearsControls();
@@ -565,7 +813,9 @@ export class ProfileWizardComponent implements OnInit {
     this.existing = profile;
     this.populate(profile);
     if ('learningNeeds' in profile) {
-      this.loadSubcategories(profile.learningNeeds.categoryId);
+      this.student.learningNeeds.areas.forEach((area, index) => {
+        if (area.categoryId) this.loadStudentSubcategories(index, area.categoryId);
+      });
     } else {
       this.teacherSubcategories.clear();
       profile.teachingExpertise.areas.forEach((area, index) => {
@@ -576,6 +826,65 @@ export class ProfileWizardComponent implements OnInit {
 
   private handleProfileLoadError(error: unknown): void {
     if (!(error instanceof HttpErrorResponse && error.status === 404)) this.error = errorMessage(error);
+  }
+
+  private hasDuplicateStudentAreas(): boolean {
+    const ids = this.student.learningNeeds.areas.map(area => area.categoryId.trim()).filter(Boolean);
+    return new Set(ids).size !== ids.length;
+  }
+
+  private hasDuplicateTeacherAreas(): boolean {
+    const ids = this.teacher.teachingExpertise.areas.map(area => area.categoryId.trim()).filter(Boolean);
+    return new Set(ids).size !== ids.length;
+  }
+
+  private normalizeStudentAreas(): boolean {
+    const areas = this.student.learningNeeds.areas
+      .map(area => ({
+        ...area,
+        categoryId: area.categoryId.trim(),
+        subcategoryIds: [...new Set((area.subcategoryIds ?? []).map(id => id.trim()).filter(Boolean))]
+      }))
+      .filter(area => area.categoryId);
+    if (!areas.length || areas.some(area => !area.subcategoryIds.length)) return false;
+    if (new Set(areas.map(area => area.categoryId)).size !== areas.length) return false;
+    if (areas.some(area => new Set(area.subcategoryIds).size !== area.subcategoryIds.length)) return false;
+    this.student.learningNeeds.areas = areas;
+    this.syncLegacyStudentSelection();
+    const first = areas[0];
+    this.student.learningNeeds.categoryId = first.categoryId;
+    this.student.learningNeeds.subcategoryId = first.subcategoryIds[0];
+    this.student.learningNeeds.categoryName = this.categoryName(first.categoryId);
+    this.student.learningNeeds.subcategoryName =
+      this.studentSubjectNames(first)[0] ?? first.subcategoryIds[0];
+    areas.forEach(area => {
+      area.categoryName = this.categoryName(area.categoryId);
+      area.subcategoryNames = this.studentSubjectNames(area);
+      area.subcategoryName = area.subcategoryNames[0] ?? area.subcategoryIds[0];
+    });
+    return true;
+  }
+
+  private normalizeTeacherAreas(): boolean {
+    const areas = this.teacher.teachingExpertise.areas
+      .map(area => ({
+        ...area,
+        categoryId: area.categoryId.trim(),
+        subcategoryId: area.subcategoryId.trim(),
+        subcategoryIds: [...new Set((area.subcategoryIds ?? []).map(id => id.trim()).filter(Boolean))]
+      }))
+      .filter(area => area.categoryId);
+    if (!areas.length || areas.some(area => !area.subcategoryIds.length)) return false;
+    if (new Set(areas.map(area => area.categoryId)).size !== areas.length) return false;
+    if (areas.some(area => new Set(area.subcategoryIds).size !== area.subcategoryIds.length)) return false;
+    areas.forEach(area => {
+      area.subcategoryId = area.subcategoryIds[0];
+      area.categoryName = this.categoryName(area.categoryId);
+      area.subcategoryName = this.teacherSubjectNames(area)[0] ?? area.subcategoryId;
+      area.subcategoryNames = this.teacherSubjectNames(area);
+    });
+    this.teacher.teachingExpertise.areas = areas;
+    return true;
   }
 
   private createExperienceControl(value: number | null): FormControl<number | null> {

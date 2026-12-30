@@ -47,10 +47,15 @@
         <section class="panel-card profile-overview-card">
           <h2>Learning needs</h2>
           <div class="detail-grid">
-            <div><small>Category ID</small><strong>{{ display(student.learningNeeds.categoryId) }}</strong></div>
-            <div><small>Subject ID</small><strong>{{ display(student.learningNeeds.subcategoryId) }}</strong></div>
             <div><small>Preferred learning mode</small><strong>{{ display(student.learningNeeds.preferredLearningMode) }}</strong></div>
             <div class="span-two"><small>Learning support requested</small><strong>{{ display(student.learningNeeds.description) }}</strong></div>
+            @for (area of learningAreas(student); track $index) {
+              <div class="profile-overview-area">
+                <small>Learning area {{ $index + 1 }}</small>
+                <strong>Category: {{ learningCategoryName(area) }}</strong>
+                <span>Subjects: {{ learningSubjectNames(area) }}</span>
+              </div>
+            }
             <div class="span-two"><small>Job preparation interests</small><strong>{{ displayList(student.learningNeeds.jobPreparationInterests) }}</strong></div>
             <div class="span-two"><small>Sports and activities</small><strong>{{ displayList(student.learningNeeds.sportsAndActivities) }}</strong></div>
           </div>
@@ -82,7 +87,7 @@
                 <div class="profile-overview-area">
                   <small>Teaching area {{ $index + 1 }}</small>
                   <strong>{{ display(area.description) }}</strong>
-                  <span>Category ID: {{ display(area.categoryId) }} · Subject ID: {{ display(area.subcategoryId) }}</span>
+                  <span>Category: {{ teachingCategoryName(area) }} · Subjects: {{ teachingSubjectNames(area) }}</span>
                   <span>Experience: {{ display(area.experienceYears) }} years · Classes / grades: {{ displayList(area.classGrades) }}</span>
                   <span>Degree courses: {{ displayList(area.degreeCourses) }}</span>
                   <span>Degree branches: {{ displayList(area.degreeBranches) }}</span>

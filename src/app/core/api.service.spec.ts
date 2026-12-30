@@ -78,6 +78,7 @@ describe('ApiService', () => {
         learningNeeds: {
           categoryId: 'cat-1',
           subcategoryId: 'subject-1',
+          areas: [{ categoryId: 'cat-1', subcategoryIds: ['subject-1'] }],
           description: 'Mathematics support',
           preferredLearningMode: 'ONLINE',
           jobPreparationInterests: [],
@@ -120,6 +121,7 @@ describe('ApiService', () => {
       learningNeeds: {
         categoryId: 'cat-1',
         subcategoryId: 'subject-1',
+        areas: [{ categoryId: 'cat-1', subcategoryIds: ['subject-1'] }],
         description: 'Mathematics support',
         preferredLearningMode: 'ONLINE',
         jobPreparationInterests: [],

@@ -41,7 +41,7 @@
                 <div class="privacy-note"><span>◉</span> Teacher contact details are private. Reviews are shared without personal contact information.</div>
                 <div class="detail-section"><h3>Subjects and experience</h3>
                   @for (area of details.teachingExpertise.areas; track $index) {
-                    <article class="subject-detail"><strong>{{ subjectName(area.subcategoryId) }}</strong><span>{{ area.experienceYears }} years experience</span><p>{{ area.description }}</p><small>{{ area.classGrades.join(', ') }}</small></article>
+                    <article class="subject-detail"><strong>{{ teachingCategoryName(area) }} · {{ teachingSubjectNames(area) }}</strong><span>{{ area.experienceYears }} years experience</span><p>{{ area.description }}</p><small>{{ area.classGrades.join(', ') }}</small></article>
                   }
                 </div>
                 <div class="detail-section detail-grid">

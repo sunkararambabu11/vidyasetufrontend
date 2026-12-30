@@ -54,6 +54,25 @@ export interface Subcategory extends Category {
   categoryId: string;
 }
 
+export interface LearningArea {
+  categoryId: string;
+  categoryName?: string;
+  subcategoryId?: string;
+  subcategoryIds?: string[];
+  subcategoryName?: string;
+  subcategoryNames?: string[];
+}
+
+export interface TeachingArea extends LearningArea {
+  subcategoryId: string;
+  subcategoryIds?: string[];
+  description: string;
+  experienceYears: number;
+  classGrades: string[];
+  degreeCourses: string[];
+  degreeBranches: string[];
+}
+
 export interface StudentProfilePayload {
   personalDetails: {
     fullName: string;
@@ -76,7 +95,10 @@ export interface StudentProfilePayload {
   };
   learningNeeds: {
     categoryId: string;
+    categoryName?: string;
     subcategoryId: string;
+    subcategoryName?: string;
+    areas: LearningArea[];
     description: string;
     preferredLearningMode: string;
     jobPreparationInterests: string[];
@@ -112,15 +134,7 @@ export interface TeacherProfilePayload {
     graduationYear: number;
   };
   teachingExpertise: {
-    areas: Array<{
-      categoryId: string;
-      subcategoryId: string;
-      description: string;
-      experienceYears: number;
-      classGrades: string[];
-      degreeCourses: string[];
-      degreeBranches: string[];
-    }>;
+    areas: TeachingArea[];
     teachingMode: string;
   };
   availability: {

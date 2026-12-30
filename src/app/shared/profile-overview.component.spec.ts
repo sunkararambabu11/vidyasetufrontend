@@ -47,6 +47,7 @@ describe('ProfileOverviewComponent', () => {
       learningNeeds: {
         categoryId: 'math',
         subcategoryId: 'algebra',
+        areas: [{ categoryId: 'math', subcategoryIds: ['algebra'] }],
         description: 'Help with algebra',
         preferredLearningMode: 'ONLINE',
         jobPreparationInterests: [],

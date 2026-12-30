@@ -75,7 +75,10 @@ export class TeacherDirectoryComponent implements OnInit {
       next: details => {
         this.details = details;
         this.detailsLoading = false;
-        details.teachingExpertise.areas.forEach(area => this.loadSubjectName(area.categoryId, area.subcategoryId));
+        details.teachingExpertise.areas.forEach(area => {
+          const ids = area.subcategoryIds?.length ? area.subcategoryIds : (area.subcategoryId ? [area.subcategoryId] : []);
+          ids.forEach(id => this.loadSubjectName(area.categoryId, id));
+        });
       },
       error: err => {
         this.detailsLoading = false;
@@ -111,6 +114,18 @@ export class TeacherDirectoryComponent implements OnInit {
 
   subjectName(subcategoryId: string): string {
     return this.subcategoryNames.get(subcategoryId) ?? 'Subject';
+  }
+
+  teachingSubjectNames(area: { subcategoryId: string; subcategoryIds?: string[]; subcategoryName?: string; subcategoryNames?: string[] }): string {
+    const names = area.subcategoryNames?.map(name => name.trim()).filter(Boolean) ?? [];
+    if (names.length) return names.join(', ');
+    if (area.subcategoryName?.trim()) return area.subcategoryName.trim();
+    const ids = area.subcategoryIds?.length ? area.subcategoryIds : (area.subcategoryId ? [area.subcategoryId] : []);
+    return ids.map(id => this.subcategoryNames.get(id) ?? id).join(', ') || 'Subject';
+  }
+
+  teachingCategoryName(area: { categoryId: string; categoryName?: string }): string {
+    return area.categoryName?.trim() || area.categoryId?.trim() || 'Category';
   }
 
   initials(name: string): string {

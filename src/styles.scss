@@ -544,6 +544,10 @@ app-auth-shell, .auth-layout { flex: 1; }
 .field-label { display: block; font-size: 13px; font-weight: 700; }
 .schedule-grid { margin-top: 16px; }
 .subject-panel { margin-bottom: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fcfbfe; }
+.subject-check-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 180px; overflow-y: auto; margin-top: 6px; }
+.subject-check-list-invalid { padding: 6px; border: 1px solid var(--red); border-radius: 8px; }
+.subject-check { display: flex; align-items: center; gap: 7px; min-height: 38px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.subject-check input { width: auto; }
 .add-link { margin: 10px 0; }
 .document-note { display: flex; gap: 14px; margin-top: 25px; padding: 16px; border-radius: 12px; background: #f8f5fe; }
 .document-note .feature-icon { flex: 0 0 auto; }

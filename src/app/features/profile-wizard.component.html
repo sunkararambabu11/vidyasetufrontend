@@ -63,22 +63,38 @@
             }
             @if (step === 3 && isStudent) {
               <h1>What would you like to learn?</h1><p class="lead">Share your tuition preferences so we can find the right teacher.</p>
+              @for (area of student.learningNeeds.areas; track $index; let i = $index) {
+                <div class="subject-panel">
+                  <div class="form-grid">
+                    <label>Learning category
+                      <select [id]="'studentCategory' + i" [class.student-category-invalid]="isStudentCategoryInvalid(i)" [class.input-invalid]="isStudentCategoryInvalid(i)" [attr.aria-invalid]="isStudentCategoryInvalid(i)" [name]="'studentCategory' + i" [ngModel]="area.categoryId" (ngModelChange)="changeStudentCategory(i, $event)" required>
+                        <option value="">Choose category</option>
+                        @for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }
+                      </select>
+                      @if (isStudentCategoryInvalid(i)) { <small class="field-error" role="alert">Select a learning category.</small> }
+                    </label>
+                    <div>
+                      <span class="field-label">Subjects / skills</span>
+                      <div [class.student-subject-invalid]="isStudentSubjectInvalid(i)" [class.subject-check-list-invalid]="isStudentSubjectInvalid(i)" class="subject-check-list">
+                        @for (subject of studentSubcategories.get(i) ?? []; track subject.id) {
+                          <label class="subject-check"><input type="checkbox" [checked]="isStudentSubjectSelected(area, subject.id)" (change)="toggleStudentSubject(area, subject.id)"> {{ subject.name }}</label>
+                        }
+                        @if (!area.categoryId) { <small class="form-hint">Choose a category first.</small> }
+                      </div>
+                      @if (isStudentSubjectInvalid(i)) { <small class="field-error" role="alert">Select at least one subject.</small> }
+                    </div>
+                  </div>
+                  @if (student.learningNeeds.areas.length > 1) { <button type="button" class="text-link danger-link" (click)="removeStudentLearningArea(i)">Remove category</button> }
+                </div>
+              }
+              <button type="button" class="text-link add-link" (click)="addStudentLearningArea()">＋ Add Category</button>
               <div class="form-grid">
-                <label>Learning category
-                  <select name="studentCategory" [(ngModel)]="student.learningNeeds.categoryId" (ngModelChange)="loadSubcategories($event)" required>
-                    <option value="">Choose category</option>
-                    @for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }
-                  </select>
-                </label>
-                <label>Subject / skill
-                  <select name="studentSubcategory" [(ngModel)]="student.learningNeeds.subcategoryId" required>
-                    <option value="">Choose subject</option>
-                    @for (subject of subcategories; track subject.id) { <option [value]="subject.id">{{ subject.name }}</option> }
-                  </select>
-                </label>
                 <label>Current class / course<input name="classGrade2" [(ngModel)]="student.educationDetails.classGrade" maxlength="40" placeholder="Class 10"></label>
                 <label>Preferred learning mode<select name="studentLearningMode" [(ngModel)]="student.learningNeeds.preferredLearningMode"><option value="ONLINE">Online</option><option value="AT_HOME">At home</option><option value="BOTH">Both</option></select></label>
-                <label class="span-two">Summarize your requirements<textarea name="learningDescription" [(ngModel)]="student.learningNeeds.description" required maxlength="5000" rows="4" placeholder="Subjects, goals, and anything your tutor should know"></textarea></label>
+                <label class="span-two">Summarize your requirements<textarea name="learningDescription" [(ngModel)]="student.learningNeeds.description" [class.input-invalid]="isStudentDescriptionInvalid()" [attr.aria-invalid]="isStudentDescriptionInvalid()" required maxlength="5000" rows="4" placeholder="Subjects, goals, and anything your tutor should know">
+                </textarea>
+                  @if (isStudentDescriptionInvalid()) { <small class="field-error" role="alert">Describe the learning support you need.</small> }
+                </label>
               </div>
             }
             @if (step === 3 && !isStudent) {
@@ -86,12 +102,21 @@
               @for (area of teacher.teachingExpertise.areas; track $index; let i = $index) {
                 <div class="subject-panel">
                   <div class="form-grid">
-                    <label>Teaching category<select [name]="'teacherCategory' + i" [(ngModel)]="area.categoryId" (ngModelChange)="loadTeacherSubcategories(i, $event)" required>
+                    <label>Teaching category<select [id]="'teacherCategory' + i" [class.teacher-category-invalid]="isTeacherCategoryInvalid(i)" [class.input-invalid]="isTeacherCategoryInvalid(i)" [attr.aria-invalid]="isTeacherCategoryInvalid(i)" [name]="'teacherCategory' + i" [ngModel]="area.categoryId" (ngModelChange)="changeTeacherCategory(i, $event)" required>
                       <option value="">Choose category</option>@for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }
-                    </select></label>
-                    <label>Subject / skill<select [name]="'teacherSubject' + i" [(ngModel)]="area.subcategoryId" required>
-                      <option value="">Choose subject</option>@for (subject of teacherSubcategories.get(i) ?? []; track subject.id) { <option [value]="subject.id">{{ subject.name }}</option> }
-                    </select></label>
+                    </select>
+                      @if (isTeacherCategoryInvalid(i)) { <small class="field-error" role="alert">Select a teaching category.</small> }
+                    </label>
+                    <div>
+                      <span class="field-label">Subjects / skills</span>
+                      <div [class.teacher-subject-invalid]="isTeacherSubjectInvalid(i)" [class.subject-check-list-invalid]="isTeacherSubjectInvalid(i)" class="subject-check-list">
+                        @for (subject of teacherSubcategories.get(i) ?? []; track subject.id) {
+                          <label class="subject-check"><input type="checkbox" [checked]="isTeacherSubjectSelected(area, subject.id)" (change)="toggleTeacherSubject(area, subject.id)"> {{ subject.name }}</label>
+                        }
+                        @if (!area.categoryId) { <small class="form-hint">Choose a category first.</small> }
+                      </div>
+                      @if (isTeacherSubjectInvalid(i)) { <small class="field-error" role="alert">Select at least one subject.</small> }
+                    </div>
                     <label>Years of experience<input class="no-number-spinner" [formControl]="experienceYearsControls.at(i)" [class.input-invalid]="isExperienceInvalid(i)" [attr.aria-invalid]="isExperienceInvalid(i)" (input)="clearExperienceError()" type="number" min="0" max="60" step="1" required>
                       @if (isExperienceInvalid(i)) {
                         @if (experienceYearsControls.at(i).hasError('required')) { <small class="field-error" role="alert">Enter your years of experience.</small> }
@@ -100,10 +125,10 @@
                     </label>
                     <label class="span-two">Summarize your skills<textarea [name]="'teachingDescription' + i" [(ngModel)]="area.description" required maxlength="5000" rows="3" placeholder="Describe your expertise and how you help students learn"></textarea></label>
                   </div>
-                  @if (teacher.teachingExpertise.areas.length > 1) { <button type="button" class="text-link danger-link" (click)="removeTeachingArea(i)">Remove subject</button> }
+                  @if (teacher.teachingExpertise.areas.length > 1) { <button type="button" class="text-link danger-link" (click)="removeTeachingArea(i)">Remove category</button> }
                 </div>
               }
-              <button type="button" class="text-link add-link" (click)="addTeachingArea()">＋ Add another subject</button>
+              <button type="button" class="text-link add-link" (click)="addTeachingArea()">＋ Add Category</button>
               <label class="top-gap">Teaching mode<select name="teacherMode" [(ngModel)]="teacher.teachingExpertise.teachingMode"><option value="ONLINE">Online</option><option value="AT_HOME">At home</option><option value="BOTH">Both</option></select></label>
             }
             @if (step === 4) {
@@ -161,7 +186,7 @@
               @if (step < 5) {
                 <button class="button button-primary" type="button" (click)="nextStep()" [disabled]="busy">Continue <span>→</span></button>
               } @else {
-                <button class="button button-primary" type="button" (click)="submitProfile()" [disabled]="busy || !confirmed || !termsRead">
+                <button class="button button-primary" type="button" (click)="submitProfile()" [disabled]="busy || !canSubmitProfile()">
                   @if (busy) { <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Submitting…</span> } @else { {{ existing && existing.profileStatus !== 'DRAFT' ? 'Update and resubmit' : 'Submit profile' }} <span>→</span> }
                 </button>
               }

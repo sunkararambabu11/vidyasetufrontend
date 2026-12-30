@@ -28,6 +28,20 @@ export class ProfileOverviewComponent implements OnInit {
     return this.profile && 'teachingExpertise' in this.profile ? this.profile : null;
   }
 
+  learningAreas(profile: StudentProfile): Array<{ categoryId: string; categoryName?: string; subcategoryId?: string; subcategoryIds?: string[]; subcategoryName?: string; subcategoryNames?: string[] }> {
+    if (profile.learningNeeds.areas?.length) return profile.learningNeeds.areas;
+    if (profile.learningNeeds.categoryId || profile.learningNeeds.subcategoryId) {
+      return [{
+        categoryId: profile.learningNeeds.categoryId,
+        categoryName: profile.learningNeeds.categoryName,
+        subcategoryId: profile.learningNeeds.subcategoryId,
+        subcategoryIds: profile.learningNeeds.subcategoryId ? [profile.learningNeeds.subcategoryId] : [],
+        subcategoryName: profile.learningNeeds.subcategoryName
+      }];
+    }
+    return [];
+  }
+
   ngOnInit(): void {
     this.api.getOwnProfile().subscribe({
       next: profile => {
@@ -49,5 +63,25 @@ export class ProfileOverviewComponent implements OnInit {
 
   displayList(values: string[]): string {
     return values.length ? values.join(', ') : 'None specified';
+  }
+
+  learningSubjectNames(area: { subcategoryIds?: string[]; subcategoryNames?: string[]; subcategoryId?: string; subcategoryName?: string }): string {
+    const names = area.subcategoryNames?.map(name => name.trim()).filter(Boolean) ?? [];
+    if (names.length) return names.join(', ');
+    if (area.subcategoryName?.trim()) return area.subcategoryName.trim();
+    const ids = area.subcategoryIds?.length ? area.subcategoryIds : (area.subcategoryId ? [area.subcategoryId] : []);
+    return ids.map(id => id.trim()).filter(Boolean).join(', ') || 'Not provided';
+  }
+
+  learningCategoryName(area: { categoryName?: string; categoryId: string }): string {
+    return area.categoryName?.trim() || area.categoryId?.trim() || 'Not provided';
+  }
+
+  teachingSubjectNames(area: { subcategoryIds?: string[]; subcategoryNames?: string[]; subcategoryId: string; subcategoryName?: string }): string {
+    return this.learningSubjectNames(area);
+  }
+
+  teachingCategoryName(area: { categoryName?: string; categoryId: string }): string {
+    return this.learningCategoryName(area);
   }
 }
