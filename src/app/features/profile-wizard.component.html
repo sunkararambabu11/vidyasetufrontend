@@ -92,10 +92,10 @@
                       @if (isStudentSubjectInvalid(i)) { <small class="field-error" role="alert">Select at least one subject.</small> }
                     </div>
                   </div>
-                  @if (student.learningNeeds.areas.length > 1) { <button type="button" class="text-link danger-link" (click)="removeStudentLearningArea(i)">Remove category</button> }
+                  @if (student.learningNeeds.areas.length > 1) { <button type="button" class="category-remove-button" (click)="removeStudentLearningArea(i)">Remove category</button> }
                 </div>
               }
-              <button type="button" class="text-link add-link" (click)="addStudentLearningArea()">＋ Add Category</button>
+              <button type="button" class="category-add-button" (click)="addStudentLearningArea()">＋ Add Category</button>
               <div class="form-grid">
                 <label>Current class / course<input name="classGrade2" [(ngModel)]="student.educationDetails.classGrade" maxlength="40" placeholder="Class 10"></label>
                 <label>Preferred learning mode<select name="studentLearningMode" [(ngModel)]="student.learningNeeds.preferredLearningMode"><option value="ONLINE">Online</option><option value="AT_HOME">At home</option><option value="BOTH">Both</option></select></label>
@@ -141,11 +141,13 @@
                     </label>
                     <label class="span-two">Summarize your skills<textarea [name]="'teachingDescription' + i" [(ngModel)]="area.description" required maxlength="5000" rows="3" placeholder="Describe your expertise and how you help students learn"></textarea></label>
                   </div>
-                  @if (teacher.teachingExpertise.areas.length > 1) { <button type="button" class="text-link danger-link" (click)="removeTeachingArea(i)">Remove category</button> }
+                  @if (teacher.teachingExpertise.areas.length > 1) { <button type="button" class="category-remove-button" (click)="removeTeachingArea(i)">Remove category</button> }
                 </div>
               }
-              <button type="button" class="text-link add-link" (click)="addTeachingArea()">＋ Add Category</button>
-              <label class="top-gap">Teaching mode<select name="teacherMode" [(ngModel)]="teacher.teachingExpertise.teachingMode"><option value="ONLINE">Online</option><option value="AT_HOME">At home</option><option value="BOTH">Both</option></select></label>
+              <div class="category-actions">
+                <button type="button" class="category-add-button" (click)="addTeachingArea()">＋ Add Category</button>
+              </div>
+              <label class="top-gap teaching-mode-field">Teaching mode<select name="teacherMode" [(ngModel)]="teacher.teachingExpertise.teachingMode"><option value="ONLINE">Online</option><option value="AT_HOME">At home</option><option value="BOTH">Both</option></select></label>
             }
             @if (step === 4) {
               <h1>{{ isStudent ? 'Choose your preferred schedule' : 'Set your teaching availability' }}</h1>

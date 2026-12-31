@@ -27,6 +27,7 @@ export class TeacherDirectoryComponent implements OnInit {
   reviews: TeacherReviewFeed | null = null;
   myReview: TeacherReview | null = null;
   subcategoryNames = new Map<string, string>();
+  categoryNames = new Map<string, string>();
   search = '';
   rating = 5;
   reviewText = '';
@@ -76,6 +77,7 @@ export class TeacherDirectoryComponent implements OnInit {
         this.details = details;
         this.detailsLoading = false;
         details.teachingExpertise.areas.forEach(area => {
+          this.loadCategoryName(area.categoryId);
           const ids = area.subcategoryIds?.length ? area.subcategoryIds : (area.subcategoryId ? [area.subcategoryId] : []);
           ids.forEach(id => this.loadSubjectName(area.categoryId, id));
         });
@@ -125,7 +127,11 @@ export class TeacherDirectoryComponent implements OnInit {
   }
 
   teachingCategoryName(area: { categoryId: string; categoryName?: string }): string {
-    return area.categoryName?.trim() || area.categoryId?.trim() || 'Category';
+    return area.categoryName?.trim() || this.categoryNames.get(area.categoryId) || area.categoryId?.trim() || 'Category';
+  }
+
+  teachingAreaLabel(area: { categoryId: string; categoryName?: string; subcategoryId: string; subcategoryIds?: string[]; subcategoryName?: string; subcategoryNames?: string[] }): string {
+    return `${this.teachingCategoryName(area)} - ${this.teachingSubjectNames(area)}`;
   }
 
   initials(name: string): string {
@@ -162,6 +168,17 @@ export class TeacherDirectoryComponent implements OnInit {
       next: subjects => {
         const subject = subjects.find(item => item.id === subcategoryId);
         if (subject) this.subcategoryNames.set(subcategoryId, subject.name);
+      },
+      error: err => this.error = errorMessage(err)
+    });
+  }
+
+  private loadCategoryName(categoryId: string): void {
+    if (!categoryId || this.categoryNames.has(categoryId)) return;
+    this.api.getCategories().subscribe({
+      next: categories => {
+        const category = categories.find(item => item.id === categoryId);
+        if (category) this.categoryNames.set(categoryId, category.name);
       },
       error: err => this.error = errorMessage(err)
     });

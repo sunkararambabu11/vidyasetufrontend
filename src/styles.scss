@@ -556,7 +556,14 @@ app-auth-shell, .auth-layout { flex: 1; }
 .subject-dropdown-options label.subject-option span { display: inline; min-width: 0; white-space: normal; }
 .subject-option:hover { background: var(--purple-soft); }
 .subject-option input { width: 16px; height: 16px; flex: 0 0 auto; }
-.add-link { margin: 10px 0; }
+.category-actions { display: flex; align-items: center; margin: 12px 0 18px; }
+.category-add-button,
+.category-remove-button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 9px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.category-add-button { border: 1px solid #bda5ff; background: #f8f4ff; color: var(--purple); }
+.category-add-button:hover { background: #eee6ff; }
+.category-remove-button { margin-top: 12px; border: 1px solid #f2b9c3; background: #fff7f8; color: var(--red); }
+.category-remove-button:hover { background: #fdecef; }
+.teaching-mode-field { display: flex; max-width: 360px; flex-direction: column; gap: 7px; }
 .document-note { display: flex; gap: 14px; margin-top: 25px; padding: 16px; border-radius: 12px; background: #f8f5fe; }
 .document-note .feature-icon { flex: 0 0 auto; }
 .document-note strong { display: block; margin: 3px 0 5px; }
