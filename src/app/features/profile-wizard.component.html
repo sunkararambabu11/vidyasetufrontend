@@ -20,18 +20,32 @@
               <h1>Let’s get to know you</h1>
               <p class="lead">Add your contact details and location. Your private details will not appear on public profiles.</p>
               <div class="form-grid">
-                <label>Full name<input name="fullName" [(ngModel)]="personal.fullName" required maxlength="120" placeholder="Your full name"></label>
-                <label>Email address<input name="email" [(ngModel)]="personal.email" required type="email" maxlength="254" placeholder="name@example.com"></label>
-                <label>Phone number<span class="phone-input"><span class="phone-prefix">+91</span><input name="phone" [(ngModel)]="personal.phoneNumber" required type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></span></label>
-                <label>Alternative phone (optional)<span class="phone-input"><span class="phone-prefix">+91</span><input name="alternate" [(ngModel)]="personal.alternatePhoneNumber" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></span></label>
-                <label class="span-two">Locality / address<input name="address" [(ngModel)]="personal.address" required maxlength="500" placeholder="Area, city"></label>
+                <label>Full name<input name="fullName" [(ngModel)]="personal.fullName" [class.input-invalid]="isPersonalFullNameInvalid()" [attr.aria-invalid]="isPersonalFullNameInvalid()" required maxlength="120" placeholder="Your full name">
+                  @if (isPersonalFullNameInvalid()) { <small class="field-error" role="alert">Enter your full name.</small> }
+                </label>
+                <label>Email address<input name="email" [(ngModel)]="personal.email" [class.input-invalid]="isPersonalEmailInvalid()" [attr.aria-invalid]="isPersonalEmailInvalid()" required type="email" maxlength="254" placeholder="name@example.com">
+                  @if (isPersonalEmailInvalid()) { <small class="field-error" role="alert">{{ personal.email.trim() ? 'Enter a valid email address.' : 'Enter your email address.' }}</small> }
+                </label>
+                <label>Phone number<span class="phone-input" [class.input-invalid]="isPersonalPhoneInvalid()"><span class="phone-prefix">+91</span><input name="phone" [(ngModel)]="personal.phoneNumber" [attr.aria-invalid]="isPersonalPhoneInvalid()" required type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></span>
+                  @if (isPersonalPhoneInvalid()) { <small class="field-error" role="alert">Enter exactly 10 digits after +91.</small> }
+                </label>
+                <label>Alternative phone (optional)<span class="phone-input" [class.input-invalid]="isPersonalAlternatePhoneInvalid()"><span class="phone-prefix">+91</span><input name="alternate" [(ngModel)]="personal.alternatePhoneNumber" [attr.aria-invalid]="isPersonalAlternatePhoneInvalid()" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></span>
+                  @if (isPersonalAlternatePhoneInvalid()) { <small class="field-error" role="alert">Enter exactly 10 digits after +91.</small> }
+                </label>
+                <label class="span-two">Locality / address<input name="address" [(ngModel)]="personal.address" [class.input-invalid]="isPersonalAddressInvalid()" [attr.aria-invalid]="isPersonalAddressInvalid()" required maxlength="500" placeholder="Area, city">
+                  @if (isPersonalAddressInvalid()) { <small class="field-error" role="alert">Enter your locality or address.</small> }
+                </label>
                 @if (isStudent) {
                   <label class="span-two">Profile for
                     <select name="profileFor" [(ngModel)]="student.personalDetails.profileFor"><option value="MYSELF">Myself</option><option value="MY_CHILD">My child</option></select>
                   </label>
                   @if (student.personalDetails.profileFor === 'MY_CHILD') {
-                    <label>Parent / guardian name<input name="guardianName" [(ngModel)]="student.personalDetails.guardianName" required maxlength="120"></label>
-                    <label>Guardian phone<span class="phone-input"><span class="phone-prefix">+91</span><input name="guardianPhone" [(ngModel)]="student.personalDetails.guardianPhoneNumber" required type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></span></label>
+                    <label>Parent / guardian name<input name="guardianName" [(ngModel)]="student.personalDetails.guardianName" [class.input-invalid]="isGuardianNameInvalid()" [attr.aria-invalid]="isGuardianNameInvalid()" required maxlength="120">
+                      @if (isGuardianNameInvalid()) { <small class="field-error" role="alert">Enter the parent or guardian name.</small> }
+                    </label>
+                    <label>Guardian phone<span class="phone-input" [class.input-invalid]="isGuardianPhoneInvalid()"><span class="phone-prefix">+91</span><input name="guardianPhone" [(ngModel)]="student.personalDetails.guardianPhoneNumber" [attr.aria-invalid]="isGuardianPhoneInvalid()" required type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></span>
+                      @if (isGuardianPhoneInvalid()) { <small class="field-error" role="alert">Enter exactly 10 digits after +91.</small> }
+                    </label>
                   }
                 }
               </div>

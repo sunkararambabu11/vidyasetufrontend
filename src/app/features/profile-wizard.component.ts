@@ -245,6 +245,8 @@ export class ProfileWizardComponent implements OnInit {
   experienceSubmitted = false;
   learningSubmitted = false;
   teachingSubmitted = false;
+  personalSubmitted = false;
+  educationSubmitted = false;
 
   get asideTitle(): string {
     return this.step === 5 ? 'Ready for review' : this.step === 2 ? 'Build trust with learners' : 'Learning that fits your life';
@@ -433,7 +435,15 @@ export class ProfileWizardComponent implements OnInit {
   studentSubjectNames(area: LearningArea): string[] {
     if (area.subcategoryNames?.length) return area.subcategoryNames.map(name => name.trim()).filter(Boolean);
     const ids = area.subcategoryIds?.length ? area.subcategoryIds : (area.subcategoryId ? [area.subcategoryId] : []);
-    return ids.map(id => this.subcategories.find(subject => subject.id === id)?.name ?? id);
+    const availableSubjects = [
+      ...this.subcategories,
+      ...[...this.studentSubcategories.values()].flat()
+    ];
+    return ids.map(id =>
+      availableSubjects.find(subject => subject.id === id)?.name
+      ?? area.subcategoryName?.trim()
+      ?? id
+    );
   }
 
   teacherSubjectNames(area: TeachingArea): string[] {
@@ -487,29 +497,96 @@ export class ProfileWizardComponent implements OnInit {
     setTimeout(() => document.querySelector<HTMLElement>(selector)?.focus(), 0);
   }
 
+  isPersonalFullNameInvalid(): boolean {
+    return this.personalSubmitted && !this.personal.fullName.trim();
+  }
+
+  isPersonalEmailInvalid(): boolean {
+    return this.personalSubmitted && (!this.personal.email.trim() || !isValidEmailAddress(this.personal.email));
+  }
+
+  isPersonalPhoneInvalid(): boolean {
+    return this.personalSubmitted && !isValidPhoneNumber(this.personal.phoneNumber);
+  }
+
+  isPersonalAlternatePhoneInvalid(): boolean {
+    return this.personalSubmitted && !!this.personal.alternatePhoneNumber?.trim()
+      && !isValidPhoneNumber(this.personal.alternatePhoneNumber);
+  }
+
+  isPersonalAddressInvalid(): boolean {
+    return this.personalSubmitted && !this.personal.address.trim();
+  }
+
+  isGuardianNameInvalid(): boolean {
+    return this.personalSubmitted && this.isStudent
+      && this.student.personalDetails.profileFor === 'MY_CHILD'
+      && !this.student.personalDetails.guardianName?.trim();
+  }
+
+  isGuardianPhoneInvalid(): boolean {
+    return this.personalSubmitted && this.isStudent
+      && this.student.personalDetails.profileFor === 'MY_CHILD'
+      && !isValidPhoneNumber(this.student.personalDetails.guardianPhoneNumber ?? '');
+  }
+
+  isEducationLevelInvalid(): boolean {
+    return this.educationSubmitted && this.isStudent
+      && !this.student.educationDetails.educationLevel.trim();
+  }
+
+  isEducationCategoryInvalid(): boolean {
+    return this.educationSubmitted && this.isStudent
+      && !this.student.educationDetails.educationCategory.trim();
+  }
+
+  isPreferredLanguageInvalid(): boolean {
+    return this.educationSubmitted && this.isStudent
+      && !this.student.educationDetails.preferredLanguage.trim();
+  }
+
+  isQualificationInvalid(): boolean {
+    return this.educationSubmitted && !this.isStudent
+      && !this.teacher.educationDetails.highestQualification.trim();
+  }
+
+  isSpecializationInvalid(): boolean {
+    return this.educationSubmitted && !this.isStudent
+      && !this.teacher.educationDetails.specialization.trim();
+  }
+
   nextStep(): void {
     this.error = '';
     if (this.step === 1) {
+      this.personalSubmitted = true;
       if (!this.personal.fullName.trim() || !this.personal.email.trim() || !this.personal.phoneNumber.trim() || !this.personal.address.trim()) {
         this.error = 'Complete your name, email, phone number, and address before continuing.';
+        if (!this.personal.fullName.trim()) this.focusFirstInvalid('input[name="fullName"]');
+        else if (!this.personal.email.trim()) this.focusFirstInvalid('input[name="email"]');
+        else if (!this.personal.phoneNumber.trim()) this.focusFirstInvalid('input[name="phone"]');
+        else if (!this.personal.address.trim()) this.focusFirstInvalid('input[name="address"]');
         return;
       }
       if (!isValidEmailAddress(this.personal.email)) {
         this.error = 'Enter a valid email address.';
+        this.focusFirstInvalid('input[name="email"]');
         return;
       }
       if (!isValidPhoneNumber(this.personal.phoneNumber)) {
         this.error = 'Enter exactly 10 digits after +91 for your phone number.';
+        this.focusFirstInvalid('input[name="phone"]');
         return;
       }
       if (this.personal.alternatePhoneNumber?.trim() && !isValidPhoneNumber(this.personal.alternatePhoneNumber)) {
         this.error = 'Enter exactly 10 digits after +91 for the alternate phone number.';
+        this.focusFirstInvalid('input[name="alternate"]');
         return;
       }
       if (this.isStudent && this.student.personalDetails.profileFor === 'MY_CHILD') {
         const guardianPhoneNumber = this.student.personalDetails.guardianPhoneNumber?.trim() ?? '';
         if (!guardianPhoneNumber) {
           this.error = 'Enter the guardian phone number.';
+          this.focusFirstInvalid('input[name="guardianPhone"]');
           return;
         }
         if (!isValidPhoneNumber(guardianPhoneNumber)) {
@@ -518,6 +595,7 @@ export class ProfileWizardComponent implements OnInit {
         }
       }
     }
+    if (this.step === 2) this.educationSubmitted = true;
     if (this.step === 2 && this.isStudent && !this.student.educationDetails.educationLevel.trim()) {
       this.error = 'Enter your current education level.';
       return;
