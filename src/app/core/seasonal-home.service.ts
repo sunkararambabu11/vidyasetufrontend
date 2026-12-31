@@ -39,7 +39,7 @@ export class SeasonalHomeService {
         enabled: true,
         eyebrow: 'A better way to learn',
         bannerTitle: `🎉 Happy New Year ${nextYear}`,
-        admissionText: 'Admissions Open',
+        admissionText: 'Discover a New Way to Learn',
         heroTitle: 'Personal Attention &',
         heroHighlight: 'Better Results',
         heroDescription: ''
