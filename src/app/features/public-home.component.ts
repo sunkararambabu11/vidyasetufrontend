@@ -1,5 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SeasonalHomeConfig, SeasonalHomeService } from '../core/seasonal-home.service';
 
 @Component({
   selector: 'app-public-home',
@@ -10,8 +11,11 @@ import { RouterLink } from '@angular/router';
 export class PublicHomeComponent implements OnInit, OnDestroy {
   currentSlide = 0;
   private carouselTimer?: ReturnType<typeof setInterval>;
+  private readonly seasonalHome = inject(SeasonalHomeService);
+  seasonal: SeasonalHomeConfig | null = null;
 
   ngOnInit(): void {
+    this.seasonal = this.seasonalHome.getActiveConfig();
     this.carouselTimer = setInterval(() => this.nextSlide(), 5000);
   }
 

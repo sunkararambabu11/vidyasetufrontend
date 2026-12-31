@@ -1,23 +1,37 @@
 
     <main>
-      <section class="hero">
+      <section class="hero" [class.seasonal-active]="!!seasonal">
         <div class="hero-copy">
           <span class="eyebrow"><span class="eyebrow-dot"></span> A better way to learn</span>
-          <h1>Personal Attention & <span>Better Results</span></h1>
-          <p>Edvanced Academics is a learning and tutoring platform connecting students with suitable teachers and skilled educators.
+          @if (seasonal) {
+            <div class="seasonal-hero-pill" role="banner">
+              <strong>{{ seasonal.bannerTitle }}</strong>
+              @if (seasonal.admissionText) {
+                <span class="seasonal-admissions"><span aria-hidden="true">🎓</span> {{ seasonal.admissionText }}</span>
+              }
+            </div>
+          }
+          <h1>{{ seasonal?.heroTitle || 'Personal Attention &' }} <span>{{ seasonal?.heroHighlight || 'Better Results' }}</span></h1>
+          <p>{{ seasonal?.heroDescription || 'Edvanced Academics is a learning and tutoring platform connecting students with suitable teachers and skilled educators.
 Explore personalised home and online tuition, academic subjects, competitive examination preparation and extracurricular skill development-all in one place.
-Whether you are a student seeking the right learning support or a teacher looking for meaningful teaching opportunities, we bring both together to learn, share knowledge and grow.</p>
+Whether you are a student seeking the right learning support or a teacher looking for meaningful teaching opportunities, we bring both together to learn, share knowledge and grow.' }}</p>
            <div class="hero-actions"><a href="#how-it-works" class="button button-quiet button-large">How it works</a></div>
           <div class="hero-trust"><div class="avatar-stack"><span>AS</span><span>RK</span><span>TM</span></div><p><strong>Personal learning,</strong><br>made simple and supportive.</p></div>
         </div>
         <div class="hero-art">
           <div class="art-glow"></div>
-          <div class="hero-logo">
-            <img class="hero-logo-light" src="/images/hero-logo-light.png" alt="Edvanced Academics learning and achievement">
-            <img class="hero-logo-dark" src="/images/hero-logo-purple.png" alt="" aria-hidden="true">
-          </div>
-          <div class="hero-note"><span class="note-icon">✓</span><div><strong>Learning, your way</strong><small>Support for every step</small></div></div>
-          <div class="floating-pill"><img src="/images/trusted-tutors.png" alt="" width="24" height="24"> Trusted tutors</div>
+          @if (seasonal) {
+            <img class="seasonal-hero-artwork seasonal-hero-light" src="/images/new-year-hero.png" alt="Teacher helping a student learn for the New Year">
+            <img class="seasonal-hero-artwork seasonal-hero-dark" src="/images/new-year-hero-dark.png" alt="Dark themed New Year illustration">
+            <span class="seasonal-year-overlay" aria-label="2027">2027</span>
+          } @else {
+            <div class="hero-logo">
+              <img class="hero-logo-light" src="/images/hero-logo-light.png" alt="Edvanced Academics learning and achievement">
+              <img class="hero-logo-dark" src="/images/hero-logo-purple.png" alt="" aria-hidden="true">
+            </div>
+            <div class="hero-note"><span class="note-icon">✓</span><div><strong>Learning, your way</strong><small>Support for every step</small></div></div>
+            <div class="floating-pill"><img src="/images/trusted-tutors.png" alt="" width="24" height="24"> Trusted tutors</div>
+          }
         </div>
       </section>
       <section class="home-carousel" aria-label="Edvanced Academics highlights">
