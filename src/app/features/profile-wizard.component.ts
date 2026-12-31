@@ -473,6 +473,16 @@ export class ProfileWizardComponent implements OnInit {
       && !(area.subcategoryIds ?? []).some(id => id.trim());
   }
 
+  studentSelectedSubjectLabel(area: LearningArea): string {
+    const names = this.studentSubjectNames(area);
+    return names.length ? names.join(', ') : 'Choose subjects';
+  }
+
+  teacherSelectedSubjectLabel(area: TeachingArea): string {
+    const names = this.teacherSubjectNames(area);
+    return names.length ? names.join(', ') : 'Choose subjects';
+  }
+
   private focusFirstInvalid(selector: string): void {
     setTimeout(() => document.querySelector<HTMLElement>(selector)?.focus(), 0);
   }
@@ -527,7 +537,7 @@ export class ProfileWizardComponent implements OnInit {
       }
       if (areas.some(area => !(area.subcategoryIds ?? []).some(id => id.trim()))) {
         this.error = 'Select at least one subject for each category.';
-        this.focusFirstInvalid('.student-subject-invalid input');
+        this.focusFirstInvalid('.student-subject-invalid summary');
         return;
       }
       if (this.hasDuplicateStudentAreas()) {
@@ -559,7 +569,7 @@ export class ProfileWizardComponent implements OnInit {
       }
       if (areas.some(area => !(area.subcategoryIds ?? []).some(id => id.trim()))) {
         this.error = 'Select at least one subject for each category.';
-        this.focusFirstInvalid('.teacher-subject-invalid input');
+        this.focusFirstInvalid('.teacher-subject-invalid summary');
         return;
       }
       if (this.hasDuplicateTeacherAreas()) {

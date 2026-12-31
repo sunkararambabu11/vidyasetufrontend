@@ -75,12 +75,20 @@
                     </label>
                     <div>
                       <span class="field-label">Subjects / skills</span>
-                      <div [class.student-subject-invalid]="isStudentSubjectInvalid(i)" [class.subject-check-list-invalid]="isStudentSubjectInvalid(i)" class="subject-check-list">
-                        @for (subject of studentSubcategories.get(i) ?? []; track subject.id) {
-                          <label class="subject-check"><input type="checkbox" [checked]="isStudentSubjectSelected(area, subject.id)" (change)="toggleStudentSubject(area, subject.id)"> {{ subject.name }}</label>
-                        }
-                        @if (!area.categoryId) { <small class="form-hint">Choose a category first.</small> }
-                      </div>
+                      <details [class.student-subject-invalid]="isStudentSubjectInvalid(i)" [class.subject-dropdown-invalid]="isStudentSubjectInvalid(i)" class="subject-dropdown">
+                        <summary [attr.aria-invalid]="isStudentSubjectInvalid(i)">
+                          <span>{{ area.categoryId ? studentSelectedSubjectLabel(area) : 'Choose a category first' }}</span>
+                          <span class="dropdown-chevron" aria-hidden="true">⌄</span>
+                        </summary>
+                        <div class="subject-dropdown-options">
+                          @for (subject of studentSubcategories.get(i) ?? []; track subject.id) {
+                            <label class="subject-option">
+                              <input type="checkbox" [disabled]="!area.categoryId" [checked]="isStudentSubjectSelected(area, subject.id)" (change)="toggleStudentSubject(area, subject.id)">
+                              <span>{{ subject.name }}</span>
+                            </label>
+                          }
+                        </div>
+                      </details>
                       @if (isStudentSubjectInvalid(i)) { <small class="field-error" role="alert">Select at least one subject.</small> }
                     </div>
                   </div>
@@ -109,12 +117,20 @@
                     </label>
                     <div>
                       <span class="field-label">Subjects / skills</span>
-                      <div [class.teacher-subject-invalid]="isTeacherSubjectInvalid(i)" [class.subject-check-list-invalid]="isTeacherSubjectInvalid(i)" class="subject-check-list">
-                        @for (subject of teacherSubcategories.get(i) ?? []; track subject.id) {
-                          <label class="subject-check"><input type="checkbox" [checked]="isTeacherSubjectSelected(area, subject.id)" (change)="toggleTeacherSubject(area, subject.id)"> {{ subject.name }}</label>
-                        }
-                        @if (!area.categoryId) { <small class="form-hint">Choose a category first.</small> }
-                      </div>
+                      <details [class.teacher-subject-invalid]="isTeacherSubjectInvalid(i)" [class.subject-dropdown-invalid]="isTeacherSubjectInvalid(i)" class="subject-dropdown">
+                        <summary [attr.aria-invalid]="isTeacherSubjectInvalid(i)">
+                          <span>{{ area.categoryId ? teacherSelectedSubjectLabel(area) : 'Choose a category first' }}</span>
+                          <span class="dropdown-chevron" aria-hidden="true">⌄</span>
+                        </summary>
+                        <div class="subject-dropdown-options">
+                          @for (subject of teacherSubcategories.get(i) ?? []; track subject.id) {
+                            <label class="subject-option">
+                              <input type="checkbox" [disabled]="!area.categoryId" [checked]="isTeacherSubjectSelected(area, subject.id)" (change)="toggleTeacherSubject(area, subject.id)">
+                              <span>{{ subject.name }}</span>
+                            </label>
+                          }
+                        </div>
+                      </details>
                       @if (isTeacherSubjectInvalid(i)) { <small class="field-error" role="alert">Select at least one subject.</small> }
                     </div>
                     <label>Years of experience<input class="no-number-spinner" [formControl]="experienceYearsControls.at(i)" [class.input-invalid]="isExperienceInvalid(i)" [attr.aria-invalid]="isExperienceInvalid(i)" (input)="clearExperienceError()" type="number" min="0" max="60" step="1" required>

@@ -544,10 +544,18 @@ app-auth-shell, .auth-layout { flex: 1; }
 .field-label { display: block; font-size: 13px; font-weight: 700; }
 .schedule-grid { margin-top: 16px; }
 .subject-panel { margin-bottom: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fcfbfe; }
-.subject-check-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 180px; overflow-y: auto; margin-top: 6px; }
-.subject-check-list-invalid { padding: 6px; border: 1px solid var(--red); border-radius: 8px; }
-.subject-check { display: flex; align-items: center; gap: 7px; min-height: 38px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-.subject-check input { width: auto; }
+.subject-dropdown { position: relative; margin-top: 7px; }
+.subject-dropdown > summary { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid #dcd7e9; border-radius: 9px; background: white; color: #3e405a; font-size: 15px; font-weight: 400; cursor: pointer; list-style: none; }
+.subject-dropdown > summary::-webkit-details-marker { display: none; }
+.subject-dropdown > summary:focus { border-color: #9666ef; box-shadow: 0 0 0 3px rgba(109, 45, 230, .11); }
+.subject-dropdown-invalid > summary { border-color: var(--red); }
+.dropdown-chevron { flex: 0 0 auto; color: #85839a; font-size: 18px; transition: transform .15s; }
+.subject-dropdown[open] .dropdown-chevron { transform: rotate(180deg); }
+.subject-dropdown-options { position: absolute; z-index: 20; width: 100%; max-height: 220px; overflow-y: auto; margin-top: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); box-shadow: 0 10px 28px rgba(48, 43, 74, .16); }
+.subject-dropdown-options label.subject-option { display: flex; min-height: 42px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px; padding: 8px 10px; border-radius: 7px; color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; text-align: left; }
+.subject-dropdown-options label.subject-option span { display: inline; min-width: 0; white-space: normal; }
+.subject-option:hover { background: var(--purple-soft); }
+.subject-option input { width: 16px; height: 16px; flex: 0 0 auto; }
 .add-link { margin: 10px 0; }
 .document-note { display: flex; gap: 14px; margin-top: 25px; padding: 16px; border-radius: 12px; background: #f8f5fe; }
 .document-note .feature-icon { flex: 0 0 auto; }
