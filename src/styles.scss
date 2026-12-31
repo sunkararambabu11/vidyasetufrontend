@@ -205,7 +205,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 .balloon-purple { right: -8vw; bottom: 12%; }
 .balloon-lilac { right: -10vw; top: 30%; }
 .balloon-orange { right: -6vw; top: 52%; }
-.hero.seasonal-active .seasonal-hero-artwork { width: 112%; max-width: none; margin-left: -6%; transform: scale(1.04); object-position: center; }
+.hero.seasonal-active .seasonal-hero-artwork { width: 100%; max-width: 100%; height: 500px; min-height: 500px; margin: 0; transform: none; object-fit: cover; object-position: center; }
 .hero.seasonal-active::before,
 .hero.seasonal-active::after { display: none; }
 .hero.seasonal-active::before { top: 110px; left: 18px; }
@@ -229,7 +229,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--purple); }
 html[data-theme='dark'] .seasonal-hero-light { display: none; }
 html[data-theme='dark'] .seasonal-hero-dark { display: block; }
 .seasonal-year-overlay { position: absolute; z-index: 3; right: 10%; bottom: 2%; color: rgba(112, 73, 177, .24); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(76px, 7vw, 112px); font-weight: 700; line-height: 1; letter-spacing: -8px; pointer-events: none; text-shadow: 0 3px 14px rgba(255, 255, 255, .8); }
-.hero.seasonal-active .hero-art::after { position: absolute; z-index: 2; right: -3%; bottom: -4%; width: 58%; height: 34%; border-radius: 50% 0 0 0; background: linear-gradient(145deg, rgba(255,255,255,0) 10%, rgba(245,239,255,.94) 52%, #fff 82%); content: ''; pointer-events: none; }
+.hero.seasonal-active .hero-art::after { display: none; }
 .art-glow { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: #d9c6ff; filter: blur(40px); opacity: .5; }
 .hero-logo { position: absolute; z-index: 1; inset: 0; }
 .hero-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
