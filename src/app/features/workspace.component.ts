@@ -17,6 +17,8 @@ import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
 import { AdminChangePasswordComponent } from '../auth/admin-change-password.component';
 import { ChangePasswordComponent } from '../auth/change-password.component';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
+import { WorkspaceProfileDetailComponent } from './workspace-profile-detail.component';
+import { WorkspaceProfileListComponent } from './workspace-profile-list.component';
 import { ApplicationState } from '../service/application.state';
 import {
   Announcement,
@@ -33,9 +35,9 @@ import {
 } from '../core/api.models';
 
 type AdminSection = 'pending' | 'teachers' | 'students' | 'announcements' | 'catalog' | 'password';
-type ProfileType = 'students' | 'teachers';
+export type ProfileType = 'students' | 'teachers';
 
-interface AdminListItem {
+export interface AdminListItem {
   type: ProfileType;
   summary: ProfileSummary;
   displayName?: string;
@@ -45,7 +47,7 @@ interface AdminListItem {
 @Component({
   selector: 'app-workspace',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ConfirmDialogComponent, LoadingSkeletonComponent, AdminChangePasswordComponent, ChangePasswordComponent, ThemeToggleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ConfirmDialogComponent, LoadingSkeletonComponent, AdminChangePasswordComponent, ChangePasswordComponent, ThemeToggleComponent, WorkspaceProfileDetailComponent, WorkspaceProfileListComponent],
   templateUrl: './workspace.component.html'
 })
 export class WorkspaceComponent implements OnInit {
@@ -480,8 +482,7 @@ export class WorkspaceComponent implements OnInit {
         if (this.selectedItem?.summary.profileId === reviewedProfile.profileId) {
           this.selectedProfile = reviewedProfile;
         }
-        this.busy = false;
-        this.loadAdminProfiles();
+        this.completeProfileActionAndClose();
       },
       error: err => {
         this.busy = false;
@@ -535,6 +536,38 @@ export class WorkspaceComponent implements OnInit {
     }
   }
 
+  private completeProfileActionAndClose(): void {
+    this.busy = false;
+    this.activeAdminAction = null;
+    this.closeAdminDetail();
+    this.adminSection = 'pending';
+    this.adminStatus = 'PENDING';
+    this.loading = true;
+    this.error = '';
+
+    let studentProfiles: ProfileSummary[] = [];
+    let teacherProfiles: ProfileSummary[] = [];
+    let finished = 0;
+    const done = (): void => {
+      finished += 1;
+      if (finished !== 2) return;
+      this.setAdminItems([
+        ...studentProfiles.map(summary => ({ type: 'students' as const, summary, displayName: summary.fullName })),
+        ...teacherProfiles.map(summary => ({ type: 'teachers' as const, summary, displayName: summary.fullName }))
+      ]);
+      this.loading = false;
+    };
+
+    this.api.getStudentProfiles('PENDING').subscribe({
+      next: profiles => { studentProfiles = profiles; done(); },
+      error: err => { this.error = errorMessage(err); done(); }
+    });
+    this.api.getTeacherProfiles('PENDING').subscribe({
+      next: profiles => { teacherProfiles = profiles; done(); },
+      error: err => { this.error = errorMessage(err); done(); }
+    });
+  }
+
   submitStudentForReview(): void {
     if (!this.selectedItem || this.selectedItem.type !== 'students' || !this.selectedStudent) return;
     const item = this.selectedItem;
@@ -551,8 +584,7 @@ export class WorkspaceComponent implements OnInit {
         if (this.selectedItem?.summary.profileId === submittedProfile.profileId) {
           this.selectedProfile = submittedProfile;
         }
-        this.busy = false;
-        this.loadAdminProfiles();
+        this.completeProfileActionAndClose();
       },
       error: err => {
         this.error = errorMessage(err);
@@ -577,8 +609,7 @@ export class WorkspaceComponent implements OnInit {
         if (this.selectedItem?.summary.profileId === submittedProfile.profileId) {
           this.selectedProfile = submittedProfile;
         }
-        this.busy = false;
-        this.loadAdminProfiles();
+        this.completeProfileActionAndClose();
       },
       error: err => {
         this.error = errorMessage(err);
@@ -622,8 +653,7 @@ export class WorkspaceComponent implements OnInit {
             this.selectedProfile = saved;
             this.editMode = false;
           }
-          this.busy = false;
-          this.loadAdminProfiles();
+          this.completeProfileActionAndClose();
         },
         error: err => { this.error = errorMessage(err); this.busy = false; }
       });
@@ -648,8 +678,7 @@ export class WorkspaceComponent implements OnInit {
             this.selectedProfile = saved;
             this.editMode = false;
           }
-          this.busy = false;
-          this.loadAdminProfiles();
+          this.completeProfileActionAndClose();
         },
         error: err => { this.error = errorMessage(err); this.busy = false; }
       });
@@ -662,11 +691,8 @@ export class WorkspaceComponent implements OnInit {
     this.activeAdminAction = 'delete';
     this.api.deleteAdminProfile(this.selectedItem.type, this.selectedProfile.profileId, this.selectedProfile.version).subscribe({
       next: () => {
-        this.busy = false;
         this.showDeleteConfirm = false;
-        this.selectedItem = null;
-        this.selectedProfile = null;
-        this.loadAdminProfiles();
+        this.completeProfileActionAndClose();
       },
       error: err => { this.error = errorMessage(err); this.busy = false; this.showDeleteConfirm = false; }
     });

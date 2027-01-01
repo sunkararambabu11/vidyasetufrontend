@@ -1,0 +1,31 @@
+<section class="profile-list-card">
+  <div class="list-card-heading"><strong>{{ items.length }} profiles</strong></div>
+  <div class="profile-card-grid">
+    @for (item of items; track item.summary.profileId) {
+      <button type="button" class="profile-list-row profile-summary-card"
+        [class.selected]="selectedItem?.summary?.profileId === item.summary.profileId"
+        (click)="profileSelected.emit(item)" [disabled]="busy || !!profileLoadingId"
+        [attr.aria-label]="'View ' + (item.displayName || (item.type === 'students' ? 'student' : 'teacher')) + ' profile details'">
+        <span class="profile-card-avatar" aria-hidden="true">{{ initials(item.displayName ?? (item.type === 'students' ? 'Student' : 'Teacher')) }}</span>
+        <span class="profile-card-type">{{ item.type === 'students' ? 'Student' : 'Teacher' }} profile</span>
+        <strong class="profile-card-name">{{ item.displayName || 'Profile ' + item.summary.profileId.slice(0, 8) }}</strong>
+        <span class="status-chip" [ngClass]="'status-' + item.summary.profileStatus.toLowerCase()">{{ item.summary.profileStatus }}</span>
+        <span class="profile-card-id">Profile · {{ item.summary.profileId.slice(0, 8) }}…</span>
+        <span class="profile-card-open">
+          @if (profileLoadingId === item.summary.profileId) {
+            <span class="button-loading" role="status"><span class="button-spinner" aria-hidden="true"></span>Loading…</span>
+          } @else {
+            View details <span aria-hidden="true">→</span>
+          }
+        </span>
+      </button>
+    } @empty {
+      <div class="empty-state profile-grid-empty">
+        <span class="feature-icon">✓</span>
+        <h3>No matching profiles</h3>
+        <p>Try another status or check back later.</p>
+      </div>
+    }
+  </div>
+  <div class="list-card-footer">Showing {{ items.length }} result(s)</div>
+</section>

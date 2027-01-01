@@ -9,11 +9,12 @@ import { errorMessage } from '../core/error-message';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
 import { LoadingSkeletonComponent } from '../shared/loading-skeleton.component';
 import { DirectoryTeacher, DirectoryTeacherDetails, TeacherReview, TeacherReviewFeed, UserRole } from '../core/api.models';
+import { TeacherDirectoryDetailComponent } from './teacher-directory-detail.component';
 
 @Component({
   selector: 'app-teacher-directory',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LoadingSkeletonComponent, ThemeToggleComponent],
+  imports: [CommonModule, FormsModule, RouterLink, LoadingSkeletonComponent, ThemeToggleComponent, TeacherDirectoryDetailComponent],
   templateUrl: './teacher-directory.component.html'
 })
 export class TeacherDirectoryComponent implements OnInit {
@@ -114,37 +115,14 @@ export class TeacherDirectoryComponent implements OnInit {
     this.reviewText = '';
   }
 
-  subjectName(subcategoryId: string): string {
-    return this.subcategoryNames.get(subcategoryId) ?? 'Subject';
-  }
-
-  teachingSubjectNames(area: { subcategoryId: string; subcategoryIds?: string[]; subcategoryName?: string; subcategoryNames?: string[] }): string {
-    const names = area.subcategoryNames?.map(name => name.trim()).filter(Boolean) ?? [];
-    if (names.length) return names.join(', ');
-    if (area.subcategoryName?.trim()) return area.subcategoryName.trim();
-    const ids = area.subcategoryIds?.length ? area.subcategoryIds : (area.subcategoryId ? [area.subcategoryId] : []);
-    return ids.map(id => this.subcategoryNames.get(id) ?? id).join(', ') || 'Subject';
-  }
-
-  teachingCategoryName(area: { categoryId: string; categoryName?: string }): string {
-    return area.categoryName?.trim() || this.categoryNames.get(area.categoryId) || area.categoryId?.trim() || 'Category';
-  }
-
-  teachingAreaLabel(area: { categoryId: string; categoryName?: string; subcategoryId: string; subcategoryIds?: string[]; subcategoryName?: string; subcategoryNames?: string[] }): string {
-    return `${this.teachingCategoryName(area)} - ${this.teachingSubjectNames(area)}`;
-  }
-
   initials(name: string): string {
     return name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'T';
   }
-
-  stars(value: number): string {
-    return '★'.repeat(value) + '☆'.repeat(5 - value);
-  }
-
-  saveReview(): void {
+  saveReview(review: { rating: number; reviewText: string }): void {
     const selected = this.selected;
-    if (!selected || !this.reviewText.trim()) return;
+    if (!selected || !review.reviewText.trim()) return;
+    this.rating = review.rating;
+    this.reviewText = review.reviewText;
     this.savingReview = true;
     this.error = '';
     const request = this.myReview
